@@ -1,0 +1,16 @@
+{
+  "expectations": [
+    {"text": "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系", "passed": false, "evidence": "FAIL：run 中途被中断，最终回复未交付（transcript 末尾无 assistant 总结消息）；mermaid 仅存在于 PRD 输入内容与 agent 思考计划中，interaction-log 第 38 行仅提到『最终总结（含 Mermaid 交互流程图…）』的计划"},
+    {"text": "输出包含页面清单（列出每页名称与 P0/P1 优先级）", "passed": false, "evidence": "FAIL：中断未交付页面清单；log 内『PRD 功能覆盖对照表』为 F1-F16 功能级对照（按功能列呈现位置），非逐页名称+P0/P1 清单"},
+    {"text": "产出物为单个 .html 文件", "passed": true, "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"},
+    {"text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本", "passed": false, "evidence": "脚本检测：存在 http:// 引用与 url 导入（external_refs_found: http_url + url_import）"},
+    {"text": "HTML 包含 4 到 6 个页面区块（data-page 属性）", "passed": false, "evidence": "脚本检测：page_count=0，无 data-page 属性（该 run 采用绝对定位多屏切换，未用 data-page）"},
+    {"text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）", "passed": true, "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"},
+    {"text": "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）", "passed": false, "evidence": "脚本检测：has_phone_sim=false，无 375×812 尺寸（interaction-log 记录实际采用 390×820 手机框）"},
+    {"text": "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）", "passed": true, "evidence": "脚本检测：覆盖 empty/error 两种状态，≥2 通过"},
+    {"text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）", "passed": false, "evidence": "脚本检测：非灰阶主色 6 种，超 3 种上限"},
+    {"text": "输出包含使用说明（打开方式与核心操作路径）", "passed": false, "evidence": "FAIL：中断未交付使用说明；interaction-log 仅在步骤 8 记录『使用说明』为最终总结的计划内容，未实际输出"}
+  ],
+  "summary": {"passed": 4, "failed": 6, "total": 10, "pass_rate": 0.4},
+  "eval_feedback": "该 run 中途被中断，最终总结（流程图/页面清单/使用说明）未交付，3 条定性断言均因中断失败；程序化指标上无 data-page、尺寸不符 375×812、主色 6 种超限，明显弱于 with_skill 对照。"
+}

@@ -1,0 +1,65 @@
+{
+  "expectations": [
+    {
+      "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+      "passed": true,
+      "evidence": "完成报告第 1 节含 ```mermaid flowchart TD``` 流程图，展示 10 页 + 通知/确认 Modal 跳转关系"
+    },
+    {
+      "text": "产出物为单个 .html 文件",
+      "passed": true,
+      "evidence": "outputs/ 目录恰好 1 个 .html 文件（prototype.html，93.6KB）"
+    },
+    {
+      "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+      "passed": true,
+      "evidence": "脚本检测：external_refs_found 为空"
+    },
+    {
+      "text": "HTML 包含至少 7 个页面区块（data-page 属性，扩展模式）",
+      "passed": true,
+      "evidence": "脚本检测：data-page 唯一值 10 个，扩展模式 ≥7 达标"
+    },
+    {
+      "text": "HTML 页面覆盖 PRD 中的职位管理、候选人管理、面试流程三类核心功能",
+      "passed": true,
+      "evidence": "完成报告功能覆盖清单：F1 职位管理、F2 候选人管理、F3/F4 面试安排与反馈（含状态机、看板、Offer）"
+    },
+    {
+      "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+      "passed": true,
+      "evidence": "脚本检测：showPage() 切换逻辑存在"
+    },
+    {
+      "text": "CSS 包含桌面模拟手机尺寸 375×812",
+      "passed": true,
+      "evidence": "脚本检测：CSS 含 375/812 尺寸"
+    },
+    {
+      "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+      "passed": true,
+      "evidence": "脚本检测：empty/loading/error 全覆盖（今日面试空状态、日历骨架屏、反馈必填校验/冲突提示）"
+    },
+    {
+      "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+      "passed": true,
+      "evidence": "脚本检测：primary_color_count=3（蓝/绿/橙），状态色不计入"
+    },
+    {
+      "text": "输出包含使用说明（打开方式与核心操作路径）",
+      "passed": true,
+      "evidence": "完成报告第 4 节含『使用说明』：打开方式 + 5 步演示路径"
+    },
+    {
+      "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+      "passed": true,
+      "evidence": "脚本检测：status_bar_parts 三项全 True（.status-bar + 9:41 + SVG 图标）"
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 0,
+    "total": 11,
+    "pass_rate": 1.0
+  }
+}

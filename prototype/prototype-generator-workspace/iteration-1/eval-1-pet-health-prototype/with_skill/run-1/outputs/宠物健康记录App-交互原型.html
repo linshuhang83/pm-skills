@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<!--
+  宠物健康记录 App · 可点击交互原型（v0.1）
+  依据 PRD《宠物健康记录 App》生成：登录 → 首页宠物档案 → 健康时间线 → 新增记录(疫苗/驱虫/体重/就诊) → 提醒中心 → 我的/家庭共享
+  约束：单文件、无外部依赖、主色 ≤3 种、桌面模拟 375×812、移动端全屏
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宠物健康记录 App · 交互原型</title>
+<style>
+/* ===== 主题变量：主色 ≤3 种（蓝/绿/橙），其余为中性色 ===== */
+:root {
+  --primary: #3478F6;    /* 主色 1：按钮、选中态、趋势线 */
+  --secondary: #34C759;  /* 主色 2：成功、已处理 */
+  --accent: #FF9500;     /* 主色 3：提醒、警示、过期、错误 */
+  --bg: #F5F6F7;         /* 中性：页面背景 */
+  --card: #FFFFFF;       /* 中性：卡片背景 */
+  --text: #1A1A1A;       /* 中性：主文字 */
+  --text-light: #8A8F98; /* 中性：次要文字 */
+  --border: #E5E7EB;     /* 中性：分割线 */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  background: #E8EAED;
+  color: var(--text);
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; padding: 24px;
+}
+
+/* ===== 手机外框：桌面 375×812 模拟真机，移动端全屏 ===== */
+.phone-frame {
+  width: 375px; height: 812px;
+  background: var(--bg);
+  border-radius: 44px; border: 10px solid #1F2329;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  overflow: hidden; position: relative;
+  display: flex; flex-direction: column;
+}
+
+/* ===== 顶部状态栏：iPhone 原版风格（时间/运营商/灵动岛/信号/电量） ===== */
+.status-bar {
+  height: 54px; flex-shrink: 0; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 24px;
+  color: var(--text); background: var(--bg);
+  z-index: 10; position: relative;
+}
+.sb-left { display: flex; align-items: center; }
+.sb-time { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+/* 灵动岛：绝对水平居中，模拟 iPhone 14 Pro 药丸；左右两侧留给时间/图标组 */
+.dynamic-island {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 126px; height: 36px; border-radius: 20px; background: #000;
+}
+.dynamic-island::after {   /* 摄像头圆点 */
+  content: ''; position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  width: 11px; height: 11px; border-radius: 50%; background: #1B1B1F;
+}
+.sb-right { display: flex; align-items: center; gap: 7px; }
+.sb-right svg { display: block; }
+
+@media (max-width: 480px) {
+  body { padding: 0; background: var(--bg); }
+  .phone-frame { width: 100vw; height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+  .status-bar { display: none; }   /* 真机自带系统状态栏，全屏时隐藏 */
+}
+
+/* ===== 页面切换 ===== */
+.page { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 96px; }
+.page.active { display: block; }
+.page.no-tab { padding-bottom: 36px; }
+
+/* ===== 通用组件 ===== */
+.page-header { padding: 20px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.page-header .row { display: flex; align-items: center; gap: 10px; }
+.page-header .row .grow { flex: 1; }
+.page-header h1 { font-size: 24px; font-weight: 700; }
+.page-header .sub { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+.icon-btn { width: 34px; height: 34px; border-radius: 10px; border: none; background: var(--card); color: var(--text); font-size: 17px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.06); flex-shrink: 0; }
+
+.card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.btn {
+  display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+  font-size: 16px; font-weight: 600; cursor: pointer; text-align: center;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-secondary { background: var(--card); color: var(--primary); border: 1px solid var(--primary); }
+.btn:active { opacity: .8; }
+.btn-sm { display: inline-block; width: auto; padding: 8px 14px; font-size: 13px; border-radius: 10px; flex-shrink: 0; }
+.btn-danger { background: var(--card); color: var(--accent); border: 1px solid var(--accent); }
+
+.input {
+  width: 100%; padding: 13px 14px; border: 1px solid var(--border); border-radius: 12px;
+  font-size: 16px; background: var(--card); outline: none; font-family: inherit;
+}
+.input:focus { border-color: var(--primary); }
+.input.error { border-color: var(--accent); }
+select.input { appearance: none; -webkit-appearance: none; }
+textarea.input { resize: vertical; min-height: 72px; line-height: 1.5; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 14px; color: var(--text-light); margin-bottom: 6px; }
+.field .hint { font-size: 12px; color: var(--text-light); margin-top: 5px; }
+.code-row { display: flex; gap: 10px; }
+.code-row .input { flex: 1; }
+
+.list-item {
+  display: flex; align-items: center; gap: 12px; padding: 14px 4px;
+  border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.list-item:active { background: rgba(0,0,0,.03); }
+.list-item .icon { font-size: 24px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 10px; flex-shrink: 0; }
+.list-item .title { font-size: 16px; font-weight: 500; }
+.list-item .desc { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+.list-item .arrow { margin-left: auto; color: var(--text-light); }
+
+/* 底部 Tab 导航 */
+.tab-bar {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 64px;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; padding-bottom: 8px;
+}
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--text-light); cursor: pointer; background: none; border: none; position: relative; }
+.tab-item .ti { font-size: 20px; }
+.tab-item.active { color: var(--primary); }
+.tab-badge { position: absolute; top: 3px; left: 55%; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; display: none; align-items: center; justify-content: center; }
+
+/* 悬浮新增按钮 */
+.fab {
+  position: absolute; right: 16px; bottom: 80px; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 28px; border: none;
+  box-shadow: 0 6px 16px rgba(52,120,246,.4); z-index: 40;
+  display: none; align-items: center; justify-content: center; cursor: pointer;
+}
+
+/* 空状态 / 加载 / 警示 */
+.empty-state { text-align: center; padding: 56px 24px; color: var(--text-light); }
+.empty-state .ei { font-size: 48px; margin-bottom: 12px; }
+.empty-state .desc { font-size: 14px; margin-bottom: 16px; line-height: 1.7; white-space: pre-line; }
+.empty-state .btn { max-width: 200px; margin: 0 auto; }
+.empty-mini { text-align: center; padding: 22px 0; font-size: 13px; color: var(--text-light); }
+.skeleton { background: linear-gradient(90deg, var(--border) 25%, #F1F3F5 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 10px; height: 16px; margin-bottom: 10px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.error-banner { display: flex; align-items: center; gap: 10px; background: rgba(255,149,0,.10); border: 1px solid rgba(255,149,0,.35); color: var(--accent); border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 12px; cursor: pointer; line-height: 1.5; }
+.error-banner b { font-weight: 600; }
+.banner-ok { background: rgba(52,199,117,.10); border: 1px solid rgba(52,199,117,.35); color: var(--secondary); }
+
+/* Toast / Modal / Loading */
+#toast-wrap { position: absolute; top: 40%; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; z-index: 100; }
+.toast { background: rgba(0,0,0,.8); color: #fff; font-size: 14px; padding: 10px 18px; border-radius: 20px; opacity: 0; transform: translateY(8px); transition: all .25s; }
+.toast.show { opacity: 1; transform: translateY(0); }
+.modal-mask { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 90; }
+.modal-mask.show { display: flex; }
+.modal-box { background: var(--card); border-radius: 16px; width: 316px; max-height: 82%; overflow-y: auto; padding: 22px 18px 16px; text-align: center; }
+.modal-box .m-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+.modal-box .m-text { font-size: 14px; color: var(--text-light); margin-bottom: 18px; line-height: 1.7; }
+.modal-box .m-btns { display: flex; gap: 10px; }
+.modal-box .m-btns .btn { width: 50%; }
+#loading-mask { position: absolute; inset: 0; background: rgba(255,255,255,.7); display: none; align-items: center; justify-content: center; z-index: 80; }
+#loading-mask.show { display: flex; }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== 原型专属组件 ===== */
+/* 登录页 */
+.login-hero { text-align: center; padding: 64px 0 30px; }
+.logo { width: 88px; height: 88px; border-radius: 24px; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 46px; margin: 0 auto 18px; box-shadow: 0 10px 24px rgba(52,120,246,.35); }
+.login-hero h1 { font-size: 24px; }
+.login-hero p { font-size: 14px; color: var(--text-light); margin-top: 6px; }
+.login-footer { text-align: center; font-size: 12px; color: var(--text-light); margin-top: 18px; line-height: 1.8; }
+.login-footer a { color: var(--primary); text-decoration: none; cursor: pointer; }
+
+/* 分段选择（记录类型 / 筛选） */
+.seg { display: flex; gap: 6px; background: var(--card); padding: 6px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.chip { display: inline-block; padding: 7px 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--border); font-size: 13px; cursor: pointer; color: var(--text-light); text-align: center; user-select: none; }
+.chip.active { background: rgba(52,120,246,.08); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.seg .chip { flex: 1; border: none; background: transparent; }
+.seg .chip.active { background: rgba(52,120,246,.12); color: var(--primary); }
+.chip input { display: none; }
+.chip-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip-row .chip { flex: 1; }
+
+/* 宠物卡片 */
+.pet-card { display: flex; gap: 12px; cursor: pointer; border: 1.5px solid transparent; }
+.pet-card.active { border-color: var(--primary); }
+.pet-avatar { font-size: 34px; width: 56px; height: 56px; background: var(--bg); border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pet-info { flex: 1; min-width: 0; }
+.pet-name { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.pet-edit { margin-left: auto; font-size: 14px; color: var(--text-light); cursor: pointer; }
+.pet-sub { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.pet-stat { font-size: 12px; color: var(--text-light); margin-top: 6px; }
+.pet-line { font-size: 13px; margin-top: 4px; }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--bg); color: var(--text-light); font-weight: 500; white-space: nowrap; }
+.tag-p { background: rgba(52,120,246,.1); color: var(--primary); }
+.tag-a { background: rgba(255,149,0,.12); color: var(--accent); }
+.add-pet-card { border: 1.5px dashed var(--border); background: transparent; box-shadow: none; text-align: center; color: var(--text-light); font-size: 14px; cursor: pointer; padding: 18px; }
+
+/* 时间线 */
+.tl-item { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; border-left: 3px solid transparent; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.tl-item.tl-warn { border-left-color: var(--accent); background: rgba(255,149,0,.05); }
+.tl-item.tl-overdue { border-left-color: var(--accent); background: rgba(255,149,0,.07); }
+.tl-item:active { opacity: .85; }
+.tl-icon { font-size: 20px; width: 38px; height: 38px; background: var(--bg); border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tl-body { flex: 1; min-width: 0; }
+.tl-title { font-size: 15px; font-weight: 600; }
+.tl-meta { font-size: 12px; color: var(--text-light); margin-top: 3px; line-height: 1.5; }
+.tl-right { font-size: 12px; flex-shrink: 0; display: flex; align-items: center; }
+.weight-card .latest { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.weight-card .latest b { font-size: 26px; color: var(--primary); }
+.weight-card .latest span { font-size: 12px; color: var(--text-light); }
+
+/* 提醒 */
+.sec-title { font-size: 13px; color: var(--text-light); margin: 12px 4px 8px; }
+.rem-item { display: flex; gap: 12px; align-items: center; }
+
+/* 设置行 / 开关 / 详情 */
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.switch { width: 46px; height: 28px; border-radius: 14px; background: var(--border); position: relative; cursor: pointer; border: none; flex-shrink: 0; transition: background .2s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.switch.on { background: var(--secondary); }
+.switch.on::after { left: 21px; }
+.d-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; text-align: left; }
+.d-row:last-child { border-bottom: none; }
+.d-row span { color: var(--text-light); flex-shrink: 0; }
+.d-row b { text-align: right; font-weight: 500; line-height: 1.5; }
+
+/* 照片九宫格 */
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.photo { aspect-ratio: 1; background: var(--bg); border: 1px dashed var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; color: var(--text-light); cursor: pointer; }
+.photo.thumb { border-style: solid; background: rgba(52,120,246,.05); font-size: 30px; }
+
+.qr-box { width: 132px; height: 132px; margin: 10px auto; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+.qr-box svg { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <!-- 顶部状态栏：iPhone 原版风格（时间/灵动岛/信号/电量） -->
+  <div class="status-bar">
+    <div class="sb-left">
+      <span class="sb-time">9:41</span>
+    </div>
+    <div class="dynamic-island"></div>
+    <div class="sb-right">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-label="信号">
+        <rect x="0" y="6" width="3" height="5" rx="1"/>
+        <rect x="4.5" y="4" width="3" height="7" rx="1"/>
+        <rect x="9" y="2" width="3" height="9" rx="1"/>
+        <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+      </svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor" aria-label="WiFi">
+        <path d="M7.5 8.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z"/>
+        <path d="M4.7 6.3a4 4 0 0 1 5.6 0l-1.1 1.1a2.4 2.4 0 0 0-3.4 0L4.7 6.3z"/>
+        <path d="M1.9 3.5a7 7 0 0 1 11.2 0l-1.1 1.1a5.4 5.4 0 0 0-9 0L1.9 3.5z"/>
+        <path d="M0 .7a10 10 0 0 1 15 0l-1.1 1.1a8.4 8.4 0 0 0-12.8 0L0 .7z"/>
+      </svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-label="电量">
+        <rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".35"/>
+        <rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/>
+        <path d="M23.5 3.8v4.4c1.1-.3 1.7-1.1 1.7-2.2s-.6-1.9-1.7-2.2z" fill="currentColor" opacity=".35"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===== 登录页（F1 账号体系 · 规则 5） ===== -->
+  <section class="page active no-tab" data-page="login">
+    <div class="login-hero">
+      <div class="logo">🐾</div>
+      <h1>宠物健康记录</h1>
+      <p>疫苗驱虫不遗忘 · 看病档案随身带</p>
+    </div>
+    <div class="field">
+      <label>手机号</label>
+      <input class="input" id="login-phone" type="tel" maxlength="11" placeholder="请输入 11 位手机号">
+    </div>
+    <div class="field">
+      <label>验证码</label>
+      <div class="code-row">
+        <input class="input" id="login-code" type="tel" maxlength="6" placeholder="6 位验证码">
+        <button class="btn btn-secondary btn-sm" id="send-code" onclick="sendCode()">获取验证码</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="margin-top:6px" onclick="doLogin()">登录 / 注册</button>
+    <button class="btn btn-secondary" style="margin-top:12px" onclick="quickLogin()">体验演示：一键登录</button>
+    <div class="login-footer">
+      <a onclick="openScience()">未登录可浏览：狂犬疫苗科普 →</a><br>
+      登录即代表同意《用户协议》与《隐私政策》
+    </div>
+  </section>
+
+  <!-- ===== 首页 · 宠物档案（F2 · F6 提醒入口） ===== -->
+  <section class="page" data-page="home">
+    <div class="page-header">
+      <h1>你好，小林 👋</h1>
+      <div class="sub">今天也要好好记录哦</div>
+    </div>
+
+    <!-- 异常 1：推送被拒 → 降级为 App 内红点 + 首页横幅 -->
+    <div class="error-banner" id="push-banner" style="display:none" onclick="showPage('family')">
+      <span>⚠️</span><span><b>系统推送未开启</b>，提醒已降级为 App 内红点 + 首页横幅。点击去开启 →</span>
+    </div>
+
+    <!-- 到期提醒横幅（点击直达提醒中心） -->
+    <div class="error-banner" id="reminder-banner" style="display:none" onclick="showPage('reminders')">
+      <span>⏰</span><span id="reminder-banner-text"></span><span>→</span>
+    </div>
+
+    <!-- 宠物档案列表（含无宠物空状态） -->
+    <div id="pet-list"></div>
+
+    <div class="add-pet-card" onclick="openPetModal(null)">＋ 添加宠物</div>
+  </section>
+
+  <!-- ===== 健康时间线（F11 时间线 · F7 体重趋势） ===== -->
+  <section class="page" data-page="timeline">
+    <div class="page-header">
+      <div class="row">
+        <div class="grow">
+          <h1 id="tl-title">健康时间线</h1>
+          <div class="sub" id="tl-sub"></div>
+        </div>
+        <button class="icon-btn" onclick="refreshTimeline()">↻</button>
+      </div>
+    </div>
+
+    <!-- 体重趋势卡（内联 SVG 折线图） -->
+    <div class="card weight-card" id="weight-card" style="display:none">
+      <div class="latest"><b id="weight-latest">—</b><span id="weight-date"></span></div>
+      <div id="weight-chart"></div>
+    </div>
+
+    <!-- 类型筛选 -->
+    <div class="seg" id="filter-chips">
+      <div class="chip active" data-f="all" onclick="setFilter('all')">全部</div>
+      <div class="chip" data-f="vaccine" onclick="setFilter('vaccine')">💉疫苗</div>
+      <div class="chip" data-f="deworm" onclick="setFilter('deworm')">🪱驱虫</div>
+      <div class="chip" data-f="weight" onclick="setFilter('weight')">⚖️体重</div>
+      <div class="chip" data-f="visit" onclick="setFilter('visit')">🏥就诊</div>
+    </div>
+
+    <div id="tl-list"></div>
+  </section>
+
+  <!-- ===== 新增记录（F3 疫苗 · F4 驱虫 · F7 体重 · F5 就诊） ===== -->
+  <section class="page no-tab" data-page="add-record">
+    <div class="page-header">
+      <div class="row">
+        <button class="icon-btn" onclick="goBack()">←</button>
+        <div class="grow">
+          <h1>新增记录</h1>
+          <div class="sub" id="ar-pet"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 记录类型 Tab 切换 -->
+    <div class="seg" id="type-tabs">
+      <div class="chip active" data-t="vaccine" onclick="setFormType('vaccine')">💉疫苗</div>
+      <div class="chip" data-t="deworm" onclick="setFormType('deworm')">🪱驱虫</div>
+      <div class="chip" data-t="weight" onclick="setFormType('weight')">⚖️体重</div>
+      <div class="chip" data-t="visit" onclick="setFormType('visit')">🏥就诊</div>
+    </div>
+
+    <!-- 规则 1 提示：预置间隔自动计算下次日期 -->
+    <div class="error-banner" style="cursor:default">
+      <span>💡</span><span>保存后系统按预置间隔自动计算下次日期并生成到期提醒（可手动修改）</span>
+    </div>
+
+    <!-- 疫苗表单 -->
+    <div class="card" id="v-form">
+      <div class="field">
+        <label>疫苗类型（含预置间隔）</label>
+        <select class="input" id="v-type" onchange="recalcNext()">
+          <option value="cat3">猫三联疫苗 · 间隔 28 天</option>
+          <option value="rabies">狂犬疫苗 · 间隔 365 天</option>
+          <option value="other">其他疫苗 · 自定义</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>接种日期</label>
+        <input class="input" id="v-date" type="date" onchange="recalcNext()">
+      </div>
+      <div class="field">
+        <label>疫苗品牌</label>
+        <input class="input" id="v-brand" type="text" placeholder="如：妙三多、瑞比克">
+      </div>
+      <div class="field">
+        <label>下次接种日期（自动计算，可修改）</label>
+        <input class="input" id="v-next" type="date">
+        <div class="hint" id="v-hint"></div>
+      </div>
+    </div>
+
+    <!-- 驱虫表单 -->
+    <div class="card" id="d-form" style="display:none">
+      <div class="field">
+        <label>驱虫类型（含预置间隔）</label>
+        <select class="input" id="d-type" onchange="recalcNext()">
+          <option value="outer">外驱 · 默认间隔 30 天</option>
+          <option value="inner">内驱 · 默认间隔 90 天</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>驱虫日期</label>
+        <input class="input" id="d-date" type="date" onchange="recalcNext()">
+      </div>
+      <div class="field">
+        <label>驱虫品牌</label>
+        <input class="input" id="d-brand" type="text" placeholder="如：大宠爱、海乐妙">
+      </div>
+      <div class="field">
+        <label>下次驱虫日期（自动计算，可修改）</label>
+        <input class="input" id="d-next" type="date">
+        <div class="hint" id="d-hint"></div>
+      </div>
+    </div>
+
+    <!-- 体重表单 -->
+    <div class="card" id="w-form" style="display:none">
+      <div class="field">
+        <label>体重（kg）</label>
+        <input class="input" id="w-weight" type="number" step="0.1" min="0.1" max="30" placeholder="如：4.5">
+      </div>
+      <div class="field">
+        <label>记录日期</label>
+        <input class="input" id="w-date" type="date">
+      </div>
+      <div class="hint" style="color:var(--text-light);font-size:12px">支持快速记录：保存后自动绘制到体重趋势图</div>
+    </div>
+
+    <!-- 就诊表单 -->
+    <div class="card" id="s-form" style="display:none">
+      <div class="field">
+        <label>就诊日期</label>
+        <input class="input" id="s-date" type="date">
+      </div>
+      <div class="field">
+        <label>医院</label>
+        <input class="input" id="s-hospital" type="text" placeholder="如：安安宠物医院">
+      </div>
+      <div class="field">
+        <label>医生</label>
+        <input class="input" id="s-doctor" type="text" placeholder="如：王医生">
+      </div>
+      <div class="field">
+        <label>诊断结果</label>
+        <textarea class="input" id="s-diagnosis" placeholder="如：急性肠胃炎（呕吐）"></textarea>
+      </div>
+      <div class="field">
+        <label>处方 / 用药</label>
+        <textarea class="input" id="s-meds" placeholder="如：益生菌 + 止吐药，每日 1 次"></textarea>
+      </div>
+      <div class="field">
+        <label>费用（元，选填）</label>
+        <input class="input" id="s-fee" type="number" min="0" placeholder="如：480">
+      </div>
+      <div class="field">
+        <label>检查报告照片（最多 9 张，压缩后 ≤300KB/张）</label>
+        <div class="photo-grid" id="photo-grid"></div>
+      </div>
+    </div>
+
+    <!-- 异常 2：模拟断网离线保存 -->
+    <div class="card row-between" style="padding:12px 16px">
+      <div style="font-size:14px">📴 模拟断网（离线保存）<div style="font-size:12px;color:var(--text-light)">离线保存后本地暂存，联网自动同步</div></div>
+      <input type="checkbox" id="offline-box" style="width:20px;height:20px" onchange="state.offline=this.checked">
+    </div>
+
+    <button class="btn btn-primary" onclick="saveRecord()">保存记录</button>
+  </section>
+
+  <!-- ===== 提醒中心（F6 到期提醒） ===== -->
+  <section class="page" data-page="reminders">
+    <div class="page-header">
+      <div class="row">
+        <div class="grow">
+          <h1>提醒中心</h1>
+          <div class="sub">提前 <span id="advance-label">7</span> 天提醒 · 发出后每日重推至多 3 次</div>
+        </div>
+        <button class="icon-btn" onclick="refreshReminders()">↻</button>
+      </div>
+    </div>
+
+    <div class="error-banner" id="rem-push-banner" style="display:none" onclick="showPage('family')">
+      <span>⚠️</span><span><b>推送被拒</b>，已降级为 App 内红点 + 横幅提醒。点击去开启 →</span>
+    </div>
+
+    <div id="rem-list"></div>
+
+    <!-- 规则 2：提前天数可配置 -->
+    <div class="card">
+      <div class="row-between" style="margin-bottom:10px">
+        <b style="font-size:14px">提醒提前天数</b>
+        <span style="font-size:12px;color:var(--text-light)">完成后提醒自动消除</span>
+      </div>
+      <div class="chip-row" id="advance-chips">
+        <div class="chip" data-d="1" onclick="setAdvance(1)">1 天</div>
+        <div class="chip" data-d="3" onclick="setAdvance(3)">3 天</div>
+        <div class="chip active" data-d="7" onclick="setAdvance(7)">7 天</div>
+        <div class="chip" data-d="14" onclick="setAdvance(14)">14 天</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 我的 · 家庭共享（F8 家庭共享 · 设置） ===== -->
+  <section class="page" data-page="family">
+    <div class="page-header">
+      <h1>我的 · 家庭共享</h1>
+      <div class="sub">家庭共享：家人共同管理宠物健康档案</div>
+    </div>
+
+    <div class="error-banner" id="fam-push-banner" style="display:none" onclick="showPage('family')">
+      <span>⚠️</span><span><b>推送授权被拒</b>，提醒已降级为 App 内红点 + 首页横幅（异常 1）</span>
+    </div>
+
+    <!-- 账号 -->
+    <div class="card row-between">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="icon" style="font-size:26px">🧑</div>
+        <div>
+          <div style="font-weight:600">小林 <span class="tag tag-p">主账号</span></div>
+          <div style="font-size:12px;color:var(--text-light)">138****5678</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 家庭与成员 -->
+    <div class="card">
+      <div class="row-between" style="margin-bottom:6px">
+        <b style="font-size:14px">家庭成员</b>
+        <button class="btn btn-primary btn-sm" onclick="openInvite()">＋ 邀请家人</button>
+      </div>
+      <div id="member-list"></div>
+    </div>
+
+    <!-- 规则 3：权限分级 -->
+    <div class="card" style="font-size:13px;color:var(--text-light);line-height:1.8">
+      <b style="color:var(--text)">权限说明（规则 3）</b><br>
+      主账号：管理宠物档案与成员；<br>
+      成员：仅可查看和新增记录，不可删除、不可修改他人记录、不可移除成员。
+    </div>
+
+    <!-- 提醒设置 -->
+    <div class="card">
+      <div class="row-between">
+        <div>
+          <div style="font-size:14px;font-weight:600">系统推送提醒</div>
+          <div style="font-size:12px;color:var(--text-light)">疫苗/驱虫到期前推送</div>
+        </div>
+        <button class="switch on" id="push-switch" onclick="togglePush(this)"></button>
+      </div>
+    </div>
+
+    <!-- 其他 -->
+    <div class="card" style="padding:4px 16px">
+      <div class="list-item" style="border:none" onclick="exportPDF()">
+        <div class="icon">📄</div>
+        <div><div class="title">导出健康档案</div><div class="desc">生成 PDF / 长图，分享给医生或家人</div></div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="list-item" style="border:none" onclick="privacy()">
+        <div class="icon">🔒</div>
+        <div><div class="title">隐私政策</div><div class="desc">数据加密存储 · 符合个人信息保护法</div></div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="list-item" style="border:none" onclick="deleteAccount()">
+        <div class="icon">🗑️</div>
+        <div><div class="title" style="color:var(--accent)">注销账号</div><div class="desc">删除全部数据（需二次验证）</div></div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="list-item" style="border:none" onclick="logout()">
+        <div class="icon">↩️</div>
+        <div><div class="title">退出登录</div></div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;font-size:12px;color:var(--text-light);padding:8px 0 20px">v0.1 原型演示 · 数据均为演示数据</div>
+  </section>
+
+  <!-- 底部 Tab 导航 -->
+  <nav class="tab-bar" id="tabbar">
+    <button class="tab-item" onclick="switchTab(this,'home')"><span class="ti">🏠</span>首页</button>
+    <button class="tab-item" onclick="switchTab(this,'timeline')"><span class="ti">📈</span>时间线</button>
+    <button class="tab-item" onclick="switchTab(this,'reminders')"><span class="ti">⏰</span>提醒<span class="tab-badge" id="rem-badge"></span></button>
+    <button class="tab-item" onclick="switchTab(this,'family')"><span class="ti">👤</span>我的</button>
+  </nav>
+
+  <!-- 悬浮新增按钮 -->
+  <button class="fab" id="fab" onclick="goAddRecord()">＋</button>
+
+  <!-- ===== 浮层组件 ===== -->
+  <div id="toast-wrap"></div>
+
+  <!-- 通用确认框 -->
+  <div class="modal-mask" id="confirm-modal">
+    <div class="modal-box">
+      <div class="m-title" id="modal-title">确认操作</div>
+      <div class="m-text" id="modal-text">确认要执行此操作吗？</div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModal(false)">取消</button>
+        <button class="btn btn-primary" onclick="closeModal(true)">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 就诊记录详情 -->
+  <div class="modal-mask" id="detail-modal">
+    <div class="modal-box">
+      <div class="m-title" id="detail-title">就诊记录</div>
+      <div class="m-text" id="detail-sub" style="color:var(--text-light);font-size:13px"></div>
+      <div id="detail-body" style="text-align:left"></div>
+      <button class="btn btn-secondary" style="margin-top:16px" onclick="hideModal('detail-modal')">关闭</button>
+    </div>
+  </div>
+
+  <!-- 宠物档案编辑 -->
+  <div class="modal-mask" id="pet-modal">
+    <div class="modal-box" style="text-align:left">
+      <div class="m-title" id="pet-modal-title" style="text-align:center">添加宠物</div>
+      <input type="hidden" id="pet-id">
+      <div class="field"><label>名称 *</label><input class="input" id="pet-name" placeholder="如：团子"></div>
+      <div class="field"><label>类型</label>
+        <select class="input" id="pet-type">
+          <option>猫</option><option>狗</option><option>其他</option>
+        </select>
+      </div>
+      <div class="field"><label>品种</label><input class="input" id="pet-breed" placeholder="如：布偶猫"></div>
+      <div class="field"><label>性别</label>
+        <div class="chip-row">
+          <label class="chip"><input type="radio" name="pet-gender" value="公" checked>公</label>
+          <label class="chip"><input type="radio" name="pet-gender" value="母">母</label>
+        </div>
+      </div>
+      <div class="field"><label>生日 / 领养日</label><input class="input" id="pet-birth" type="date"></div>
+      <div class="field"><label>绝育状态</label>
+        <div class="chip-row">
+          <label class="chip"><input type="radio" name="pet-neutered" value="否" checked>未绝育</label>
+          <label class="chip"><input type="radio" name="pet-neutered" value="是">已绝育</label>
+        </div>
+      </div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="hideModal('pet-modal')">取消</button>
+        <button class="btn btn-primary" onclick="savePet()">保存</button>
+      </div>
+      <button class="btn btn-danger btn-sm" id="pet-delete-btn" style="display:none;margin:12px auto 0" onclick="deletePet()">删除宠物</button>
+    </div>
+  </div>
+
+  <!-- 家庭邀请 -->
+  <div class="modal-mask" id="invite-modal">
+    <div class="modal-box">
+      <div class="m-title">邀请家人共同管理</div>
+      <div class="m-text">邀请码 <b style="color:var(--primary)">XK7P-3F2Q</b>（24 小时内有效）<br>被邀请人通过手机号加入家庭</div>
+      <div class="qr-box" id="qr-box"></div>
+      <div class="m-text" style="font-size:12px">二维码（演示）· 也可复制邀请码发送</div>
+      <div class="field" style="text-align:left">
+        <label>被邀请人手机号</label>
+        <input class="input" id="invite-phone" type="tel" maxlength="11" placeholder="请输入 11 位手机号">
+      </div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="hideModal('invite-modal')">取消</button>
+        <button class="btn btn-primary" onclick="sendInvite()">发送邀请</button>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin:12px auto 0" onclick="copyCode()">复制邀请码</button>
+    </div>
+  </div>
+
+  <!-- 科普内容（规则 5：未登录可浏览） -->
+  <div class="modal-mask" id="science-modal">
+    <div class="modal-box">
+      <div class="m-title">🐕 狂犬疫苗科普</div>
+      <div class="m-text" style="text-align:left;line-height:1.9">
+        狂犬病致死率接近 100%，接种疫苗是保护宠物与家人的核心手段：<br>
+        · 幼猫/幼犬 3 月龄后接种首针<br>
+        · 之后每年接种 1 针加强<br>
+        · 接种后 2 周内避免剧烈运动与洗澡<br>
+        · 被抓咬后 24 小时内就医并补打疫苗
+      </div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="hideModal('science-modal')">关闭</button>
+        <button class="btn btn-primary" onclick="closeScience()">去记录</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading-mask"><div class="spinner"></div></div>
+</div>
+
+<script>
+/* =====================================================
+   宠物健康记录 App 原型逻辑
+   说明：原型内置演示数据与状态，保存记录、补录、邀请等操作会真实更新时间线与提醒列表
+   ===================================================== */
+
+var TODAY = '2026-08-12';   // 演示基准日期（与 PRD 撰写日期一致）
+var recId = 100;
+var state, formType = 'vaccine', filterType = 'all', lastPage = 'login';
+var dupConfirmed = false, pendingRemId = null, visitPhotos = 0;
+
+function initData() {
+  return {
+    loggedIn: false,
+    activePetId: 1,
+    advanceDays: 7,
+    pushEnabled: true,
+    offline: false,
+    pets: [
+      { id: 1, name: '团子', type: '猫', breed: '布偶猫', gender: '公', birthday: '2026-05-12', neutered: '否', avatar: '🐱' },
+      { id: 2, name: '豆豆', type: '狗', breed: '柯基犬', gender: '母', birthday: '2024-03-08', neutered: '是', avatar: '🐶' }
+    ],
+    done: {},   // 已完成的提醒（记录 id → true）
+    records: [
+      { id: 1, petId: 1, type: 'vaccine', title: '猫三联疫苗', date: '2026-07-20', nextDate: '2026-08-17', brand: '妙三多', note: '第2针' },
+      { id: 2, petId: 1, type: 'vaccine', title: '狂犬疫苗', date: '2025-11-10', nextDate: '2026-01-10', brand: '瑞比克', note: '已过期待补录' },
+      { id: 3, petId: 1, type: 'deworm', title: '外驱', date: '2026-07-28', nextDate: '2026-08-28', brand: '大宠爱' },
+      { id: 4, petId: 1, type: 'deworm', title: '内驱', date: '2026-05-15', nextDate: '2026-08-15', brand: '海乐妙' },
+      { id: 5, petId: 1, type: 'weight', title: '体重', date: '2026-06-20', weight: 3.8 },
+      { id: 6, petId: 1, type: 'weight', title: '体重', date: '2026-07-05', weight: 4.2 },
+      { id: 7, petId: 1, type: 'weight', title: '体重', date: '2026-07-25', weight: 4.5 },
+      { id: 8, petId: 1, type: 'weight', title: '体重', date: '2026-08-05', weight: 4.8 },
+      { id: 9, petId: 1, type: 'visit', title: '就诊 · 急性肠胃炎', date: '2026-06-30', hospital: '安安宠物医院', doctor: '王医生', diagnosis: '急性肠胃炎（呕吐）', meds: '益生菌 + 止吐药', fee: '¥480', photos: 2 },
+      { id: 10, petId: 1, type: 'medication', title: '用药 · 速诺', date: '2026-06-30', endDate: '2026-07-07', dose: '每日 1 次', note: '已喂 5/7 次' },
+      { id: 11, petId: 1, type: 'observation', title: '健康观察 · 便便异常', date: '2026-08-08', status: '异常', note: '软便，食欲正常，观察中' }
+    ],
+    members: [
+      { name: '小林', phone: '138****5678', role: '主账号' },
+      { name: '陈先生', phone: '139****1122', role: '成员' }
+    ]
+  };
+}
+state = initData();
+
+function $(id) { return document.getElementById(id); }
+
+/* ===== 通用：页面切换 / Toast / Modal / Loading ===== */
+function showPage(id) {
+  var cur = document.querySelector('.page.active');
+  if (cur && cur.dataset.page !== id) lastPage = cur.dataset.page;
+  document.querySelectorAll('.page').forEach(function (p) {
+    p.classList.toggle('active', p.dataset.page === id);
+  });
+  document.querySelectorAll('.tab-item').forEach(function (t) {
+    var target = t.getAttribute('onclick');
+    t.classList.toggle('active', target && target.indexOf("'" + id + "'") > -1);
+  });
+  var noTab = (id === 'login' || id === 'add-record');
+  $('tabbar').style.display = noTab ? 'none' : 'flex';
+  $('fab').style.display = (id === 'home' || id === 'timeline') ? 'flex' : 'none';
+  var page = document.querySelector('.page.active');
+  if (page) page.scrollTop = 0;
+}
+function switchTab(el, id) {
+  if (!state.loggedIn) { toast('请先登录后使用'); return; }
+  showPage(id);
+}
+var toastTimer = null;
+function toast(msg, ms) {
+  var wrap = $('toast-wrap');
+  wrap.innerHTML = '<div class="toast show">' + msg + '</div>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { wrap.innerHTML = ''; }, ms || 2200);
+}
+var confirmCb = null;
+function openConfirm(title, text, cb) {
+  $('modal-title').textContent = title;
+  $('modal-text').textContent = text;
+  confirmCb = cb;
+  $('confirm-modal').classList.add('show');
+}
+function closeModal(confirmed) {
+  $('confirm-modal').classList.remove('show');
+  if (confirmed && confirmCb) confirmCb();
+  confirmCb = null;
+}
+function hideModal(id) { $(id).classList.remove('show'); }
+function showLoading() { $('loading-mask').classList.add('show'); }
+function hideLoading() { $('loading-mask').classList.remove('show'); }
+function err(id, msg) { $(id).classList.add('error'); toast(msg); }
+function okV(id) { $(id).classList.remove('error'); }
+
+/* ===== 日期工具 ===== */
+function diffDays(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 86400000); }
+function addDays(dateStr, n) {
+  if (!dateStr) return '';
+  return new Date(Date.parse(dateStr) + n * 86400000).toISOString().slice(0, 10);
+}
+function activePet() { return state.pets.find(function (p) { return p.id === state.activePetId; }); }
+
+/* ===== 登录（F1） ===== */
+var countdownTimer = null;
+function sendCode() {
+  var phone = $('login-phone').value.trim();
+  if (!/^1\d{10}$/.test(phone)) { err('login-phone', '请输入正确的 11 位手机号'); return; }
+  okV('login-phone');
+  $('send-code').disabled = true;
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    toast('验证码已发送，60 秒内有效');
+    startCountdown(60);
+  }, 600);
+}
+function startCountdown(n) {
+  var btn = $('send-code');
+  btn.textContent = n > 0 ? '重新发送(' + n + 's)' : '获取验证码';
+  if (n <= 0) { btn.disabled = false; return; }
+  countdownTimer = setTimeout(function () { startCountdown(n - 1); }, 1000);
+}
+function doLogin() {
+  var phone = $('login-phone').value.trim(), code = $('login-code').value.trim(), ok = true;
+  if (!/^1\d{10}$/.test(phone)) { err('login-phone', '请输入正确的 11 位手机号'); ok = false; } else okV('login-phone');
+  if (!/^\d{6}$/.test(code)) { err('login-code', '请输入 6 位验证码'); ok = false; } else okV('login-code');
+  if (!ok) return;
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    state.loggedIn = true;
+    toast('欢迎回来，小林 🎉');
+    showPage('home');
+    renderAll();
+  }, 900);
+}
+function quickLogin() { $('login-phone').value = '13800135678'; $('login-code').value = '888888'; doLogin(); }
+function openScience() { $('science-modal').classList.add('show'); }
+function closeScience() { hideModal('science-modal'); toast('记录功能需登录后使用（规则 5）'); }
+
+/* ===== 提醒数据（F6） ===== */
+function buildReminders() {
+  var list = [];
+  state.records.forEach(function (r) {
+    if (!r.nextDate || state.done[r.id]) return;
+    var d = diffDays(TODAY, r.nextDate);
+    if (d <= state.advanceDays) list.push({ rec: r, days: d });
+  });
+  list.sort(function (a, b) { return a.days - b.days; });
+  return list;
+}
+function renderTabBadge() {
+  var n = buildReminders().length;
+  $('rem-badge').style.display = n ? 'flex' : 'none';
+  $('rem-badge').textContent = n > 9 ? '9+' : n;
+}
+
+/* ===== 首页 · 宠物档案（F2） ===== */
+function renderHome() {
+  var box = $('pet-list');
+  if (!state.pets.length) {
+    box.innerHTML = '<div class="empty-state"><div class="ei">🐾</div><div class="desc">还没有宠物档案\n添加宠物后即可开始记录健康数据</div><button class="btn btn-primary" onclick="openPetModal(null)">添加宠物</button></div>';
+  } else {
+    box.innerHTML = state.pets.map(petCard).join('');
+  }
+  // 异常 1：推送被拒 → 首页横幅
+  $('push-banner').style.display = state.pushEnabled ? 'none' : 'flex';
+  // 到期提醒横幅
+  var rems = buildReminders();
+  var banner = $('reminder-banner');
+  if (rems.length) {
+    var x = rems[0];
+    banner.style.display = 'flex';
+    $('reminder-banner-text').innerHTML = '有 <b>' + rems.length + '</b> 条提醒待处理 · 最近：' + x.rec.title + '（' + (x.days < 0 ? '已过期 ' + (-x.days) + ' 天' : x.days + ' 天后到期') + '）';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+function petCard(p) {
+  var recs = state.records.filter(function (r) { return r.petId === p.id; });
+  var stats = { vaccine: 0, deworm: 0, visit: 0, weight: 0 };
+  recs.forEach(function (r) { if (stats[r.type] !== undefined) stats[r.type]++; });
+  var active = p.id === state.activePetId;
+  var upcoming = null, overdue = null;
+  recs.forEach(function (r) {
+    if (!r.nextDate || state.done[r.id]) return;
+    var d = diffDays(TODAY, r.nextDate);
+    if (d < 0 && (!overdue || d < overdue.d)) overdue = { r: r, d: d };
+    if (d >= 0 && (!upcoming || d < upcoming.d)) upcoming = { r: r, d: d };
+  });
+  var line = '';
+  if (overdue) line = '<span style="color:var(--accent)">⚠️ ' + overdue.r.title + ' 已过期 ' + (-overdue.d) + ' 天，待补录</span>';
+  else if (upcoming) line = '⏰ 下次 ' + upcoming.r.title + ' · ' + upcoming.r.nextDate + '（' + upcoming.d + ' 天后）';
+  else if (recs.length) line = '✅ 暂无待办提醒';
+  else line = '🆕 暂无记录，去记录第一条';
+  return '<div class="card pet-card' + (active ? ' active' : '') + '" onclick="switchPet(' + p.id + ')">'
+    + '<div class="pet-avatar">' + p.avatar + '</div>'
+    + '<div class="pet-info">'
+    + '<div class="pet-name">' + p.name + (active ? '<span class="tag tag-p">当前</span>' : '') + '<span class="pet-edit" onclick="event.stopPropagation();openPetModal(' + p.id + ')">✏️</span></div>'
+    + '<div class="pet-sub">' + p.breed + ' · ' + p.gender + ' · ' + p.birthday + ' 出生' + (p.neutered === '是' ? ' · 已绝育' : '') + '</div>'
+    + '<div class="pet-stat">疫苗 ' + stats.vaccine + ' 条 · 驱虫 ' + stats.deworm + ' 条 · 就诊 ' + stats.visit + ' 条 · 体重 ' + stats.weight + ' 条</div>'
+    + '<div class="pet-line">' + line + '</div>'
+    + '</div></div>';
+}
+function switchPet(id) { state.activePetId = id; showPage('timeline'); renderAll(); }
+
+/* ===== 宠物档案编辑（F2） ===== */
+function openPetModal(id) {
+  var p = id ? state.pets.find(function (x) { return x.id === id; }) : null;
+  $('pet-id').value = p ? p.id : '';
+  $('pet-name').value = p ? p.name : '';
+  $('pet-type').value = p ? p.type : '猫';
+  $('pet-breed').value = p ? p.breed : '';
+  $('pet-birth').value = p ? p.birthday : '';
+  setChips('pet-gender', p ? p.gender : '公');
+  setChips('pet-neutered', p ? p.neutered : '否');
+  $('pet-modal-title').textContent = p ? '编辑宠物档案' : '添加宠物';
+  $('pet-delete-btn').style.display = p ? 'block' : 'none';
+  $('pet-modal').classList.add('show');
+}
+function setChips(name, val) {
+  document.querySelectorAll('input[name="' + name + '"]').forEach(function (i) { i.checked = (i.value === val); });
+}
+function genderSel(name) {
+  var el = document.querySelector('input[name="' + name + '"]:checked');
+  return el ? el.value : '';
+}
+function savePet() {
+  var name = $('pet-name').value.trim();
+  if (!name) { err('pet-name', '请填写宠物名称'); return; }
+  var id = +$('pet-id').value;
+  var type = $('pet-type').value;
+  var data = {
+    name: name, type: type, breed: $('pet-breed').value.trim() || '未知品种',
+    gender: genderSel('pet-gender'), birthday: $('pet-birth').value, neutered: genderSel('pet-neutered'),
+    avatar: type === '猫' ? '🐱' : (type === '狗' ? '🐶' : '🐾')
+  };
+  if (id) {
+    var p = state.pets.find(function (x) { return x.id === id; });
+    for (var k in data) p[k] = data[k];
+  } else {
+    data.id = state.pets.length ? Math.max.apply(null, state.pets.map(function (x) { return x.id; })) + 1 : 1;
+    state.pets.push(data);
+  }
+  hideModal('pet-modal');
+  renderAll();
+  toast(id ? '宠物档案已更新' : '宠物档案已创建 🎉');
+}
+function deletePet() {
+  var id = +$('pet-id').value;
+  openConfirm('删除宠物档案', '删除后该宠物的全部健康记录将一并删除，且无法恢复。确认删除吗？', function () {
+    state.pets = state.pets.filter(function (p) { return p.id !== id; });
+    state.records = state.records.filter(function (r) { return r.petId !== id; });
+    if (state.activePetId === id) state.activePetId = state.pets.length ? state.pets[0].id : 0;
+    hideModal('pet-modal');
+    renderAll();
+    toast('宠物档案已删除');
+  });
+}
+
+/* ===== 健康时间线（F11 · F7） ===== */
+function renderTimeline() {
+  var p = activePet();
+  $('tl-title').textContent = p ? p.name + ' · 健康时间线' : '健康时间线';
+  $('tl-sub').textContent = p ? (p.breed + ' · ' + p.gender + ' · ' + p.birthday + ' 出生') : '';
+  // 体重趋势卡
+  var ws = state.records.filter(function (r) { return r.petId === state.activePetId && r.type === 'weight'; });
+  if (ws.length >= 2) {
+    var last = ws[ws.length - 1];
+    $('weight-card').style.display = 'block';
+    $('weight-latest').textContent = last.weight + ' kg';
+    $('weight-date').textContent = '最新 · ' + last.date;
+    $('weight-chart').innerHTML = weightChartSVG(ws);
+  } else {
+    $('weight-card').style.display = 'none';
+  }
+  // 记录列表（按日期倒序）
+  var list = state.records.filter(function (r) {
+    return r.petId === state.activePetId && (filterType === 'all' || r.type === filterType);
+  });
+  list.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  var box = $('tl-list');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty-state"><div class="ei">🗂️</div><div class="desc">'
+      + (filterType === 'all' ? '该宠物还没有健康记录\n点击下方按钮记录第一条' : '该分类暂无记录')
+      + '</div><button class="btn btn-primary" onclick="goAddRecord()">去记录</button></div>';
+  } else {
+    box.innerHTML = list.map(tlItem).join('');
+  }
+  // 筛选高亮
+  document.querySelectorAll('#filter-chips .chip').forEach(function (c) {
+    c.classList.toggle('active', c.dataset.f === filterType);
+  });
+}
+function recordMeta(r) {
+  switch (r.type) {
+    case 'vaccine': return '接种 ' + r.date + (r.brand ? ' · ' + r.brand : '') + (r.nextDate ? ' · 下次 ' + r.nextDate : '');
+    case 'deworm': return r.date + (r.brand ? ' · ' + r.brand : '') + (r.nextDate ? ' · 下次 ' + r.nextDate : '');
+    case 'weight': return r.date + ' · ' + r.weight + ' kg';
+    case 'visit': return r.date + ' · ' + r.hospital + (r.fee ? ' · ' + r.fee : '');
+    case 'medication': return r.date + ' ~ ' + (r.endDate || '—') + ' · ' + (r.dose || '') + (r.note ? ' · ' + r.note : '');
+    case 'observation': return r.date + ' · ' + (r.status || '') + (r.note ? ' · ' + r.note : '');
+  }
+  return r.date;
+}
+function tlItem(r) {
+  var icon = { vaccine: '💉', deworm: '🪱', weight: '⚖️', visit: '🏥', medication: '💊', observation: '👁️' }[r.type] || '📌';
+  var overdue = false, ov = '';
+  if (r.nextDate && !state.done[r.id] && diffDays(TODAY, r.nextDate) < 0) {
+    overdue = true;
+    ov = '<span class="tag tag-a">已过期 ' + (-diffDays(TODAY, r.nextDate)) + ' 天</span>';
+  }
+  var cls = (r.type === 'observation' && r.status === '异常') ? ' tl-warn' : (overdue ? ' tl-overdue' : '');
+  var action = overdue ? 'confirmBackfill(' + r.id + ')' : 'openRecordDetail(' + r.id + ')';
+  return '<div class="tl-item' + cls + '" onclick="' + action + '">'
+    + '<div class="tl-icon">' + icon + '</div>'
+    + '<div class="tl-body"><div class="tl-title">' + r.title + '</div><div class="tl-meta">' + recordMeta(r) + '</div></div>'
+    + '<div class="tl-right">' + (overdue ? ov : '<span style="color:var(--text-light)">›</span>') + '</div></div>';
+}
+function weightChartSVG(ws) {
+  var W = 320, H = 130, pad = 8, tp = 18;
+  var vals = ws.map(function (w) { return w.weight; });
+  var minV = Math.min.apply(null, vals) - 0.4, maxV = Math.max.apply(null, vals) + 0.4;
+  var span = maxV - minV || 1;
+  function X(i) { return pad + (ws.length > 1 ? i / (ws.length - 1) * (W - 2 * pad) : W / 2); }
+  function Y(v) { return H - tp - (v - minV) / span * (H - tp - pad); }
+  var pts = ws.map(function (w, i) { return X(i).toFixed(1) + ',' + Y(w.weight).toFixed(1); }).join(' ');
+  var area = pts + ' ' + X(ws.length - 1).toFixed(1) + ',' + H + ' ' + X(0).toFixed(1) + ',' + H;
+  var labels = ws.map(function (w, i) {
+    if (i === 0 || i === ws.length - 1) return '<text x="' + X(i).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="9" fill="#8A8F98">' + w.date.slice(5) + '</text>';
+    return '';
+  }).join('');
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">'
+    + '<line x1="' + pad + '" y1="' + (H - tp) + '" x2="' + (W - pad) + '" y2="' + (H - tp) + '" stroke="#E5E7EB" stroke-width="1"/>'
+    + '<polygon points="' + area + '" fill="rgba(52,120,246,0.08)"/>'
+    + '<polyline points="' + pts + '" fill="none" stroke="#3478F6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
+    + ws.map(function (w, i) { return '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(w.weight).toFixed(1) + '" r="3.5" fill="#FFFFFF" stroke="#3478F6" stroke-width="2"/>'; }).join('')
+    + labels + '</svg>';
+}
+function openRecordDetail(id) {
+  var r = state.records.find(function (x) { return x.id === id; });
+  if (!r) return;
+  if (r.type === 'visit') {
+    $('detail-title').textContent = '就诊记录';
+    $('detail-sub').textContent = r.date + ' · ' + r.hospital;
+    $('detail-body').innerHTML =
+      '<div class="d-row"><span>医院</span><b>' + r.hospital + '</b></div>'
+      + '<div class="d-row"><span>医生</span><b>' + r.doctor + '</b></div>'
+      + '<div class="d-row"><span>诊断</span><b>' + r.diagnosis + '</b></div>'
+      + '<div class="d-row"><span>处方/用药</span><b>' + (r.meds || '—') + '</b></div>'
+      + '<div class="d-row"><span>费用</span><b>' + r.fee + '</b></div>'
+      + '<div class="d-row"><span>检查报告</span><b>' + new Array(r.photos || 0).fill('🖼️').join(' ') + '</b></div>';
+    $('detail-modal').classList.add('show');
+    return;
+  }
+  if (r.type === 'medication') { toast('用药计划：' + (r.note || '') + ' · 剩余喂药提醒已排期'); return; }
+  if (r.type === 'observation') { toast('异常项已在健康时间线高亮标记，请持续观察'); return; }
+  if (r.type === 'weight') { toast('体重 ' + r.weight + ' kg · 已记入趋势图'); return; }
+  toast(r.title + ' · 下次 ' + (r.nextDate || '待定'));
+}
+function confirmBackfill(id) {
+  var r = state.records.find(function (x) { return x.id === id; });
+  openConfirm('补录记录', r.title + ' 的下次日期已过期 ' + (-diffDays(TODAY, r.nextDate)) + ' 天。是否补录实际接种日期？（补录后按新日期重新计算下次提醒）', function () {
+    presetFromRecord(r);
+    showPage('add-record');
+    toast('已预填表单，请补录实际日期与品牌');
+  });
+}
+function setFilter(f) { filterType = f; renderTimeline(); }
+function refreshTimeline() {
+  showLoading();
+  setTimeout(function () { hideLoading(); toast('已刷新'); }, 900);
+}
+
+/* ===== 新增记录（F3/F4/F7/F5） ===== */
+function goAddRecord() {
+  if (!activePet()) { toast('请先添加宠物'); showPage('home'); return; }
+  $('ar-pet').textContent = activePet().name + ' · 选择记录类型';
+  showPage('add-record');
+}
+function setFormType(t) {
+  formType = t;
+  document.querySelectorAll('#type-tabs .chip').forEach(function (c) {
+    c.classList.toggle('active', c.dataset.t === formType);
+  });
+  ['v-form', 'd-form', 'w-form', 's-form'].forEach(function (id) { $(id).style.display = 'none'; });
+  var map = { vaccine: 'v-form', deworm: 'd-form', weight: 'w-form', visit: 's-form' };
+  $(map[formType]).style.display = 'block';
+  if (formType === 'visit') renderPhotos();
+  if (formType === 'vaccine' || formType === 'deworm') recalcNext();
+}
+function recalcNext() {
+  if (formType === 'vaccine') {
+    var v = $('v-type').value, date = $('v-date').value;
+    var iv = v === 'cat3' ? 28 : (v === 'rabies' ? 365 : 0);
+    var next = iv ? addDays(date, iv) : '';
+    $('v-next').value = next;
+    $('v-hint').textContent = iv ? '按预置间隔自动计算：下次 ' + next + '（可修改）' : '自定义类型：请手动填写下次接种日期';
+  } else if (formType === 'deworm') {
+    var v2 = $('d-type').value, date2 = $('d-date').value;
+    var iv2 = v2 === 'outer' ? 30 : 90;
+    var next2 = addDays(date2, iv2);
+    $('d-next').value = next2;
+    $('d-hint').textContent = '按预置间隔自动计算：下次 ' + next2 + '（可修改）';
+  }
+}
+function renderPhotos() {
+  var html = '';
+  for (var i = 0; i < 9; i++) {
+    html += i < visitPhotos
+      ? '<div class="photo thumb" onclick="removePhoto(' + i + ')">🖼️</div>'
+      : '<div class="photo" onclick="addPhoto()">＋</div>';
+  }
+  $('photo-grid').innerHTML = html;
+}
+function addPhoto() { if (visitPhotos >= 9) { toast('最多上传 9 张'); return; } visitPhotos++; renderPhotos(); }
+function removePhoto(i) { visitPhotos--; renderPhotos(); }
+function presetFromRecord(r) {
+  formType = r.type;
+  setFormType();
+  if (r.type === 'vaccine') {
+    $('v-date').value = TODAY;
+    $('v-type').value = (r.title || '').indexOf('狂犬') > -1 ? 'rabies' : 'cat3';
+    $('v-brand').value = '';
+    recalcNext();
+  } else if (r.type === 'deworm') {
+    $('d-date').value = TODAY;
+    $('d-type').value = (r.title || '').indexOf('外') > -1 ? 'outer' : 'inner';
+    $('d-brand').value = '';
+    recalcNext();
+  } else if (r.type === 'weight') {
+    $('w-weight').value = '';
+    $('w-date').value = TODAY;
+  }
+}
+function saveRecord() {
+  var t = formType, date = '', rec = null;
+  if (!activePet()) { toast('请先添加宠物'); showPage('home'); return; }
+  if (t === 'vaccine') {
+    date = $('v-date').value;
+    if (!date) { err('v-date', '请选择接种日期'); return; }
+    var brand = $('v-brand').value.trim();
+    if (!brand) { err('v-brand', '请填写疫苗品牌'); return; }
+    var next = $('v-next').value;
+    if (!next) { err('v-next', '请填写下次接种日期'); return; }
+    var vt = $('v-type').value;
+    rec = { type: 'vaccine', title: vt === 'cat3' ? '猫三联疫苗' : (vt === 'rabies' ? '狂犬疫苗' : '疫苗'), date: date, nextDate: next, brand: brand };
+  } else if (t === 'deworm') {
+    date = $('d-date').value;
+    if (!date) { err('d-date', '请选择驱虫日期'); return; }
+    var db = $('d-brand').value.trim();
+    if (!db) { err('d-brand', '请填写驱虫品牌'); return; }
+    rec = { type: 'deworm', title: $('d-type').value === 'outer' ? '外驱' : '内驱', date: date, nextDate: $('d-next').value, brand: db };
+  } else if (t === 'weight') {
+    date = $('w-date').value;
+    if (!date) { err('w-date', '请选择记录日期'); return; }
+    var wv = $('w-weight').value.trim();
+    if (!/^\d+(\.\d+)?$/.test(wv) || +wv < 0.1 || +wv > 30) { err('w-weight', '请输入 0.1~30 kg 的有效体重'); return; }
+    rec = { type: 'weight', title: '体重', date: date, weight: +wv };
+  } else if (t === 'visit') {
+    date = $('s-date').value;
+    if (!date) { err('s-date', '请选择就诊日期'); return; }
+    var hos = $('s-hospital').value.trim();
+    if (!hos) { err('s-hospital', '请填写医院名称'); return; }
+    var dia = $('s-diagnosis').value.trim();
+    if (!dia) { err('s-diagnosis', '请填写诊断结果'); return; }
+    var fee = $('s-fee').value.trim();
+    if (fee && !/^\d+(\.\d+)?$/.test(fee)) { err('s-fee', '费用请填写数字'); return; }
+    rec = { type: 'visit', title: '就诊 · ' + (dia.length > 8 ? dia.slice(0, 8) + '…' : dia), date: date, hospital: hos, doctor: $('s-doctor').value.trim() || '—', diagnosis: dia, meds: $('s-meds').value.trim() || '—', fee: fee ? '¥' + fee : '—', photos: visitPhotos };
+  }
+  // 规则 4：同类型同日重复提交 → 二次确认
+  var dup = state.records.some(function (r) {
+    return r.petId === state.activePetId && r.type === t && r.date === date;
+  });
+  if (dup && !dupConfirmed) {
+    openConfirm('重复记录提示', '（规则 4）' + activePet().name + ' 已有同类型、同日期的记录，确认还要继续保存吗？', function () {
+      dupConfirmed = true;
+      saveRecord();
+    });
+    return;
+  }
+  dupConfirmed = false;
+  rec.id = ++recId;
+  rec.petId = state.activePetId;
+  state.records.push(rec);
+  // 补录完成 → 旧提醒自动消除（异常 4 处理）
+  state.records.forEach(function (r) {
+    if (r.id !== rec.id && r.petId === rec.petId && r.type === t && r.nextDate && !state.done[r.id] && diffDays(TODAY, r.nextDate) < 0) {
+      state.done[r.id] = true;
+    }
+  });
+  // 场景一：点击提醒直达记录 → 完成后该提醒消除
+  if (pendingRemId) { state.done[pendingRemId] = true; pendingRemId = null; }
+  if (t === 'visit') visitPhotos = 0;
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    toast(state.offline ? '📴 已离线保存，联网后自动同步' : '✓ 已保存，提醒已更新');
+    var back = (lastPage === 'reminders' || lastPage === 'home') ? lastPage : 'timeline';
+    showPage(back);
+    renderAll();
+  }, 800);
+}
+function goBack() {
+  dupConfirmed = false;
+  pendingRemId = null;
+  showPage((lastPage === 'login' || lastPage === 'add-record') ? 'home' : lastPage);
+}
+
+/* ===== 提醒中心（F6） ===== */
+function renderReminders() {
+  $('rem-push-banner').style.display = state.pushEnabled ? 'none' : 'flex';
+  var list = buildReminders();
+  var overdue = list.filter(function (x) { return x.days < 0; });
+  var upcoming = list.filter(function (x) { return x.days >= 0; });
+  var html = '';
+  if (overdue.length) html += '<div class="sec-title">已过期（红色警示）</div>' + overdue.map(remItem).join('');
+  if (upcoming.length) html += '<div class="sec-title">即将到期</div>' + upcoming.map(remItem).join('');
+  if (!html) {
+    html = '<div class="empty-state"><div class="ei">🎉</div><div class="desc">暂无待办提醒\n所有疫苗/驱虫提醒均已处理</div></div>';
+  }
+  $('rem-list').innerHTML = html;
+  $('advance-label').textContent = state.advanceDays;
+  document.querySelectorAll('#advance-chips .chip').forEach(function (c) {
+    c.classList.toggle('active', +c.dataset.d === state.advanceDays);
+  });
+}
+function remItem(x) {
+  var r = x.rec;
+  var icon = { vaccine: '💉', deworm: '🪱' }[r.type] || '⏰';
+  var pet = state.pets.find(function (p) { return p.id === r.petId; });
+  var text = x.days < 0
+    ? '<b style="color:var(--accent)">已过期 ' + (-x.days) + ' 天</b>'
+    : (x.days === 0 ? '<b>今天到期</b>' : '<b>距到期 ' + x.days + ' 天</b>');
+  return '<div class="card rem-item">'
+    + '<div class="tl-icon">' + icon + '</div>'
+    + '<div class="tl-body"><div class="tl-title">' + r.title + (pet ? ' <span class="tag">' + pet.name + '</span>' : '') + '</div>'
+    + '<div class="tl-meta">下次 ' + r.nextDate + ' · ' + text + '</div></div>'
+    + '<button class="btn btn-primary btn-sm" onclick="goRecordFromReminder(' + r.id + ')">去记录</button></div>';
+}
+function goRecordFromReminder(id) {
+  var r = state.records.find(function (x) { return x.id === id; });
+  if (!r) return;
+  pendingRemId = id;
+  presetFromRecord(r);
+  $('ar-pet').textContent = activePet().name + ' · 已预填「' + r.title + '」';
+  showPage('add-record');
+}
+function setAdvance(d) {
+  state.advanceDays = +d;
+  renderReminders();
+  renderHome();
+  toast('提醒已改为提前 ' + d + ' 天发出');
+}
+function refreshReminders() {
+  showLoading();
+  setTimeout(function () { hideLoading(); renderReminders(); toast('已刷新'); }, 900);
+}
+
+/* ===== 我的 · 家庭共享（F8） ===== */
+function renderFamily() {
+  $('fam-push-banner').style.display = state.pushEnabled ? 'none' : 'flex';
+  $('push-switch').classList.toggle('on', state.pushEnabled);
+  $('member-list').innerHTML = state.members.map(function (m) {
+    return '<div class="list-item" style="border:none">'
+      + '<div class="icon">' + (m.role === '主账号' ? '👤' : '👥') + '</div>'
+      + '<div><div class="title">' + m.name + ' <span class="tag' + (m.role === '主账号' ? ' tag-p' : '') + '">' + m.role + '</span></div>'
+      + '<div class="desc">' + m.phone + '</div></div></div>';
+  }).join('');
+}
+function togglePush(el) {
+  state.pushEnabled = el.classList.contains('on') ? false : true;
+  el.classList.toggle('on', state.pushEnabled);
+  renderAll();
+  toast(state.pushEnabled ? '系统推送已开启' : '推送被拒 → 已降级为 App 内红点 + 首页横幅提醒（异常 1）');
+}
+function openInvite() {
+  $('invite-phone').value = '';
+  $('qr-box').innerHTML = qrSVG();
+  $('invite-modal').classList.add('show');
+}
+function qrSVG() {
+  var s = '';
+  for (var i = 0; i < 11; i++) {
+    for (var j = 0; j < 11; j++) {
+      if ((i * 7 + j * 13) % 5 < 2) s += '<rect x="' + (j * 10 + 1) + '" y="' + (i * 10 + 1) + '" width="8" height="8" rx="1" fill="#1A1A1A"/>';
+    }
+  }
+  return '<svg viewBox="0 0 112 112">'
+    + '<rect x="1" y="1" width="30" height="30" rx="4" fill="#1A1A1A"/>'
+    + '<rect x="81" y="1" width="30" height="30" rx="4" fill="#1A1A1A"/>'
+    + '<rect x="1" y="81" width="30" height="30" rx="4" fill="#1A1A1A"/>'
+    + s + '</svg>';
+}
+function sendInvite() {
+  var phone = $('invite-phone').value.trim();
+  if (!/^1\d{10}$/.test(phone)) { toast('请输入正确的 11 位手机号'); return; }
+  if (phone === '13800135678') { toast('不能邀请自己（异常 5）'); return; }
+  state.members.push({ name: '待加入成员', phone: phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2'), role: '成员' });
+  hideModal('invite-modal');
+  renderFamily();
+  toast('邀请已发送，邀请码 24 小时内有效');
+}
+function copyCode() { toast('邀请码已复制：XK7P-3F2Q（24 小时有效）'); }
+function exportPDF() { toast('已生成健康档案 PDF，可分享给医生或家人 📄'); }
+function privacy() { toast('《隐私政策》：数据云端加密存储 · 符合个人信息保护法（演示）'); }
+function logout() {
+  openConfirm('退出登录', '退出后需重新登录才能查看档案，确认退出吗？', function () {
+    state = initData();
+    showPage('login');
+    toast('已退出登录');
+  });
+}
+function deleteAccount() {
+  openConfirm('注销账号', '注销后您的全部宠物档案与健康记录将被删除，且无法恢复。确认注销吗？', function () {
+    state = initData();
+    showPage('login');
+    toast('账号已注销，数据已清除');
+  });
+}
+
+/* ===== 渲染入口 ===== */
+function renderAll() {
+  renderHome();
+  renderTimeline();
+  renderReminders();
+  renderFamily();
+  renderTabBadge();
+}
+
+/* ===== 初始化 ===== */
+(function init() {
+  // 表单默认值：日期取演示基准日，疫苗/驱虫预置间隔自动计算
+  $('v-date').value = TODAY;
+  $('d-date').value = TODAY;
+  $('w-date').value = TODAY;
+  $('s-date').value = TODAY;
+  setFormType('vaccine');
+  renderAll();
+  showPage('login');   // 初始停留在登录页（隐藏 Tab 栏与悬浮按钮）
+})();
+</script>
+</body>
+</html>

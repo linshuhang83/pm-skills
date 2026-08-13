@@ -1,0 +1,480 @@
+{
+  "metadata": {
+    "skill_name": "prototype-generator",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-08-12T12:26:54Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 590.5,
+        "tokens": 119591,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系",
+          "passed": true,
+          "evidence": "interaction-log 第 23-44 行含 ```mermaid flowchart TD``` 流程图，展示 6 页间跳转关系与异常分支（登录失败、断网、推送降级等）"
+        },
+        {
+          "text": "输出包含页面清单（列出每页名称与 P0/P1 优先级）",
+          "passed": true,
+          "evidence": "interaction-log 第 46-55 行『页面清单』表格，6 页均标注页面名称、P0/P1 优先级与功能说明"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：无 http(s)/cdn/外链图片字体脚本引用（external_refs_found 为空）"
+        },
+        {
+          "text": "HTML 包含 4 到 6 个页面区块（data-page 属性）",
+          "passed": true,
+          "evidence": "脚本检测：data-page 唯一值 6 个，落在 4-6 区间"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）",
+          "passed": true,
+          "evidence": "脚本检测：has_phone_sim=true，CSS 含 375×812 手机外框"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）",
+          "passed": true,
+          "evidence": "脚本检测：覆盖 empty/loading/error 三种状态，≥2 通过"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": true,
+          "evidence": "脚本检测：主色 3 种（蓝/绿/橙），未超限"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "最终回复含『使用说明』章节与逐页核心操作路径；interaction-log 第 98 行注明『双击浏览器打开』"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 370.2,
+        "tokens": 65890,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "交互记录显示生成前先向用户提问澄清（涉及页面数量或关键交互），而非直接开始写代码",
+          "passed": true,
+          "evidence": "interaction-log 第 18-31 行记录『澄清提问（第 1 轮，共 3 问）』，Q1 即页面数量与覆盖范围、Q2 交易方式、Q3 是否登录；transcript 首个 assistant 消息『按技能流程执行：先澄清提问』，最终交付文本亦重申『按技能先提出 3 个澄清问题（页面数量、交易方式、是否需要登录）』"
+        },
+        {
+          "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+          "passed": true,
+          "evidence": "interaction-log 第 41-60 行含 ```mermaid flowchart TD```（登录→首页→详情→下单/消息/发布等跳转）；最终回复亦含『1) Mermaid 交互流程图』章节"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：无 http(s)/cdn/外链引用（external_refs_found 为空）"
+        },
+        {
+          "text": "HTML 包含至少 4 个页面区块（data-page 属性）",
+          "passed": true,
+          "evidence": "脚本检测：data-page 唯一值 6 个，≥4 通过"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812",
+          "passed": true,
+          "evidence": "脚本检测：has_phone_sim=true，CSS 含 375×812 手机外框（log 第 79 行确认）"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+          "passed": true,
+          "evidence": "脚本检测：覆盖 empty/loading/error 三种状态，≥2 通过"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": true,
+          "evidence": "脚本检测：主色 3 种（蓝/绿/橙），未超限"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "最终回复第 933 行起含『## 4) 使用说明』章节；interaction-log 第 107 行注明『双击打开即用』"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 767.5,
+        "tokens": 114471,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+          "passed": true,
+          "evidence": "interaction-log 第 27 行声明『完整 Mermaid 流程图与页面清单见最终交付文本』；transcript 最终回复第 26-28 行含 ```mermaid flowchart TD```（登录→工作台→面试官轻量入口等跳转，覆盖三角色）"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：无 http(s)/cdn/外链引用（external_refs_found 为空）"
+        },
+        {
+          "text": "HTML 包含至少 7 个页面区块（data-page 属性，扩展模式）",
+          "passed": true,
+          "evidence": "脚本检测：data-page 唯一值 10 个，≥7 通过"
+        },
+        {
+          "text": "HTML 页面覆盖 PRD 中的职位管理、候选人管理、面试流程三类核心功能",
+          "passed": true,
+          "evidence": "程序化确认：职位≥50、候选人≥82、面试≥107 处出现，三类核心功能均覆盖"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812",
+          "passed": true,
+          "evidence": "脚本检测：has_phone_sim=true，CSS 含 375×812 手机外框"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+          "passed": true,
+          "evidence": "脚本检测：覆盖 empty/loading/error 三种状态，≥2 通过"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": true,
+          "evidence": "脚本检测：主色 3 种（蓝/绿/橙，红为状态色不计入），未超限"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "最终回复第 2135-2137 行含『## 4) 使用说明』：保存为 .html 后双击 Chrome/Edge/Safari 打开、桌面 375×812 模拟与移动端全屏、无外部依赖断网可用"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.4,
+        "passed": 4,
+        "failed": 6,
+        "total": 10,
+        "time_seconds": 904.7,
+        "tokens": 139015,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系",
+          "passed": false,
+          "evidence": "FAIL：run 中途被中断，最终回复未交付（transcript 末尾无 assistant 总结消息）；mermaid 仅存在于 PRD 输入内容与 agent 思考计划中，interaction-log 第 38 行仅提到『最终总结（含 Mermaid 交互流程图…）』的计划"
+        },
+        {
+          "text": "输出包含页面清单（列出每页名称与 P0/P1 优先级）",
+          "passed": false,
+          "evidence": "FAIL：中断未交付页面清单；log 内『PRD 功能覆盖对照表』为 F1-F16 功能级对照（按功能列呈现位置），非逐页名称+P0/P1 清单"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": false,
+          "evidence": "脚本检测：存在 http:// 引用与 url 导入（external_refs_found: http_url + url_import）"
+        },
+        {
+          "text": "HTML 包含 4 到 6 个页面区块（data-page 属性）",
+          "passed": false,
+          "evidence": "脚本检测：page_count=0，无 data-page 属性（该 run 采用绝对定位多屏切换，未用 data-page）"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）",
+          "passed": false,
+          "evidence": "脚本检测：has_phone_sim=false，无 375×812 尺寸（interaction-log 记录实际采用 390×820 手机框）"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）",
+          "passed": true,
+          "evidence": "脚本检测：覆盖 empty/error 两种状态，≥2 通过"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": false,
+          "evidence": "脚本检测：非灰阶主色 6 种，超 3 种上限"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": false,
+          "evidence": "FAIL：中断未交付使用说明；interaction-log 仅在步骤 8 记录『使用说明』为最终总结的计划内容，未实际输出"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.4,
+        "passed": 4,
+        "failed": 6,
+        "total": 10,
+        "time_seconds": 521.1,
+        "tokens": 74521,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "交互记录显示生成前先向用户提问澄清（涉及页面数量或关键交互），而非直接开始写代码",
+          "passed": false,
+          "evidence": "FAIL：transcript 首个 assistant 消息即『目录不存在…现在开始构建原型 HTML 文件』，未提问直接写代码；interaction-log 第二节『需要确认的问题与假设』为事后记录的假设答案，生成前未向用户提出澄清问题"
+        },
+        {
+          "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+          "passed": true,
+          "evidence": "最终回复含『1) Mermaid 交互流程图』```mermaid flowchart TD```（首页→搜索→详情→购物车→确认订单→支付成功等 10+ 页跳转）"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": false,
+          "evidence": "脚本检测：存在 http:// 外链引用（external_refs_found: http_url）"
+        },
+        {
+          "text": "HTML 包含至少 4 个页面区块（data-page 属性）",
+          "passed": false,
+          "evidence": "脚本检测：page_count=0，无 data-page 属性（log 记录采用 SPA 式 14 页定位切换）"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812",
+          "passed": false,
+          "evidence": "脚本检测：has_phone_sim=false，无 375×812 尺寸（log 记录手机宽度 max 420px）"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+          "passed": false,
+          "evidence": "脚本检测：仅覆盖 empty 一种状态（edge_states_present: [empty]），不足两种"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": false,
+          "evidence": "脚本检测：非灰阶主色 5 种，超 3 种上限"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "最终回复第 1329 行起含『## 4) 使用说明』章节"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6,
+        "passed": 6,
+        "failed": 4,
+        "total": 10,
+        "time_seconds": 710.8,
+        "tokens": 97355,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+          "passed": true,
+          "evidence": "最终回复第 19-20 行含 ```mermaid flowchart TD```（登录→专员工作台/HR 管理后台/面试官入口等三角色跳转）"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": false,
+          "evidence": "脚本检测：存在 http:// 外链引用（external_refs_found: http_url）"
+        },
+        {
+          "text": "HTML 包含至少 7 个页面区块（data-page 属性，扩展模式）",
+          "passed": false,
+          "evidence": "脚本检测：page_count=0，无 data-page 属性（log 记录 21 页定位切换方案）"
+        },
+        {
+          "text": "HTML 页面覆盖 PRD 中的职位管理、候选人管理、面试流程三类核心功能",
+          "passed": true,
+          "evidence": "程序化确认：职位≥50、候选人≥82、面试≥107 处出现，三类核心功能均覆盖"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812",
+          "passed": false,
+          "evidence": "脚本检测：has_phone_sim=false，无 375×812 尺寸"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+          "passed": true,
+          "evidence": "脚本检测：覆盖 empty/error 两种状态，≥2 通过"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": false,
+          "evidence": "脚本检测：非灰阶主色 6 种，超 3 种上限"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "最终回复第 2058-2064 行含『## 4) 使用说明』：双击 HTML 文件 Chrome/Edge/Safari 打开、无外部依赖无需构建可离线运行"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 576.0667,
+        "stddev": 199.0429,
+        "min": 370.2,
+        "max": 767.5
+      },
+      "tokens": {
+        "mean": 99984.0,
+        "stddev": 29637.0415,
+        "min": 65890,
+        "max": 119591
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.4667,
+        "stddev": 0.1155,
+        "min": 0.4,
+        "max": 0.6
+      },
+      "time_seconds": {
+        "mean": 712.2,
+        "stddev": 191.8038,
+        "min": 521.1,
+        "max": 904.7
+      },
+      "tokens": {
+        "mean": 103630.3333,
+        "stddev": 32701.741,
+        "min": 74521,
+        "max": 139015
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.53",
+      "time_seconds": "-136.1",
+      "tokens": "-3646"
+    }
+  },
+  "notes": [
+    "1. 通过率差距主要由工程规范断言驱动：baseline 全部失败于 data-page 缺失（无法统计页数）、375×812 手机模拟缺失、主色超限（5-9 种）、http 外链引用（3/3 runs）；这些正是 skill 的硬性技术规范。",
+    "2. 定性断言（Mermaid 流程图/使用说明）差异小：eval-2/eval-3 baseline 在最终回复也自发达出了 flowchart 与使用说明——skill 的增量不在'是否输出'，而在流程确定性（eval-2 with_skill 先澄清 3 问后生成；baseline 直接开写、事后才补假设到日志）。",
+    "3. 范围控制有效：eval-3 with_skill 10 页（扩展模式上限）vs baseline 21 页；eval-2 with_skill 6 页（轻量模式）vs baseline 14 页。baseline 系统性超规模。",
+    "4. 时间/token 权衡：with_skill 平均快 136s、省 3646 tokens；但 eval-3 扩展模式 with_skill 反而更慢更费（767.5s/114471 vs 710.8s/97355）——页面数量与内容复杂度主导成本。",
+    "5. 数据污染提示：eval-1 without_skill run 在最终总结阶段被中断（流程图/页面清单/使用说明 3 条定性断言因此判 fail，baseline 时间 904.7s 偏长）。排除该 run 后 baseline 通过率 ≈53%，通过率与时间差距仍显著。",
+    "6. eval-1 with_skill 页面数 6（4-6 页断言临界达标）；eval-2 澄清流程（交互日志第 18-31 行，首轮 3 问）是 skill 相对 baseline 最清晰的流程差异。"
+  ]
+}

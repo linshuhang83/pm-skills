@@ -1,0 +1,16 @@
+{
+  "expectations": [
+    {"text": "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系", "passed": true, "evidence": "interaction-log 第 23-44 行含 ```mermaid flowchart TD``` 流程图，展示 6 页间跳转关系与异常分支（登录失败、断网、推送降级等）"},
+    {"text": "输出包含页面清单（列出每页名称与 P0/P1 优先级）", "passed": true, "evidence": "interaction-log 第 46-55 行『页面清单』表格，6 页均标注页面名称、P0/P1 优先级与功能说明"},
+    {"text": "产出物为单个 .html 文件", "passed": true, "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"},
+    {"text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本", "passed": true, "evidence": "脚本检测：无 http(s)/cdn/外链图片字体脚本引用（external_refs_found 为空）"},
+    {"text": "HTML 包含 4 到 6 个页面区块（data-page 属性）", "passed": true, "evidence": "脚本检测：data-page 唯一值 6 个，落在 4-6 区间"},
+    {"text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）", "passed": true, "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"},
+    {"text": "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）", "passed": true, "evidence": "脚本检测：has_phone_sim=true，CSS 含 375×812 手机外框"},
+    {"text": "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）", "passed": true, "evidence": "脚本检测：覆盖 empty/loading/error 三种状态，≥2 通过"},
+    {"text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）", "passed": true, "evidence": "脚本检测：主色 3 种（蓝/绿/橙），未超限"},
+    {"text": "输出包含使用说明（打开方式与核心操作路径）", "passed": true, "evidence": "最终回复含『使用说明』章节与逐页核心操作路径；interaction-log 第 98 行注明『双击浏览器打开』"}
+  ],
+  "summary": {"passed": 10, "failed": 0, "total": 10, "pass_rate": 1.0},
+  "eval_feedback": "技能流程（输入分析→流程图+页面清单确认材料→生成→自检清单）完整执行，定性与程序化指标全部通过，自检与逐页边缘状态核对扎实。"
+}

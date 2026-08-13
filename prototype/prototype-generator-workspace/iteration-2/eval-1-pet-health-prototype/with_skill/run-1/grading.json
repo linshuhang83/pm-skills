@@ -1,0 +1,65 @@
+{
+  "expectations": [
+    {
+      "text": "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系",
+      "passed": true,
+      "evidence": "完成报告第 1 节含 ```mermaid flowchart TD``` 流程图，展示登录→首页→健康主页等 6 页跳转关系与异常分支（过期提醒补录、保存成功回流）"
+    },
+    {
+      "text": "输出包含页面清单（列出每页名称与 P0/P1 优先级）",
+      "passed": true,
+      "evidence": "完成报告第 2 节『页面清单』表格，6 页均标注页面名称、P0/P1 优先级与功能说明"
+    },
+    {
+      "text": "产出物为单个 .html 文件",
+      "passed": true,
+      "evidence": "outputs/ 目录恰好 1 个 .html 文件（Prototype-宠物健康记录App.html，51.1KB）"
+    },
+    {
+      "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+      "passed": true,
+      "evidence": "脚本检测：external_refs_found 为空，无 http/cdn/外链引用"
+    },
+    {
+      "text": "HTML 包含 4 到 6 个页面区块（data-page 属性）",
+      "passed": true,
+      "evidence": "脚本检测：data-page 唯一值 6 个，落在 4-6 区间"
+    },
+    {
+      "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+      "passed": true,
+      "evidence": "脚本检测：showPage() 函数与 classList 切换逻辑存在"
+    },
+    {
+      "text": "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）",
+      "passed": true,
+      "evidence": "脚本检测：CSS 含 375 与 812 尺寸（.phone-frame width:375px; height:812px）"
+    },
+    {
+      "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）",
+      "passed": true,
+      "evidence": "脚本检测：empty/loading/error 三种全覆盖（时间线用药筛选空状态、登录/保存加载、表单验证 toast + 离线同步错误条）"
+    },
+    {
+      "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+      "passed": true,
+      "evidence": "脚本检测：primary_color_count=3（#3478F6/#34C759/#FF9500），状态色红不计入"
+    },
+    {
+      "text": "输出包含使用说明（打开方式与核心操作路径）",
+      "passed": true,
+      "evidence": "完成报告第 4 节含『使用说明』：打开方式 + 3 条演示核心路径（疫苗打卡/就诊调档/家庭协同）"
+    },
+    {
+      "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+      "passed": true,
+      "evidence": "脚本检测：status_bar_parts 三项全 True（.status-bar 类 + 9:41 时间 + SVG 信号/电量图标），无运营商"
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "failed": 0,
+    "total": 11,
+    "pass_rate": 1.0
+  }
+}

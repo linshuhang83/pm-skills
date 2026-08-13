@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<!--
+  招聘管理系统 · 交互原型（基于 PRD v0.1 生成）
+  角色：招聘专员（小陈）/ HR 负责人（王姐）/ 面试官（老周）
+  页面：登录 / 工作台(含流程看板) / 职位管理 / 候选人(含人才库) / 候选人详情 / 面试安排 / 面试官轻量入口 / 通知中心 / 报表统计 / 成员与权限
+  约束：单文件、无外部依赖、主色 ≤3 种（蓝/绿/橙）、桌面模拟 375×812、移动端全屏
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>招聘管理系统 · 交互原型</title>
+<style>
+/* ===== 主题变量：主色 ≤3 种，全部在此集中管理 ===== */
+:root {
+  --primary: #3478F6;      /* 主色 1：主要按钮、选中态 */
+  --secondary: #34C759;    /* 主色 2：成功、Offer/入职 */
+  --accent: #FF9500;       /* 主色 3：警示、面试中强调 */
+  --bg: #F5F6F7;           /* 中性：页面背景 */
+  --card: #FFFFFF;         /* 中性：卡片背景 */
+  --text: #1A1A1A;         /* 中性：主文字 */
+  --text-light: #8A8F98;   /* 中性：次要文字 */
+  --border: #E5E7EB;       /* 中性：分割线 */
+  --danger: #FF3B30;       /* 状态色：错误/淘汰/取消（不计入主色） */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  background: #E8EAED;
+  color: var(--text);
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; padding: 24px;
+}
+
+/* ===== 手机外框：桌面 375×812 模拟真机，移动端全屏 ===== */
+.phone-frame {
+  width: 375px; height: 812px;
+  background: var(--bg);
+  border-radius: 44px; border: 10px solid #1F2329;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  overflow: hidden; position: relative;
+  display: flex; flex-direction: column;
+}
+
+/* ===== 顶部状态栏：iPhone 原版风格（时间/运营商/灵动岛/信号/电量） ===== */
+.status-bar {
+  height: 54px; flex-shrink: 0; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 24px;
+  color: var(--text); background: var(--bg);
+  z-index: 10; position: relative;
+}
+.sb-left { display: flex; align-items: center; }
+.sb-time { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+/* 灵动岛：绝对水平居中，模拟 iPhone 14 Pro 药丸；左右两侧留给时间/图标组 */
+.dynamic-island {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 126px; height: 36px; border-radius: 20px; background: #000;
+}
+.dynamic-island::after {   /* 摄像头圆点 */
+  content: ''; position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  width: 11px; height: 11px; border-radius: 50%; background: #1B1B1F;
+}
+.sb-right { display: flex; align-items: center; gap: 7px; }
+.sb-right svg { display: block; }
+
+@media (max-width: 480px) {
+  body { padding: 0; background: var(--bg); }
+  .phone-frame { width: 100vw; height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+  .status-bar { display: none; }   /* 真机自带系统状态栏，全屏时隐藏 */
+}
+
+/* ===== 页面切换 ===== */
+.page { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 96px; }
+.page.active { display: block; }
+.page.tabless { padding-bottom: 32px; }
+
+/* ===== 通用组件 ===== */
+.page-header { padding: 20px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.page-header h1 { font-size: 26px; font-weight: 700; }
+.page-header .sub { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+.hd-row { display: flex; align-items: center; gap: 8px; }
+.hd-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.back-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text); padding: 0 4px 0 0; }
+.card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.card-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; display: flex; align-items: center; }
+.card-title .more { margin-left: auto; font-size: 12px; color: var(--primary); cursor: pointer; font-weight: 400; }
+.btn {
+  display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+  font-size: 16px; font-weight: 600; cursor: pointer; text-align: center;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-secondary { background: var(--card); color: var(--primary); border: 1px solid var(--primary); }
+.btn-danger { background: var(--card); color: var(--danger); border: 1px solid var(--danger); }
+.btn-ghost { background: var(--bg); color: var(--text-light); border: none; }
+.btn:active { opacity: .8; }
+.btn-sm { display: inline-block; padding: 6px 12px; font-size: 12px; font-weight: 500; border-radius: 8px; border: 1px solid var(--primary); background: #fff; color: var(--primary); cursor: pointer; }
+.btn-sm.primary { background: var(--primary); color: #fff; }
+.btn-sm.danger { border-color: var(--danger); color: var(--danger); }
+.btn-sm.ghost { border-color: var(--border); color: var(--text-light); }
+.btn-sm:active { opacity: .75; }
+.btn-row { display: flex; gap: 8px; margin-top: 12px; }
+.btn-row .btn-sm { flex: 1; text-align: center; }
+.input {
+  width: 100%; padding: 13px 14px; border: 1px solid var(--border); border-radius: 12px;
+  font-size: 16px; background: var(--card); outline: none;
+}
+.input:focus { border-color: var(--primary); }
+.input.error { border-color: var(--danger); }
+textarea.input { resize: none; font-size: 14px; }
+select.input { appearance: none; -webkit-appearance: none; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 14px; color: var(--text-light); margin-bottom: 6px; }
+.field label .req { color: var(--danger); }
+.form-note { font-size: 12px; color: var(--text-light); margin-top: 8px; line-height: 1.6; }
+.list-item {
+  display: flex; align-items: center; gap: 12px; padding: 14px 4px;
+  border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.list-item:last-child { border-bottom: none; }
+.list-item:active { background: rgba(0,0,0,.03); }
+.list-item .icon { font-size: 22px; width: 40px; height: 40px; flex: 0 0 40px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 10px; }
+.list-item .title { font-size: 16px; font-weight: 500; }
+.list-item .desc { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+.list-item .arrow { margin-left: auto; color: var(--text-light); }
+
+/* 筛选 chips */
+.seg { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; }
+.chip { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; font-size: 12px; background: var(--card); color: var(--text-light); border: 1px solid var(--border); cursor: pointer; }
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* 状态标签（阶段色：中性灰/主蓝/橙/绿/红 为状态语义色） */
+.tag { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 500; }
+.t-new { background: #F1F3F5; color: #6B7280; }
+.t-screen { background: rgba(52,120,246,.12); color: var(--primary); }
+.t-int { background: rgba(255,149,0,.14); color: #C77A00; }
+.t-offer { background: rgba(52,199,89,.14); color: #1F9D4D; }
+.t-hire { background: rgba(52,199,89,.20); color: #167A3B; }
+.t-rej { background: rgba(255,59,48,.10); color: var(--danger); }
+.t-gray { background: #F1F3F5; color: #6B7280; }
+.t-syncerr { background: rgba(255,59,48,.10); color: var(--danger); }
+
+/* 工作台：统计卡 */
+.stat-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.stat-card { flex: 1; background: var(--card); border-radius: 14px; padding: 12px 8px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.stat-card .num { font-size: 22px; font-weight: 700; color: var(--primary); }
+.stat-card .lbl { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+/* 工作台：流程看板（横滑阶段列） */
+.kb-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+.kb-col { flex: 0 0 132px; background: #F0F1F3; border-radius: 12px; padding: 8px; }
+.kb-col.rej { background: rgba(255,59,48,.06); }
+.kb-col h4 { font-size: 12px; color: var(--text-light); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+.kb-col h4 b { color: var(--text); }
+.kb-card { background: #fff; border-radius: 10px; padding: 8px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.kb-card .n { font-size: 13px; font-weight: 600; }
+.kb-card .p { font-size: 11px; color: var(--text-light); margin: 2px 0 6px; }
+.kb-card .ops { display: flex; gap: 6px; }
+.kb-card .ops span { font-size: 11px; cursor: pointer; color: var(--primary); }
+.kb-card .ops span.danger { color: var(--danger); }
+
+/* 工作台：快捷入口 */
+.quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.quick-item { background: var(--card); border-radius: 14px; padding: 14px 4px 10px; text-align: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.quick-item:active { opacity: .75; }
+.quick-item .qi { font-size: 22px; }
+.quick-item .ql { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+
+/* 通知 */
+.notice-item { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.notice-item:last-child { border-bottom: none; }
+.notice-item .ni { font-size: 20px; width: 36px; height: 36px; flex: 0 0 36px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 10px; }
+.notice-item .nt { font-size: 14px; font-weight: 600; }
+.notice-item .nd { font-size: 12px; color: var(--text-light); margin-top: 3px; line-height: 1.5; }
+.notice-item .ntime { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+.notice-item .unread-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--danger); margin-left: 6px; display: inline-block; }
+.notice-item .nacts { display: flex; gap: 6px; margin-top: 8px; }
+
+/* 面试安排：步骤条 */
+.stepper { display: flex; align-items: center; margin: 4px 0 14px; }
+.step-dot { flex: 1; text-align: center; font-size: 11px; color: var(--text-light); }
+.step-dot .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--border); margin: 0 auto 4px; line-height: 20px; font-weight: 600; }
+.step-dot.active { color: var(--primary); font-weight: 600; }
+.step-dot.active .dot { background: var(--primary); border-color: var(--primary); color: #fff; }
+.step-dot.done .dot { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+.step-line { flex: 0 0 14px; height: 2px; background: var(--border); margin-top: -14px; }
+
+/* 时段选择 */
+.slot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slot { border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 4px; text-align: center; font-size: 13px; cursor: pointer; background: var(--card); }
+.slot.sel { border-color: var(--primary); background: rgba(52,120,246,.08); color: var(--primary); font-weight: 600; }
+.slot.taken { border-color: rgba(255,59,48,.4); background: rgba(255,59,48,.05); color: var(--danger); text-decoration: line-through; cursor: not-allowed; }
+.slot.rec { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,149,0,.25); }
+
+/* 面试列表 */
+.int-item { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.int-item:last-child { border-bottom: none; }
+.int-item .ic { font-size: 20px; width: 40px; height: 40px; flex: 0 0 40px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 10px; }
+.int-item .it { font-size: 15px; font-weight: 600; }
+.int-item .id { font-size: 12px; color: var(--text-light); margin-top: 3px; line-height: 1.5; }
+.int-item .iops { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+/* 候选人详情 */
+.info-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.info-row:last-child { border-bottom: none; }
+.info-row .k { color: var(--text-light); }
+.tag-chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(52,120,246,.10); color: var(--primary); border-radius: 8px; padding: 4px 10px; font-size: 12px; margin: 0 6px 6px 0; }
+.tag-chip .x { cursor: pointer; opacity: .6; }
+.timeline { border-left: 2px solid var(--border); padding-left: 14px; margin-left: 6px; }
+.tl-item { position: relative; margin-bottom: 12px; font-size: 12px; }
+.tl-item::before { content: ''; position: absolute; left: -19px; top: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+.tl-item .ta { color: var(--text); }
+.tl-item .tt { color: var(--text-light); margin-top: 2px; }
+
+/* 报表 */
+.bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; font-size: 12px; }
+.bar-label { width: 58px; color: var(--text-light); flex: 0 0 58px; }
+.bar-track { flex: 1; height: 16px; background: #F1F3F5; border-radius: 8px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 8px; background: var(--primary); }
+.bar-val { width: 34px; text-align: right; color: var(--text); font-weight: 600; }
+.funnel { display: flex; flex-direction: column; gap: 6px; }
+.fstep { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.fstep .fn { width: 40px; flex: 0 0 40px; color: var(--text-light); }
+.fstep .ft { height: 20px; border-radius: 6px; background: rgba(52,120,246,.18); text-align: center; line-height: 20px; }
+.fstep .fv { width: 40px; flex: 0 0 40px; text-align: right; font-weight: 600; }
+.kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.kpi-cell { background: var(--bg); border-radius: 10px; padding: 10px 6px; text-align: center; }
+.kpi-cell .kv { font-size: 16px; font-weight: 700; color: var(--primary); }
+.kpi-cell .kl { font-size: 10px; color: var(--text-light); margin-top: 2px; }
+
+/* 成员 */
+.member-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.member-row:last-child { border-bottom: none; }
+.member-row .avatar { width: 38px; height: 38px; border-radius: 50%; background: rgba(52,120,246,.14); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 600; flex: 0 0 38px; }
+.member-row .mn { font-size: 15px; font-weight: 600; }
+.member-row .me { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.member-row select { margin-left: auto; font-size: 12px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+
+/* 开关 */
+.toggle { width: 46px; height: 26px; border-radius: 13px; background: var(--border); position: relative; cursor: pointer; transition: background .2s; flex: 0 0 46px; }
+.toggle.on { background: var(--secondary); }
+.toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.toggle.on::after { left: 22px; }
+
+/* 空状态 / 加载中 / 错误条 */
+.empty-state { text-align: center; padding: 48px 24px; color: var(--text-light); }
+.empty-state .ei { font-size: 44px; margin-bottom: 10px; }
+.empty-state .desc { font-size: 14px; margin-bottom: 14px; }
+.skeleton { background: linear-gradient(90deg, var(--border) 25%, #F1F3F5 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 10px; height: 16px; margin-bottom: 10px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.error-banner { background: #FFECEC; color: #C0392B; font-size: 13px; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; line-height: 1.6; }
+.info-banner { background: rgba(52,120,246,.08); color: #2A5FC4; font-size: 13px; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; line-height: 1.6; }
+
+/* Toast / Modal / Loading 浮层 */
+#toast-wrap { position: absolute; top: 40%; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; z-index: 100; }
+.toast { background: rgba(0,0,0,.8); color: #fff; font-size: 14px; padding: 10px 18px; border-radius: 20px; opacity: 0; transform: translateY(8px); transition: all .25s; max-width: 300px; text-align: center; }
+.toast.show { opacity: 1; transform: translateY(0); }
+.modal-mask { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 90; padding: 0 20px; }
+.modal-mask.show { display: flex; }
+.modal-box { background: var(--card); border-radius: 16px; width: 100%; max-width: 335px; max-height: 76%; overflow-y: auto; padding: 20px 18px 16px; text-align: center; }
+.modal-box.left { text-align: left; }
+.modal-box .m-title { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.modal-box .m-sub { font-size: 12px; color: var(--text-light); margin-bottom: 14px; }
+.modal-box .m-text { font-size: 14px; color: var(--text-light); margin-bottom: 18px; line-height: 1.7; }
+.modal-box .m-btns { display: flex; gap: 10px; }
+.modal-box .m-btns .btn { width: 50%; }
+.modal-box .m-btns .btn-sm { flex: 1; padding: 11px 0; }
+#loading-mask { position: absolute; inset: 0; background: rgba(255,255,255,.7); display: none; align-items: center; justify-content: center; z-index: 80; }
+#loading-mask.show { display: flex; }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 底部 Tab 导航 */
+.tab-bar {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 64px;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; padding-bottom: 8px;
+}
+.tab-bar.hidden { display: none; }
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--text-light); cursor: pointer; background: none; border: none; }
+.tab-item .ti { font-size: 20px; }
+.tab-item.active { color: var(--primary); }
+
+/* 反馈选项 */
+.fb-opts { display: flex; gap: 8px; margin-bottom: 14px; }
+.fb-opt { flex: 1; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 4px; text-align: center; font-size: 13px; cursor: pointer; background: #fff; }
+.fb-opt.sel-pass { border-color: var(--secondary); background: rgba(52,199,89,.10); color: #1F9D4D; font-weight: 600; }
+.fb-opt.sel-fail { border-color: var(--danger); background: rgba(255,59,48,.08); color: var(--danger); font-weight: 600; }
+.fb-opt.sel-wait { border-color: var(--accent); background: rgba(255,149,0,.10); color: #C77A00; font-weight: 600; }
+
+/* 职位卡片 */
+.pos-card { background: var(--card); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 4px rgba(0,0,0,.04); cursor: pointer; }
+.pos-card:active { opacity: .8; }
+.pos-card .pn { font-size: 16px; font-weight: 600; }
+.pos-card .pm { font-size: 12px; color: var(--text-light); margin: 4px 0 10px; line-height: 1.6; }
+.pos-card .pf { display: flex; gap: 12px; font-size: 12px; color: var(--text-light); }
+.pos-card .pf b { color: var(--text); font-weight: 600; }
+
+/* 候选人卡片 */
+.cand-row { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.cand-row:last-child { border-bottom: none; }
+.cand-row:active { background: rgba(0,0,0,.03); }
+.cand-row .avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(52,120,246,.14); color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 600; flex: 0 0 40px; }
+.cand-row .cn { font-size: 15px; font-weight: 600; }
+.cand-row .cd { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.cand-row .right { margin-left: auto; text-align: right; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <!-- 顶部状态栏：iPhone 原版风格（时间/灵动岛/信号/电量） -->
+  <div class="status-bar">
+    <div class="sb-left">
+      <span class="sb-time">9:41</span>
+    </div>
+    <div class="dynamic-island"></div>
+    <div class="sb-right">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-label="信号">
+        <rect x="0" y="6" width="3" height="5" rx="1"/>
+        <rect x="4.5" y="4" width="3" height="7" rx="1"/>
+        <rect x="9" y="2" width="3" height="9" rx="1"/>
+        <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+      </svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor" aria-label="WiFi">
+        <path d="M7.5 8.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z"/>
+        <path d="M4.7 6.3a4 4 0 0 1 5.6 0l-1.1 1.1a2.4 2.4 0 0 0-3.4 0L4.7 6.3z"/>
+        <path d="M1.9 3.5a7 7 0 0 1 11.2 0l-1.1 1.1a5.4 5.4 0 0 0-9 0L1.9 3.5z"/>
+        <path d="M0 .7a10 10 0 0 1 15 0l-1.1 1.1a8.4 8.4 0 0 0-12.8 0L0 .7z"/>
+      </svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-label="电量">
+        <rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".35"/>
+        <rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/>
+        <path d="M23.5 3.8v4.4c1.1-.3 1.7-1.1 1.7-2.2s-.6-1.9-1.7-2.2z" fill="currentColor" opacity=".35"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ==================== 登录页 ==================== -->
+  <section class="page active tabless" data-page="login">
+    <div style="text-align:center; padding:64px 0 24px;">
+      <div style="width:72px;height:72px;border-radius:20px;background:var(--primary);color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">💼</div>
+      <h1 style="font-size:24px;">招聘管理</h1>
+      <div style="font-size:13px;color:var(--text-light);margin-top:6px;">轻量招聘管理 SaaS · 职位/候选人/面试一站式管理</div>
+    </div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="field"><input class="input" id="login-user" placeholder="邮箱或手机号" value=""></div>
+      <div class="field"><input class="input" id="login-pass" type="password" placeholder="密码" value=""></div>
+      <button class="btn btn-primary" onclick="doLogin()">登 录</button>
+      <div class="form-note" style="text-align:center;">支持多因素认证（企业管理员可开启）· 原型演示任意账号密码均可</div>
+    </div>
+    <div style="font-size:13px;color:var(--text-light);text-align:center;margin-bottom:10px;">— 或使用演示角色一键登录 —</div>
+    <div class="card">
+      <div class="list-item" onclick="quickLogin('chen')">
+        <div class="icon">👩‍💼</div>
+        <div><div class="title">小陈 · 招聘专员</div><div class="desc">主用户：职位发布、简历筛选、排面试</div></div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="list-item" onclick="quickLogin('wang')">
+        <div class="icon">👩‍💼</div>
+        <div><div class="title">王姐 · HR 负责人</div><div class="desc">管理员：进度看板、成员权限、审计</div></div>
+        <div class="arrow">›</div>
+      </div>
+      <div class="list-item" onclick="quickLogin('zhou')">
+        <div class="icon">👨‍💻</div>
+        <div><div class="title">老周 · 面试官</div><div class="desc">轻量入口：查日程、看简历、交反馈</div></div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+    <div class="card" style="padding:12px 16px;">
+      <div class="list-item" onclick="quickLogin('zhou', true)" style="padding:8px 0;">
+        <div class="icon" style="background:rgba(52,199,89,.12);">📧</div>
+        <div>
+          <div class="title" style="font-size:14px;">模拟打开面试邀请邮件链接</div>
+          <div class="desc">面试官免注册 · 令牌有效期 72 小时 · 三步完成"查-看-评"</div>
+        </div>
+        <div class="arrow">›</div>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--text-light);margin-top:10px;">v0.1 交互原型 · 演示数据</div>
+  </section>
+
+  <!-- ==================== 工作台（仪表盘 + 流程看板） ==================== -->
+  <section class="page" data-page="workbench">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1 id="wb-greet">早上好，小陈 👋</h1>
+          <div class="sub" id="wb-sub">招聘专员 · 今天是 8月12日 周三</div>
+        </div>
+        <div class="hd-right">
+          <span style="font-size:11px;color:var(--primary);cursor:pointer;" onclick="quickLogin('chen')">切换角色</span>
+          <button class="btn-sm ghost" onclick="goNotices()">🔔<span id="bell-badge" style="color:var(--danger);font-weight:700;"></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-card"><div class="num">8</div><div class="lbl">招聘中职位</div></div>
+      <div class="stat-card"><div class="num">12</div><div class="lbl">进行中候选人</div></div>
+      <div class="stat-card"><div class="num">9</div><div class="lbl">本周面试场次</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">今日面试 <span class="more" onclick="showPage('schedule')">全部 ›</span></div>
+      <div id="wb-interviews"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">待办提醒 <span class="more" onclick="goNotices()">通知中心 ›</span></div>
+      <div id="wb-todos"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">流程看板 <span class="more" onclick="openKanbanLog()">操作日志</span></div>
+      <div class="kb-scroll" id="wb-kanban"></div>
+      <div class="form-note">点击候选人卡片查看详情与推进；点「推进」直接变更阶段并记录日志</div>
+    </div>
+
+    <div class="card" style="border:none;box-shadow:none;background:transparent;padding:0;">
+      <div class="card-title">快捷入口</div>
+      <div class="quick-grid">
+        <div class="quick-item" onclick="goCreatePos()"><div class="qi">📝</div><div class="ql">创建职位</div></div>
+        <div class="quick-item" onclick="goNewCand()"><div class="qi">👤</div><div class="ql">新增候选人</div></div>
+        <div class="quick-item" onclick="showPage('schedule')"><div class="qi">📅</div><div class="ql">安排面试</div></div>
+        <div class="quick-item" onclick="goImportCand()"><div class="qi">📥</div><div class="ql">批量导入</div></div>
+        <div class="quick-item" onclick="showPage('report')"><div class="qi">📊</div><div class="ql">报表统计</div></div>
+        <div class="quick-item" id="quick-members" onclick="goMembers()"><div class="qi">🛡️</div><div class="ql">成员与权限</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 职位管理 ==================== -->
+  <section class="page" data-page="positions">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1>职位管理</h1>
+          <div class="sub" id="pos-sub">招聘中 8 · 草稿 2 · 已关闭 2</div>
+        </div>
+        <div class="hd-right">
+          <button class="btn-sm primary" onclick="openPosForm('')">＋ 创建职位</button>
+        </div>
+      </div>
+    </div>
+    <div class="seg" id="pos-filter"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input class="input" id="pos-search" placeholder="搜索职位名称 / 城市" style="font-size:14px;padding:10px 12px;" onkeyup="renderPositions()">
+      <select class="input" id="pos-city" style="font-size:14px;padding:10px 12px;flex:0 0 96px;" onchange="renderPositions()">
+        <option value="">全部城市</option><option>北京</option><option>上海</option><option>深圳</option><option>广州</option><option>杭州</option>
+      </select>
+    </div>
+    <div id="pos-list"></div>
+  </section>
+
+  <!-- ==================== 候选人（含人才库 Tab） ==================== -->
+  <section class="page" data-page="candidates">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1>候选人</h1>
+          <div class="sub" id="cand-sub"></div>
+        </div>
+        <div class="hd-right">
+          <button class="btn-sm ghost" onclick="openImport()">📥 导入</button>
+          <button class="btn-sm primary" onclick="openCandForm()">＋ 录入</button>
+        </div>
+      </div>
+    </div>
+    <div class="seg" id="cand-tabs"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <input class="input" id="cand-search" placeholder="搜索姓名 / 职位 / 邮箱" style="font-size:14px;padding:10px 12px;" onkeyup="renderCandidates()">
+      <select class="input" id="cand-chan" style="font-size:14px;padding:10px 12px;flex:0 0 104px;" onchange="candChan=this.value;renderCandidates()">
+        <option value="all">全部渠道</option><option>自有链接</option><option>内推</option><option>招聘网站</option><option>猎头</option><option>邮箱</option>
+      </select>
+    </div>
+    <div id="cand-filterbar"></div>
+    <div class="seg" id="cand-stagefilter"></div>
+    <div id="cand-list"></div>
+  </section>
+
+  <!-- ==================== 候选人详情 ==================== -->
+  <section class="page tabless" data-page="candidate-detail">
+    <div class="page-header">
+      <div class="hd-row">
+        <button class="back-btn" onclick="backToCands()">←</button>
+        <div>
+          <h1 id="cd-name">候选人详情</h1>
+          <div class="sub" id="cd-sub"></div>
+        </div>
+      </div>
+    </div>
+    <div id="cd-body"></div>
+  </section>
+
+  <!-- ==================== 面试安排 ==================== -->
+  <section class="page" data-page="schedule">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1>面试安排</h1>
+          <div class="sub">选候选人 → 选面试官 → 选时段，冲突实时提示</div>
+        </div>
+        <div class="hd-right">
+          <button class="btn-sm primary" onclick="showSchStep(1)">＋ 发起面试</button>
+        </div>
+      </div>
+    </div>
+    <div id="sch-error"></div>
+    <div class="card">
+      <div class="card-title">进行中的面试 <span class="more" onclick="showSchStep(1)">安排新面试 ›</span></div>
+      <div id="sch-list"></div>
+    </div>
+
+    <div class="card" id="sch-stepper">
+      <div class="stepper">
+        <div class="step-dot active" id="st1"><div class="dot">1</div>选候选人</div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="st2"><div class="dot">2</div>选面试官</div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="st3"><div class="dot">3</div>选时段</div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="st4"><div class="dot">4</div>发送</div>
+      </div>
+      <div id="sch-step1"></div>
+      <div id="sch-step2" style="display:none;"></div>
+      <div id="sch-step3" style="display:none;"></div>
+      <div id="sch-step4" style="display:none;"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 面试官轻量入口 ==================== -->
+  <section class="page tabless" data-page="interviewer">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1>面试官工作台</h1>
+          <div class="sub" id="iv-sub">老周 · 凭邮件令牌免注册登录</div>
+        </div>
+        <div class="hd-right">
+          <button class="btn-sm ghost" onclick="showPage('login')">退出</button>
+        </div>
+      </div>
+    </div>
+    <div class="info-banner">🔗 令牌已通过验证 · 有效期至 <b id="iv-token">8月15日</b>（72 小时）。三步完成「查日程 → 看简历 → 交反馈」，无需学习新系统。</div>
+    <div class="card">
+      <div class="card-title">我的日程</div>
+      <div id="iv-sch"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">简历与反馈</div>
+      <div id="iv-list"></div>
+    </div>
+    <div class="card" style="background:rgba(255,149,0,.06);">
+      <div class="card-title" style="color:#C77A00;">使用提示</div>
+      <div class="form-note" style="color:#A8761A;">· 面试开始前 30 分钟会收到提醒<br>· 反馈请尽量在面试结束后 24 小时内提交<br>· 你只能看到与你相关的面试与候选人</div>
+    </div>
+  </section>
+
+  <!-- ==================== 通知中心 ==================== -->
+  <section class="page" data-page="notifications">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1>通知中心</h1>
+          <div class="sub" id="nt-sub">站内通知保留最近 30 天 · 关键通知邮件+站内必达</div>
+        </div>
+        <div class="hd-right">
+          <button class="btn-sm ghost" onclick="markAllRead()">全部已读</button>
+        </div>
+      </div>
+    </div>
+    <div class="seg" id="nt-tabs"></div>
+    <div class="card" id="nt-list"></div>
+  </section>
+
+  <!-- ==================== 报表统计 ==================== -->
+  <section class="page" data-page="report">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1>报表统计</h1>
+          <div class="sub">渠道来源 · 招聘漏斗 · 职位健康度 · 核心数据 T+0 更新</div>
+        </div>
+        <div class="hd-right">
+          <button class="btn-sm ghost" onclick="refreshReport()">🔄 刷新</button>
+        </div>
+      </div>
+    </div>
+    <div class="seg" id="rp-tabs"></div>
+    <div id="rp-body"></div>
+  </section>
+
+  <!-- ==================== 成员与权限 ==================== -->
+  <section class="page" data-page="members">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1>成员与权限</h1>
+          <div class="sub">仅企业管理员可访问 · 按席位订阅（200-500 元/人/月）</div>
+        </div>
+        <div class="hd-right">
+          <button class="btn-sm primary" onclick="openMemberForm()">＋ 添加成员</button>
+        </div>
+      </div>
+    </div>
+    <div id="mb-body"></div>
+  </section>
+
+  <!-- ===== 底部 Tab 导航 ===== -->
+  <nav class="tab-bar">
+    <button class="tab-item active" id="tab-workbench" onclick="showPage('workbench')"><span class="ti">🏠</span>工作台</button>
+    <button class="tab-item" id="tab-positions" onclick="showPage('positions')"><span class="ti">💼</span>职位</button>
+    <button class="tab-item" id="tab-candidates" onclick="showPage('candidates')"><span class="ti">👥</span>候选人</button>
+    <button class="tab-item" id="tab-schedule" onclick="showPage('schedule')"><span class="ti">📅</span>面试</button>
+    <button class="tab-item" id="tab-report" onclick="showPage('report')"><span class="ti">📊</span>报表</button>
+  </nav>
+
+  <!-- ===== 浮层组件 ===== -->
+  <div id="toast-wrap"></div>
+
+  <!-- 通用确认框 -->
+  <div class="modal-mask" id="confirm-modal">
+    <div class="modal-box">
+      <div class="m-title" id="modal-title">确认操作</div>
+      <div class="m-text" id="modal-text">确认要执行此操作吗？</div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="closeModal(true)">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 职位表单 -->
+  <div class="modal-mask" id="modal-position">
+    <div class="modal-box left">
+      <div class="m-title" id="pos-form-title">创建职位</div>
+      <div class="m-sub">10 个字段以内，1 分钟完成创建</div>
+      <div class="field"><label>岗位名称 <span class="req">*</span></label><input class="input" id="pf-name" placeholder="如：前端开发工程师"></div>
+      <div class="field"><label>城市 <span class="req">*</span></label><input class="input" id="pf-city" placeholder="如：北京"></div>
+      <div class="field"><label>招聘人数 <span class="req">*</span></label><input class="input" id="pf-headcount" type="number" min="1" placeholder="如：3"></div>
+      <div class="field"><label>薪资范围</label><input class="input" id="pf-salary" placeholder="如：20-30K × 14 薪"></div>
+      <div class="field"><label>职位描述</label><textarea class="input" id="pf-desc" rows="3" placeholder="岗位职责与任职要求…"></textarea></div>
+      <div class="field"><label>负责人</label><select class="input" id="pf-owner"><option>小陈</option><option>王姐</option></select></div>
+      <div class="field"><label>绑定渠道</label><select class="input" id="pf-channel"><option>自有投递链接</option><option>自有链接 + 合作网站A</option><option>自有链接 + 合作网站B</option><option>猎头</option><option>内推</option></select></div>
+      <input type="hidden" id="pf-pos-id">
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-position')">取消</button>
+        <button class="btn btn-primary" onclick="savePos()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 职位发布 -->
+  <div class="modal-mask" id="modal-publish">
+    <div class="modal-box left">
+      <div class="m-title" id="pub-title">发布职位</div>
+      <div class="m-sub" id="pub-sub">选择发布渠道，一键发布并生成投递链接</div>
+      <div id="pub-stepA">
+        <div class="field" style="font-size:14px;" id="pub-chans">
+          <label style="margin-bottom:8px;">发布到</label>
+          <div class="list-item" style="padding:10px 0;" onclick="togglePubChan(this)"><span id="pub-c0" class="tag t-screen">✓</span>自有投递链接（简历自动归集）</div>
+          <div class="list-item" style="padding:10px 0;" onclick="togglePubChan(this)"><span id="pub-c1" class="tag t-gray">＋</span>合作招聘网站 A（职位同步）</div>
+          <div class="list-item" style="padding:10px 0;" onclick="togglePubChan(this)"><span id="pub-c2" class="tag t-gray">＋</span>合作招聘网站 B（职位同步）</div>
+        </div>
+        <div class="m-btns">
+          <button class="btn btn-secondary" onclick="closeModalId('modal-publish')">取消</button>
+          <button class="btn btn-primary" onclick="doPublish()">发布</button>
+        </div>
+      </div>
+      <div id="pub-stepB" style="display:none;text-align:center;padding:8px 0;">
+        <div style="font-size:40px;margin-bottom:10px;">🎉</div>
+        <div class="m-title">发布成功</div>
+        <div class="m-text" style="text-align:left;">投递链接：<b id="pub-link" style="color:var(--primary);word-break:break-all;">recruit.xxx.cn/p/xYz8</b></div>
+        <div class="m-text" style="text-align:left;" id="pub-synced">已同步渠道：自有链接、合作网站 A</div>
+        <div class="m-btns">
+          <button class="btn btn-primary" onclick="copyLink()">复制投递链接</button>
+          <button class="btn btn-secondary" style="margin-top:8px;" onclick="closeModalId('modal-publish');renderPositions();">完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增候选人（手动录入 + 简历上传） -->
+  <div class="modal-mask" id="modal-cand">
+    <div class="modal-box left">
+      <div class="m-title">新增候选人</div>
+      <div class="m-sub">支持 PDF/Word/DOCX 简历解析，解析失败可手动录入兜底</div>
+      <div class="field"><label>姓名 <span class="req">*</span></label><input class="input" id="cf-name" placeholder="候选人姓名"></div>
+      <div class="field"><label>手机号 <span class="req">*</span></label><input class="input" id="cf-phone" placeholder="11 位手机号"></div>
+      <div class="field"><label>邮箱</label><input class="input" id="cf-email" placeholder="用于接收面试邀请"></div>
+      <div class="field"><label>应聘职位</label><select class="input" id="cf-pos"></select></div>
+      <div class="field"><label>来源渠道 <span class="req">*</span></label><select class="input" id="cf-channel"><option>自有链接</option><option>内推</option><option>招聘网站</option><option>猎头</option><option>邮箱</option></select></div>
+      <div class="field">
+        <label>简历附件</label>
+        <button class="btn btn-secondary" style="padding:10px;" onclick="mockUploadResume()">📎 上传简历（PDF/Word）</button>
+        <div class="form-note" id="cf-resume-note">未上传 · 可手动录入核心字段</div>
+      </div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-cand')">取消</button>
+        <button class="btn btn-primary" onclick="saveCand()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批量导入 -->
+  <div class="modal-mask" id="modal-import">
+    <div class="modal-box left">
+      <div class="m-title">批量导入候选人</div>
+      <div class="m-sub">支持 CSV/Excel 批量导入与整包简历上传，单次 ≥ 500 条</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button class="btn-sm" onclick="toast('模板已生成：candidates_template.csv')">📄 下载模板</button>
+        <button class="btn-sm primary" onclick="chooseFile()">📁 选择文件</button>
+      </div>
+      <div class="form-note" id="imp-file">未选择文件 · 支持 .csv / .xlsx / 简历压缩包</div>
+      <div id="imp-progress" style="display:none;margin:12px 0 4px;">
+        <div style="background:#F1F3F5;border-radius:8px;height:12px;overflow:hidden;"><div id="imp-bar" style="height:100%;width:0;background:var(--primary);transition:width .3s;"></div></div>
+        <div class="form-note" id="imp-pct" style="margin-top:6px;">解析中 0%…</div>
+      </div>
+      <div id="imp-report" style="display:none;">
+        <div style="font-size:40px;text-align:center;margin:8px 0;">📊</div>
+        <div style="text-align:center;font-size:15px;font-weight:600;">导入完成</div>
+        <div class="form-note" style="text-align:center;font-size:13px;">成功 <b style="color:var(--secondary);">464</b> 条 · 失败 <b style="color:var(--danger);">18</b> 条（重复邮箱 12 · 手机号格式 6）</div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-sm" onclick="toast('失败清单已下载：import_failed.csv')">下载失败清单</button>
+          <button class="btn-sm primary" onclick="closeModalId('modal-import');toast('已导入 464 条候选人')">完成</button>
+        </div>
+      </div>
+      <div class="m-btns" style="margin-top:14px;">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-import')">取消</button>
+        <button class="btn btn-primary" id="imp-start" onclick="doImport()" disabled>开始导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 简历查看 -->
+  <div class="modal-mask" id="modal-resume">
+    <div class="modal-box left">
+      <div class="m-title" id="rv-name">简历</div>
+      <div class="m-sub">简历已加密存储 · 遵循《个人信息保护法》</div>
+      <div id="rv-body"></div>
+      <div class="m-btns" style="margin-top:14px;">
+        <button class="btn btn-secondary" onclick="toast('已导出 PDF 简历（导出行为已记录审计日志）')">导出 PDF</button>
+        <button class="btn btn-primary" onclick="closeModalId('modal-resume')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 淘汰原因库 -->
+  <div class="modal-mask" id="modal-reject">
+    <div class="modal-box left">
+      <div class="m-title">淘汰候选人</div>
+      <div class="m-sub" id="rj-sub">选择淘汰原因（≥8 项预置 + 自定义），记录后将进入人才库</div>
+      <div id="rj-reasons" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
+      <div class="field"><label>自定义原因（选填）</label><input class="input" id="rj-custom" placeholder="如：与团队文化不匹配"></div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-reject')">取消</button>
+        <button class="btn btn-danger" style="background:var(--danger);color:#fff;" onclick="submitReject()">确认淘汰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 发放 Offer -->
+  <div class="modal-mask" id="modal-offer">
+    <div class="modal-box left">
+      <div class="m-title" id="of-title">发放 Offer</div>
+      <div class="m-sub">Offer 将邮件发送给候选人，状态实时同步到候选人流程</div>
+      <div class="field"><label>岗位</label><input class="input" id="of-pos" disabled></div>
+      <div class="field"><label>薪资（月薪 K） <span class="req">*</span></label><input class="input" id="of-salary" type="number" placeholder="如：28"></div>
+      <div class="field"><label>入职日期 <span class="req">*</span></label><input class="input" id="of-date" placeholder="如：2026-09-01"></div>
+      <div class="field"><label>备注（选填）</label><input class="input" id="of-note" placeholder="如：14 薪 · 试用期 3 个月"></div>
+      <div class="form-note">支持 1-2 级 Offer 审批流（管理员可配置）· 本演示直接发送</div>
+      <div class="m-btns" style="margin-top:10px;">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-offer')">取消</button>
+        <button class="btn btn-primary" onclick="sendOffer()">发送 Offer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 候选人指派 -->
+  <div class="modal-mask" id="modal-assign">
+    <div class="modal-box left">
+      <div class="m-title">指派跟进 HR</div>
+      <div class="m-sub" id="as-sub">指派后负责人过滤生效，被指派 HR 收到通知</div>
+      <div class="field"><label>跟进 HR</label><select class="input" id="as-owner"><option>小陈</option><option>王姐</option></select></div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-assign')">取消</button>
+        <button class="btn btn-primary" onclick="doAssign()">确认指派</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 面试详情 -->
+  <div class="modal-mask" id="modal-interview">
+    <div class="modal-box left">
+      <div class="m-title" id="ivd-title">面试详情</div>
+      <div class="m-sub" id="ivd-sub">邀请发出后 24 小时未确认，系统自动提醒 HR 跟进</div>
+      <div id="ivd-body"></div>
+      <div class="m-btns" style="margin-top:14px;" id="ivd-ops"></div>
+    </div>
+  </div>
+
+  <!-- 改期 -->
+  <div class="modal-mask" id="modal-resched">
+    <div class="modal-box left">
+      <div class="m-title">改期面试</div>
+      <div class="m-sub" id="rs-sub">选择新的时段，改期后需候选人与面试官重新确认</div>
+      <div id="rs-slots" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;"></div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-resched')">取消</button>
+        <button class="btn btn-primary" onclick="doResched()">确认改期</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 面试官反馈 -->
+  <div class="modal-mask" id="modal-feedback">
+    <div class="modal-box left">
+      <div class="m-title" id="fb-title">提交面试反馈</div>
+      <div class="m-sub" id="fb-sub">评价必填 · 评语选填 · 目标 30 秒完成</div>
+      <div class="field"><label>面试结果 <span class="req">*</span></label>
+        <div class="fb-opts">
+          <div class="fb-opt" id="fb-pass" onclick="selFbResult('pass')">✅ 通过</div>
+          <div class="fb-opt" id="fb-fail" onclick="selFbResult('fail')">❌ 不通过</div>
+          <div class="fb-opt" id="fb-wait" onclick="selFbResult('wait')">⏳ 待定</div>
+        </div>
+      </div>
+      <div class="field"><label>评价维度 <span class="req">*</span>（至少选 1 项）</label>
+        <div id="fb-tags"></div>
+      </div>
+      <div class="field"><label>评语（选填）</label><textarea class="input" id="fb-comment" rows="3" placeholder="一句话评价，帮助 HR 决策…"></textarea></div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-feedback')">取消</button>
+        <button class="btn btn-primary" onclick="submitFb()">提交反馈</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加成员 -->
+  <div class="modal-mask" id="modal-member">
+    <div class="modal-box left">
+      <div class="m-title">添加成员</div>
+      <div class="m-sub">按席位订阅（200-500 元/人/月），邀请邮件 72 小时有效</div>
+      <div class="field"><label>姓名 <span class="req">*</span></label><input class="input" id="mf-name" placeholder="成员姓名"></div>
+      <div class="field"><label>邮箱 <span class="req">*</span></label><input class="input" id="mf-email" placeholder="用于发送邀请"></div>
+      <div class="field"><label>角色</label><select class="input" id="mf-role"><option value="hr">招聘专员</option><option value="admin">企业管理员</option><option value="interviewer">面试官</option></select></div>
+      <div class="form-note">面试官角色仅可见与自己相关的面试与候选人，不可见全库</div>
+      <div class="m-btns" style="margin-top:10px;">
+        <button class="btn btn-secondary" onclick="closeModalId('modal-member')">取消</button>
+        <button class="btn btn-primary" onclick="saveMember()">发送邀请</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 审计日志 -->
+  <div class="modal-mask" id="modal-audit">
+    <div class="modal-box left">
+      <div class="m-title">审计日志</div>
+      <div class="m-sub">敏感操作（删除候选人 / 导出数据 / 修改权限）留痕，保留 ≥ 180 天</div>
+      <div id="audit-list"></div>
+      <div class="m-btns" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="closeModalId('modal-audit')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 最近操作日志（看板） -->
+  <div class="modal-mask" id="modal-kanbanlog">
+    <div class="modal-box left">
+      <div class="m-title">最近操作日志</div>
+      <div class="m-sub">每次状态变更自动记录操作人、时间、原值与新值</div>
+      <div id="kblog-list"></div>
+      <div class="m-btns" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="closeModalId('modal-kanbanlog')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading-mask"><div class="spinner"></div></div>
+</div>
+
+<script>
+/* ================================================================
+   招聘管理系统原型 · 数据层与交互逻辑（全部为本地模拟数据）
+   ================================================================ */
+var ROLE = 'chen';                     // 当前角色：chen 小陈 / wang 王姐 / zhou 老周
+var ROLE_NAME = { chen: '小陈', wang: '王姐', zhou: '老周' };
+var ROLE_TITLE = { chen: '招聘专员', wang: 'HR 负责人', zhou: '面试官' };
+
+/* 日期助手：相对今天生成"x月x日 时分"，保证演示日期永远新鲜 */
+function d(off, hm) {
+  var t = new Date(); t.setDate(t.getDate() + off);
+  return (t.getMonth() + 1) + '月' + t.getDate() + '日 ' + hm;
+}
+function todayLabel() {
+  var t = new Date(); var w = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][t.getDay()];
+  return '今天是 ' + (t.getMonth() + 1) + '月' + t.getDate() + '日 ' + w;
+}
+
+/* ---------- 模拟数据 ---------- */
+var STAGES = ['待初筛', '筛选中', '面试中', 'Offer', '已入职', '已淘汰'];
+var POSITIONS = [
+  { id: 'p1', name: '前端开发工程师', city: '北京', headcount: 3, filled: 1, status: 'open', owner: '小陈', views: 86, posted: '8月1日', salary: '20-30K × 14 薪', channel: '自有链接 + 网站A' },
+  { id: 'p2', name: '产品经理', city: '上海', headcount: 2, filled: 0, status: 'open', owner: '小陈', views: 64, posted: '8月5日', salary: '25-40K', channel: '自有链接' },
+  { id: 'p3', name: '后端开发工程师', city: '深圳', headcount: 5, filled: 1, status: 'open', owner: '小陈', views: 120, posted: '7月20日', salary: '25-35K × 14 薪', channel: '自有链接 + 网站B' },
+  { id: 'p4', name: '销售经理', city: '广州', headcount: 4, filled: 1, status: 'open', owner: '王姐', views: 52, posted: '7月28日', salary: '15-25K + 提成', channel: '猎头' },
+  { id: 'p5', name: 'UI 设计师', city: '北京', headcount: 1, filled: 0, status: 'closed', owner: '小陈', views: 30, posted: '7月10日', salary: '18-25K', channel: '自有链接' },
+  { id: 'p6', name: '测试工程师', city: '杭州', headcount: 2, filled: 0, status: 'draft', owner: '小陈', views: 0, posted: '未发布', salary: '15-22K', channel: '自有链接' }
+];
+var CANDIDATES = [
+  { id: 'c1', name: '李明', pos: 'p1', stage: '面试中', channel: '自有链接', city: '北京', phone: '138****2211', email: 'liming@example.com', owner: '小陈', applied: '8月2日', tags: ['Vue', '3年经验'], note: '', rejected: null,
+    interviews: [{ t: d(0, '10:00'), by: '张三', st: '已确认' }],
+    feedbacks: [{ by: '张三', result: '通过', tags: ['专业能力', '沟通表达'], comment: '技术扎实，思路清晰，建议进入下一轮', t: d(0, '12:30') }],
+    logs: [{ t: '8月2日 09:12', who: '系统', act: '简历上传（PDF 解析成功）' }, { t: '8月2日 09:13', who: '小陈', act: '状态变更：待初筛 → 筛选中' }, { t: '8月5日 14:20', who: '小陈', act: '状态变更：筛选中 → 面试中' }] },
+  { id: 'c2', name: '孙悦', pos: 'p1', stage: 'Offer', channel: '自有链接', city: '北京', phone: '139****8834', email: 'sunyue@example.com', owner: '小陈', applied: '7月28日', tags: ['React', '5年经验'], note: '期望薪资 28K', rejected: null,
+    interviews: [{ t: d(-6, '14:00'), by: '李四', st: '已完成' }, { t: d(-2, '16:00'), by: '老周', st: '已完成' }],
+    feedbacks: [{ by: '李四', result: '通过', tags: ['经验匹配', '专业能力'], comment: '上手快，符合团队要求', t: d(-6, '15:10') }],
+    logs: [{ t: d(-6, '15:12'), who: '小陈', act: '状态变更：面试中 → Offer' }, { t: d(-2, '10:00'), who: '小陈', act: '发放 Offer（28K × 14）' }] },
+  { id: 'c3', name: '王强', pos: 'p3', stage: '待初筛', channel: '招聘网站', city: '深圳', phone: '137****0099', email: 'wangqiang@example.com', owner: '小陈', applied: '8月10日', tags: ['Java'], note: '', rejected: null,
+    interviews: [], feedbacks: [],
+    logs: [{ t: '8月10日 15:40', who: '系统', act: '简历解析（Word）成功，来源渠道：招聘网站' }] },
+  { id: 'c4', name: '赵倩', pos: 'p2', stage: '筛选中', channel: '内推', city: '上海', phone: '136****5522', email: 'zhaoqian@example.com', owner: '王姐', applied: '8月4日', tags: ['B端', '内推'], note: '内推人：销售总监刘总', rejected: null,
+    interviews: [], feedbacks: [],
+    logs: [{ t: '8月4日 11:02', who: '系统', act: '经内推渠道进入，推荐人：刘总' }, { t: '8月5日 16:30', who: '王姐', act: '状态变更：待初筛 → 筛选中' }] },
+  { id: 'c5', name: '刘洋', pos: 'p4', stage: '面试中', channel: '猎头', city: '广州', phone: '135****7711', email: 'liuyang@example.com', owner: '王姐', applied: '7月30日', tags: ['大客户'], note: '猎头：Michael', rejected: null,
+    interviews: [{ t: d(0, '14:00'), by: '老周', st: '待确认' }], feedbacks: [],
+    logs: [{ t: '7月30日 10:15', who: '系统', act: '猎头渠道批量导入' }, { t: '8月2日 09:00', who: '王姐', act: '状态变更：筛选中 → 面试中' }] },
+  { id: 'c6', name: '陈晓琳', pos: 'p5', stage: '已淘汰', channel: '自有链接', city: '北京', phone: '134****6677', email: 'chenxiaolin@example.com', owner: '小陈', applied: '7月25日', tags: [], note: '', rejected: { reason: '简历不符', detail: '项目经历与本岗位不符', t: '7月29日' },
+    interviews: [], feedbacks: [],
+    logs: [{ t: '7月29日 17:00', who: '小陈', act: '状态变更：待初筛 → 已淘汰（原因：简历不符）' }] },
+  { id: 'c7', name: '周杰', pos: 'p3', stage: '已入职', channel: '内推', city: '深圳', phone: '133****4455', email: 'zhoujie@example.com', owner: '小陈', applied: '7月12日', tags: ['Go'], note: '入职日期：8月3日', rejected: null,
+    interviews: [{ t: '7月20日 10:00', by: '李四', st: '已完成' }],
+    feedbacks: [{ by: '李四', result: '通过', tags: ['专业能力'], comment: '能力强，通过', t: '7月20日 11:00' }],
+    logs: [{ t: '7月26日 10:00', who: '小陈', act: '发放 Offer' }, { t: '7月27日 09:30', who: '小陈', act: '候选人接受 Offer' }, { t: '8月3日 09:00', who: '小陈', act: '状态变更：Offer → 已入职（入职日期 8月3日）' }] },
+  { id: 'c8', name: '吴芳', pos: 'p2', stage: '已淘汰', channel: '招聘网站', city: '上海', phone: '132****9900', email: 'wufang@example.com', owner: '小陈', applied: '8月1日', tags: [], note: '', rejected: { reason: '薪资期望过高', detail: '期望 45K，超预算', t: '8月8日' },
+    interviews: [], feedbacks: [],
+    logs: [{ t: '8月8日 11:00', who: '小陈', act: '状态变更：筛选中 → 已淘汰（原因：薪资期望过高）' }] }
+];
+var INTERVIEWS = [
+  { id: 'i1', cand: 'c1', int: '张三', time: d(0, '10:00'), st: '已确认', remind: 30, note: '', byCand: true, byInt: true, fb: null },
+  { id: 'i2', cand: 'c5', int: '老周', time: d(0, '14:00'), st: '待确认', remind: 30, note: '', byCand: true, byInt: false, fb: null },
+  { id: 'i3', cand: 'c3', int: '李四', time: d(1, '11:00'), st: '待确认', remind: 60, note: '', byCand: false, byInt: false, fb: null, overdue: true },
+  { id: 'i4', cand: 'c8', int: '张三', time: d(-3, '15:00'), st: '已取消', remind: 30, note: '', byCand: true, byInt: true, cancel: '候选人临时有事', fb: null },
+  { id: 'i5', cand: 'c2', int: '老周', time: d(-2, '16:00'), st: '已完成', remind: 30, note: '', byCand: true, byInt: true, fb: null }
+];
+var INTVS = [   // 可选面试官与日历同步状态
+  { n: '张三', r: '产品总监', cal: true }, { n: '李四', r: '技术总监', cal: true }, { n: '老周', r: '设计负责人', cal: false }
+];
+var NOTICES = [
+  { id: 'n1', icon: '✅', title: '候选人已确认面试', desc: '李明 已确认 ' + d(0, '10:00') + ' 的面试（前端开发工程师）', time: '10 分钟前', unread: true, act: 'read' },
+  { id: 'n2', icon: '⚠️', title: '面试已取消', desc: '候选人 吴芳 取消了 ' + d(-3, '15:00') + ' 的面试，原因：临时有事', time: '昨天', unread: true, act: 'resched' },
+  { id: 'n3', icon: '⏰', title: '面试邀请超 24 小时未确认', desc: '王强 × 李四（' + d(1, '11:00') + '）双方均未确认，建议手动跟进或改期', time: '2 小时前', unread: true, act: 'follow' },
+  { id: 'n4', icon: '📝', title: '面试反馈超时升级', desc: '孙悦 × 老周 的面试反馈已超 48 小时未提交，已升级通知 HR 负责人', time: '3 小时前', unread: true, act: 'view' },
+  { id: 'n5', icon: '🔄', title: '候选人状态变更', desc: '周杰 已入职（后端开发工程师），入职日期 8月3日', time: '上周', unread: false, act: 'read' }
+];
+var MEMBERS = [
+  { id: 'm1', name: '王姐', role: 'admin', rn: '企业管理员', email: 'wangjie@example.com' },
+  { id: 'm2', name: '小陈', role: 'hr', rn: '招聘专员', email: 'xiaochen@example.com' },
+  { id: 'm3', name: '老周', role: 'interviewer', rn: '面试官', email: 'laozhou@example.com' }
+];
+var AUDIT = [
+  { t: '8月11日 10:20', who: '王姐', act: '修改成员权限：小陈 → 招聘专员' },
+  { t: '8月9日 16:02', who: '小陈', act: '导出候选人数据（3 条）' },
+  { t: '8月5日 09:00', who: '王姐', act: '开启多因素认证' },
+  { t: '7月28日 14:30', who: '王姐', act: '删除候选人（软删除，30 天内可恢复）' }
+];
+var GLOBAL_LOG = [
+  { t: d(0, '12:32'), who: '小陈', act: '查看面试反馈（李明 × 张三 · 通过）' },
+  { t: d(0, '12:30'), who: '张三', act: '提交面试反馈（李明 · 通过）' },
+  { t: d(0, '10:20'), who: '系统', act: '发送面试提醒（刘洋 × 老周 · 提前 30 分钟）' },
+  { t: '昨天 09:15', who: '小陈', act: '创建职位：测试工程师（草稿）' },
+  { t: '昨天 11:00', who: '小陈', act: '状态变更：吴芳 筛选中 → 已淘汰（原因：薪资期望过高）' },
+  { t: '8月10日 15:40', who: '系统', act: '简历解析成功（王强 · Word）' }
+];
+var REJECT_REASONS = ['简历不符', '薪资期望过高', '面试表现不佳', '已找到其他工作', '放弃流程', '职位关闭', '经验不匹配', '沟通能力不符合', '到岗时间不符', '背景调查未通过'];
+
+/* ---------- 视图状态 ---------- */
+var posFilter = 'all', posSearch = '', posCity = '';
+var candTab = 'all', candStage = 'all', candChan = 'all', candSearch = '', candPosFilter = '';   // candPosFilter: 从职位页进入时按职位过滤
+var schStep = 0, schCand = '', schInt = '', schSlot = '', schDay = 0, schRemind = 30;
+var ntTab = 'all', rpPeriod = 'month';
+var currentCand = 'c1';
+var fbResult = '', fbTags = [], fbCand = '', fbInt = '';
+var rjReason = '', rjCand = '';
+var rsTarget = '', rsSlot = '';
+var pubPosId = '', pubChans = ['自有投递链接'];
+
+/* ================================================================
+   基础组件：页面切换 / Toast / Modal / Loading
+   ================================================================ */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function (p) {
+    p.classList.toggle('active', p.dataset.page === id);
+  });
+  /* Tab 高亮跟随 */
+  var map = { workbench: 'tab-workbench', positions: 'tab-positions', candidates: 'tab-candidates', schedule: 'tab-schedule', report: 'tab-report', 'candidate-detail': 'tab-candidates', notifications: 'tab-workbench', members: 'tab-workbench' };
+  document.querySelectorAll('.tab-item').forEach(function (t) {
+    t.classList.toggle('active', map[id] === t.id);
+  });
+  /* 子页面隐藏 Tab 栏 */
+  var tabbar = document.querySelector('.tab-bar');
+  tabbar.classList.toggle('hidden', ['login', 'candidate-detail', 'interviewer'].indexOf(id) > -1);
+  document.querySelector('.phone-frame').scrollTop = 0;
+  /* 按页面执行渲染钩子 */
+  if (id === 'workbench') renderWorkbench();
+  if (id === 'positions') renderPositions();
+  if (id === 'candidates') renderCandidates();
+  if (id === 'candidate-detail') renderCandDetail();
+  if (id === 'schedule') renderSchedule();
+  if (id === 'interviewer') renderInterviewer();
+  if (id === 'notifications') renderNotices();
+  if (id === 'report') renderReport();
+  if (id === 'members') renderMembers();
+}
+function switchTab(el, id) { showPage(id); }
+
+function toast(msg, ms) {
+  var wrap = document.getElementById('toast-wrap');
+  wrap.innerHTML = '<div class="toast show">' + msg + '</div>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { wrap.innerHTML = ''; }, ms || 2200);
+}
+var toastTimer = null;
+
+var confirmCb = null;
+function openConfirm(title, text, cb) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-text').textContent = text;
+  confirmCb = cb;
+  document.getElementById('confirm-modal').classList.add('show');
+}
+function closeModal(confirmed) {
+  document.getElementById('confirm-modal').classList.remove('show');
+  if (confirmed && confirmCb) confirmCb();
+  confirmCb = null;
+}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModalId(id) { document.getElementById(id).classList.remove('show'); }
+function showLoading() { document.getElementById('loading-mask').classList.add('show'); }
+function hideLoading() { document.getElementById('loading-mask').classList.remove('show'); }
+
+/* 辅助：按 id 取数据 */
+function getPos(id) { return POSITIONS.filter(function (p) { return p.id === id; })[0]; }
+function getCand(id) { return CANDIDATES.filter(function (c) { return c.id === id; })[0]; }
+function getInt(id) { return INTERVIEWS.filter(function (i) { return i.id === id; })[0]; }
+function posName(id) { var p = getPos(id); return p ? p.name : ''; }
+function stageTag(st) {
+  var m = { '待初筛': 't-new', '筛选中': 't-screen', '面试中': 't-int', 'Offer': 't-offer', '已入职': 't-hire', '已淘汰': 't-rej' };
+  return '<span class="tag ' + (m[st] || 't-gray') + '">' + st + '</span>';
+}
+function pushLog(cand, who, act) {
+  getCand(cand).logs.unshift({ t: todayLabel() + ' · 刚刚', who: who, act: act });
+  GLOBAL_LOG.unshift({ t: '刚刚', who: who, act: act });
+}
+
+/* ================================================================
+   登录
+   ================================================================ */
+function doLogin() {
+  var u = document.getElementById('login-user'), p = document.getElementById('login-pass');
+  var ok = true;
+  if (!u.value.trim()) { u.classList.add('error'); toast('请输入账号'); ok = false; } else u.classList.remove('error');
+  if (!p.value.trim()) { p.classList.add('error'); toast('请输入密码'); ok = false; } else p.classList.remove('error');
+  if (!ok) return;
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    ROLE = 'chen';
+    showPage('workbench');
+    toast('登录成功：小陈（招聘专员）');
+  }, 800);
+}
+function quickLogin(role, viaMail) {
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    ROLE = role;
+    if (role === 'zhou') {
+      showPage('interviewer');
+      toast(viaMail ? '🔗 邮件链接令牌验证通过（免注册，72 小时有效）' : '已进入面试官轻量入口');
+    } else {
+      showPage('workbench');
+      toast('已登录：' + ROLE_NAME[role] + '（' + ROLE_TITLE[role] + '）');
+    }
+  }, 700);
+}
+
+/* ================================================================
+   工作台（仪表盘 + 流程看板）
+   ================================================================ */
+function renderWorkbench() {
+  var me = ROLE_NAME[ROLE];
+  document.getElementById('wb-greet').textContent = '你好，' + me + ' 👋';
+  document.getElementById('wb-sub').textContent = ROLE_TITLE[ROLE] + ' · ' + todayLabel();
+  /* 未读数角标 */
+  var un = NOTICES.filter(function (n) { return n.unread; }).length;
+  document.getElementById('bell-badge').textContent = un ? ' ' + un + ' ' : '';
+  /* 今日面试 */
+  var list = document.getElementById('wb-interviews');
+  var today = INTERVIEWS.filter(function (i) { return i.st === '已确认' || i.st === '待确认'; }).slice(0, 3);
+  list.innerHTML = today.length
+    ? today.map(function (i) {
+        var c = getCand(i.cand);
+        return '<div class="int-item" style="cursor:pointer;" onclick="openIntDetail(\'' + i.id + '\')">' +
+          '<div class="ic">👤</div>' +
+          '<div style="flex:1;"><div class="it">' + c.name + ' · ' + posName(c.pos) + '</div>' +
+          '<div class="id">' + i.time + ' · 面试官 ' + i.int + ' · ' + (i.st === '已确认' ? '<span style="color:var(--secondary);">双方已确认</span>' : '<span style="color:var(--accent);">待确认</span>') + '</div></div>' +
+          '<div class="arrow">›</div></div>';
+      }).join('')
+    : '<div class="empty-state" style="padding:24px;"><div class="ei">🎉</div><div class="desc">今天没有面试安排</div></div>';
+  /* 待办提醒 */
+  var todos = document.getElementById('wb-todos');
+  todos.innerHTML =
+    '<div class="int-item" style="cursor:pointer;" onclick="goNotices()"><div class="ic">⏰</div>' +
+    '<div style="flex:1;"><div class="it">面试邀请超 24 小时未确认</div><div class="id">王强 × 李四 · 建议手动跟进或改期</div></div><div class="arrow">›</div></div>' +
+    '<div class="int-item" style="cursor:pointer;" onclick="goNotices()"><div class="ic">📝</div>' +
+    '<div style="flex:1;"><div class="it">面试反馈超时升级</div><div class="id">孙悦 × 老周 · 已升级通知 HR 负责人</div></div><div class="arrow">›</div></div>';
+  /* 流程看板 */
+  var kb = document.getElementById('wb-kanban');
+  var html = '';
+  ['待初筛', '筛选中', '面试中', 'Offer', '已入职'].forEach(function (st) {
+    var list = CANDIDATES.filter(function (c) { return c.stage === st; });
+    html += '<div class="kb-col"><h4>' + st + ' <b>' + list.length + '</b></h4>' + list.map(function (c) {
+      return '<div class="kb-card"><div class="n" onclick="openCand(\'' + c.id + '\')">' + c.name + '</div>' +
+        '<div class="p" onclick="openCand(\'' + c.id + '\')">' + posName(c.pos) + '</div>' +
+        '<div class="ops"><span onclick="openCand(\'' + c.id + '\')">详情</span>' +
+        (st !== '已入职' ? '<span onclick="advanceQuick(\'' + c.id + '\')">推进 ›</span>' : '') +
+        '</div></div>';
+    }).join('') + '</div>';
+  });
+  var rej = CANDIDATES.filter(function (c) { return c.stage === '已淘汰'; });
+  html += '<div class="kb-col rej"><h4>已淘汰 <b>' + rej.length + '</b></h4>' + rej.map(function (c) {
+    return '<div class="kb-card"><div class="n" onclick="openCand(\'' + c.id + '\')">' + c.name + '</div>' +
+      '<div class="p" onclick="openCand(\'' + c.id + '\')">' + (c.rejected ? c.rejected.reason : '') + '</div></div>';
+  }).join('') + '</div>';
+  kb.innerHTML = html;
+  /* 成员入口：仅管理员可见 */
+  document.getElementById('quick-members').style.display = ROLE === 'wang' ? 'block' : 'none';
+}
+function goNotices() { showPage('notifications'); }
+function goMembers() {
+  if (ROLE !== 'wang') { toast('仅企业管理员可访问成员与权限'); return; }
+  showPage('members');
+}
+function goCreatePos() { showPage('positions'); setTimeout(function () { openPosForm(''); }, 60); }
+function goNewCand() { showPage('candidates'); setTimeout(function () { openCandForm(); }, 60); }
+function goImportCand() { showPage('candidates'); setTimeout(function () { openImport(); }, 60); }
+function advanceQuick(id) {
+  var c = getCand(id);
+  var next = stageNext(c.stage);
+  if (!next) { toast(c.stage === '已入职' ? '已入职为终结状态' : '请到候选人详情选择淘汰'); return; }
+  openConfirm('推进状态', '确认将 ' + c.name + ' 从「' + c.stage + '」推进到「' + next + '」？', function () {
+    c.stage = next;
+    pushLog(c.id, ROLE_NAME[ROLE], '状态变更：' + c.name + ' ' + STAGES[STAGES.indexOf(c.stage) - 1] + ' → ' + c.stage);
+    renderWorkbench();
+    toast('已推进到「' + next + '」，操作已记录日志');
+  });
+}
+function stageNext(st) {
+  var i = STAGES.indexOf(st);
+  if (i === -1 || i >= 4) return '';
+  return STAGES[i + 1];
+}
+function openKanbanLog() {
+  document.getElementById('kblog-list').innerHTML = GLOBAL_LOG.slice(0, 8).map(function (g) {
+    return '<div class="tl-item"><div class="ta">' + g.act + '</div><div class="tt">' + g.who + ' · ' + g.t + '</div></div>';
+  }).join('');
+  openModal('modal-kanbanlog');
+}
+
+/* ================================================================
+   职位管理
+   ================================================================ */
+function renderPositions() {
+  posSearch = document.getElementById('pos-search').value.trim().toLowerCase();
+  posCity = document.getElementById('pos-city').value;
+  /* 筛选 chips */
+  var chips = [{ k: 'all', t: '全部' }, { k: 'open', t: '招聘中' }, { k: 'draft', t: '草稿' }, { k: 'closed', t: '已关闭' }];
+  document.getElementById('pos-filter').innerHTML = chips.map(function (c) {
+    var n = POSITIONS.filter(function (p) { return p.status === c.k || c.k === 'all'; }).length;
+    return '<span class="chip' + (posFilter === c.k ? ' active' : '') + '" onclick="setPosFilter(\'' + c.k + '\')">' + c.t + ' ' + n + '</span>';
+  }).join('');
+  var openN = POSITIONS.filter(function (p) { return p.status === 'open'; }).length;
+  var draftN = POSITIONS.filter(function (p) { return p.status === 'draft'; }).length;
+  var closeN = POSITIONS.filter(function (p) { return p.status === 'closed'; }).length;
+  document.getElementById('pos-sub').textContent = '招聘中 ' + openN + ' · 草稿 ' + draftN + ' · 已关闭 ' + closeN;
+  var list = POSITIONS.filter(function (p) {
+    if (posFilter !== 'all' && p.status !== posFilter) return false;
+    if (posCity && p.city !== posCity) return false;
+    if (posSearch && (p.name.toLowerCase().indexOf(posSearch) === -1) && p.city.toLowerCase().indexOf(posSearch) === -1) return false;
+    return true;
+  });
+  var el = document.getElementById('pos-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="ei">📭</div><div class="desc">没有符合条件的职位</div><button class="btn btn-secondary" onclick="posFilter=\'all\';posSearch=\'\';posCity=\'\';document.getElementById(\'pos-search\').value=\'\';document.getElementById(\'pos-city\').value=\'\';renderPositions()">清除筛选</button></div>';
+    return;
+  }
+  el.innerHTML = list.map(function (p) {
+    var stTag = p.status === 'open' ? '<span class="tag t-screen">招聘中</span>' : p.status === 'draft' ? '<span class="tag t-gray">草稿</span>' : '<span class="tag t-rej">已关闭</span>';
+    return '<div class="pos-card">' +
+      '<div style="display:flex;align-items:center;gap:8px;"><div class="pn">' + p.name + '</div>' + stTag + '</div>' +
+      '<div class="pm">' + p.city + ' · ' + (p.salary || '薪资面议') + ' · 发布 ' + p.posted + ' · 渠道：' + p.channel + '</div>' +
+      '<div class="pf"><span>招聘 <b>' + (p.headcount - p.filled) + '</b> / ' + p.headcount + ' 人</span><span>投递 <b>' + p.views + '</b></span><span>负责人 <b>' + p.owner + '</b></span></div>' +
+      '<div class="btn-row">' +
+      (p.status === 'draft' ? '<span class="btn-sm primary" onclick="event.stopPropagation();pubModalOpen(\'' + p.id + '\')">发布</span>' : '') +
+      (p.status === 'open' ? '<span class="btn-sm" onclick="event.stopPropagation();viewPosCands(\'' + p.id + '\')">候选人</span><span class="btn-sm" onclick="event.stopPropagation();openPosForm(\'' + p.id + '\')">编辑</span><span class="btn-sm danger" onclick="event.stopPropagation();setPosStatus(\'' + p.id + '\')">关闭</span>' : '') +
+      (p.status === 'closed' ? '<span class="btn-sm primary" onclick="event.stopPropagation();setPosStatus(\'' + p.id + '\')">重新开启</span>' : '') +
+      '<span class="btn-sm ghost" onclick="event.stopPropagation();sharePos(\'' + p.id + '\')">投递链接</span>' +
+      '</div></div>';
+  }).join('');
+}
+function setPosFilter(k) { posFilter = k; renderPositions(); }
+function viewPosCands(id) {
+  candPosFilter = id;
+  showPage('candidates');
+}
+function setPosStatus(id) {
+  var p = getPos(id);
+  if (p.status === 'open') {
+    openConfirm('关闭职位', '关闭后该职位停止接收投递，候选人流程不受影响。确认关闭？', function () {
+      p.status = 'closed'; renderPositions(); toast('职位已关闭');
+    });
+  } else {
+    openConfirm('重新开启职位', '开启后将恢复投递链接与招聘网站同步。确认开启？', function () {
+      p.status = 'open'; renderPositions(); toast('职位已重新开启');
+    });
+  }
+}
+function sharePos(id) {
+  openConfirm('投递链接', '专属投递链接：recruit.xxx.cn/p/' + id.toUpperCase() + '（候选人通过该链接投递后自动归集到本职位）', function () {
+    toast('链接已复制，可分享给候选人');
+  });
+}
+/* 创建 / 编辑职位 */
+function openPosForm(id) {
+  var p = id ? getPos(id) : null;
+  document.getElementById('pos-form-title').textContent = p ? '编辑职位' : '创建职位';
+  document.getElementById('pf-name').value = p ? p.name : '';
+  document.getElementById('pf-city').value = p ? p.city : '';
+  document.getElementById('pf-headcount').value = p ? p.headcount : '';
+  document.getElementById('pf-salary').value = p ? p.salary : '';
+  document.getElementById('pf-desc').value = p ? (p.desc || '') : '';
+  document.getElementById('pf-owner').value = p ? p.owner : '小陈';
+  document.getElementById('pf-channel').value = p ? p.channel : '自有投递链接';
+  document.getElementById('pf-pos-id').value = id || '';
+  openModal('modal-position');
+}
+function savePos() {
+  var name = document.getElementById('pf-name'), city = document.getElementById('pf-city'), hc = document.getElementById('pf-headcount');
+  var ok = true;
+  if (!name.value.trim()) { name.classList.add('error'); toast('请输入岗位名称'); ok = false; } else name.classList.remove('error');
+  if (!city.value.trim()) { city.classList.add('error'); toast('请输入城市'); ok = false; } else city.classList.remove('error');
+  if (!hc.value || parseInt(hc.value) < 1) { hc.classList.add('error'); toast('招聘人数需为 ≥1 的数字'); ok = false; } else hc.classList.remove('error');
+  if (!ok) return;
+  var id = document.getElementById('pf-pos-id').value;
+  if (id) {
+    var p = getPos(id);
+    p.name = name.value.trim(); p.city = city.value.trim(); p.headcount = parseInt(hc.value);
+    p.salary = document.getElementById('pf-salary').value || '薪资面议';
+    p.owner = document.getElementById('pf-owner').value;
+    toast('职位已更新');
+  } else {
+    var nid = 'p' + (POSITIONS.length + 1);
+    POSITIONS.unshift({ id: nid, name: name.value.trim(), city: city.value.trim(), headcount: parseInt(hc.value), filled: 0, status: 'draft', owner: document.getElementById('pf-owner').value, views: 0, posted: '未发布', salary: document.getElementById('pf-salary').value || '薪资面议', channel: document.getElementById('pf-channel').value });
+    GLOBAL_LOG.unshift({ t: '刚刚', who: ROLE_NAME[ROLE], act: '创建职位：' + name.value.trim() + '（草稿）' });
+    toast('职位已创建（草稿），可立即发布');
+  }
+  closeModalId('modal-position');
+  renderPositions();
+}
+/* 发布职位（多选渠道 → 生成投递链接） */
+function pubModalOpen(id) {
+  pubPosId = id;
+  document.getElementById('pub-title').textContent = '发布职位';
+  document.getElementById('pub-stepA').style.display = 'block';
+  document.getElementById('pub-stepB').style.display = 'none';
+  pubChans = ['自有投递链接'];
+  [0, 1, 2].forEach(function (i) {
+    document.getElementById('pub-c' + i).className = i === 0 ? 'tag t-screen' : 'tag t-gray';
+    document.getElementById('pub-c' + i).textContent = i === 0 ? '✓' : '＋';
+  });
+  openModal('modal-publish');
+}
+function togglePubChan(el) {
+  var span = el.querySelector('span');
+  var idx = parseInt(span.id.slice(-1), 10);
+  var names = ['自有投递链接', '合作招聘网站 A', '合作招聘网站 B'];
+  if (span.textContent === '✓') { span.textContent = '＋'; span.className = 'tag t-gray'; pubChans = pubChans.filter(function (c) { return c !== names[idx]; }); }
+  else { span.textContent = '✓'; span.className = 'tag t-screen'; pubChans.push(names[idx]); }
+}
+function doPublish() {
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    var p = getPos(pubPosId);
+    p.status = 'open';
+    p.posted = todayLabel().replace('今天是 ', '');
+    var link = 'recruit.xxx.cn/p/' + pubPosId.toUpperCase() + 'xYz8';
+    document.getElementById('pub-stepA').style.display = 'none';
+    document.getElementById('pub-stepB').style.display = 'block';
+    document.getElementById('pub-link').textContent = link;
+    document.getElementById('pub-synced').textContent = '已同步渠道：' + pubChans.join('、') + '（' + (pubChans.length - 1) + ' 个招聘网站同步成功）';
+    GLOBAL_LOG.unshift({ t: '刚刚', who: ROLE_NAME[ROLE], act: '发布职位：' + p.name + '（' + pubChans.join('、') + '）' });
+  }, 900);
+}
+function copyLink() {
+  toast('投递链接已复制 ✅');
+}
+
+/* ================================================================
+   候选人列表（全部 + 人才库 Tab）
+   ================================================================ */
+function renderCandidates() {
+  candSearch = document.getElementById('cand-search').value.trim().toLowerCase();
+  /* 职位过滤提示 */
+  var fb = document.getElementById('cand-filterbar');
+  fb.innerHTML = candPosFilter
+    ? '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span class="tag t-screen">职位：' + posName(candPosFilter) + '</span><span class="btn-sm ghost" onclick="candPosFilter=\'\';renderCandidates()">清除</span></div>'
+    : '';
+  /* Tab：全部 / 人才库 */
+  document.getElementById('cand-tabs').innerHTML =
+    '<span class="chip' + (candTab === 'all' ? ' active' : '') + '" onclick="setCandTab(\'all\')">全部候选人</span>' +
+    '<span class="chip' + (candTab === 'pool' ? ' active' : '') + '" onclick="setCandTab(\'pool\')">人才库（淘汰可复用）</span>';
+  /* 阶段筛选 */
+  var stageOpts = ['all'].concat(STAGES);
+  document.getElementById('cand-stagefilter').innerHTML = stageOpts.map(function (s) {
+    return '<span class="chip' + (candStage === s ? ' active' : '') + '" onclick="setCandStage(\'' + s + '\')">' + (s === 'all' ? '全部阶段' : s) + '</span>';
+  }).join('');
+  var pool = candTab === 'pool';
+  var list = CANDIDATES.filter(function (c) {
+    if (pool && c.stage !== '已淘汰') return false;
+    if (!pool && c.stage === '已淘汰') return false;
+    if (candStage !== 'all' && c.stage !== candStage) return false;
+    if (candChan !== 'all' && c.channel !== candChan) return false;
+    if (candPosFilter && c.pos !== candPosFilter) return false;
+    if (candSearch && (c.name.toLowerCase().indexOf(candSearch) === -1) && posName(c.pos).toLowerCase().indexOf(candSearch) === -1 && c.email.toLowerCase().indexOf(candSearch) === -1) return false;
+    return true;
+  });
+  var active = CANDIDATES.filter(function (c) { return c.stage !== '已淘汰'; }).length;
+  document.getElementById('cand-sub').textContent = pool
+    ? '人才库：淘汰候选人沉淀复用，可按标签/技能/城市搜索'
+    : '进行中 ' + active + ' 人 · 简历集中管理，不再散落邮箱';
+  var el = document.getElementById('cand-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state"><div class="ei">' + (pool ? '🗂️' : '🔍') + '</div><div class="desc">' + (pool ? '人才库暂无候选人，淘汰的候选人会自动沉淀到这里' : '没有匹配的候选人') + '</div>' +
+      '<button class="btn btn-secondary" onclick="candSearch=\'\';candStage=\'all\';candChan=\'all\';document.getElementById(\'cand-search\').value=\'\';renderCandidates()">清除筛选</button></div>';
+    return;
+  }
+  el.innerHTML = list.map(function (c) {
+    var btn = '';
+    if (!pool && c.stage !== '已淘汰' && c.stage !== '已入职') btn = '<span class="btn-sm" onclick="event.stopPropagation();scheduleForCand(\'' + c.id + '\')">安排面试</span>';
+    else if (pool) btn = '<span class="btn-sm ghost" onclick="event.stopPropagation();poolToPos(\'' + c.id + '\')">转入新职位</span>';
+    return '<div class="cand-row" onclick="openCand(\'' + c.id + '\')">' +
+      '<div class="avatar">' + c.name[0] + '</div>' +
+      '<div style="flex:1;"><div class="cn">' + c.name + ' ' + stageTag(c.stage) + '</div>' +
+      '<div class="cd">' + posName(c.pos) + ' · ' + c.channel + ' · 跟进 ' + c.owner + (pool && c.rejected ? ' · 淘汰：' + c.rejected.reason : '') + '</div></div>' +
+      '<div class="right">' + btn + '</div></div>';
+  }).join('');
+}
+function setCandTab(t) { candTab = t; renderCandidates(); }
+function setCandStage(s) { candStage = s; renderCandidates(); }
+function setCandChan(c) { candChan = c; renderCandidates(); }
+function scheduleForCand(id) {
+  schCand = id;
+  showPage('schedule');
+  showSchStep(1);
+  toast('已带入候选人：' + getCand(id).name);
+}
+function poolToPos(id) {
+  var c = getCand(id);
+  openConfirm('转入新职位', '将 ' + c.name + ' 转入新职位后，将以「待初筛」重新进入流程（人才库记录保留）。确认转入？', function () {
+    c.stage = '待初筛'; c.rejected = null;
+    pushLog(c.id, ROLE_NAME[ROLE], '从人才库转入职位 ' + posName(c.pos) + '，重新进入待初筛');
+    renderCandidates(); renderWorkbench();
+    toast('已转入，候选人进入待初筛');
+  });
+}
+/* 新增候选人 */
+function openCandForm() {
+  document.getElementById('cf-name').value = '';
+  document.getElementById('cf-phone').value = '';
+  document.getElementById('cf-email').value = '';
+  document.getElementById('cf-resume-note').textContent = '未上传 · 可手动录入核心字段';
+  var sel = document.getElementById('cf-pos');
+  sel.innerHTML = POSITIONS.filter(function (p) { return p.status === 'open'; }).map(function (p) { return '<option value="' + p.id + '">' + p.name + '</option>'; }).join('');
+  openModal('modal-cand');
+}
+function mockUploadResume() {
+  /* 演示 F2 异常分支：简历解析失败 → 手动录入兜底 */
+  var n = document.getElementById('cf-resume-note');
+  n.innerHTML = '❌ 解析失败：文件加密或格式损坏，请手动录入核心字段（兜底方案已生效）';
+  n.style.color = 'var(--danger)';
+  toast('简历解析失败，已提示手动录入');
+}
+function saveCand() {
+  var name = document.getElementById('cf-name'), phone = document.getElementById('cf-phone'), email = document.getElementById('cf-email');
+  var ok = true;
+  if (!name.value.trim()) { name.classList.add('error'); toast('请输入姓名'); ok = false; } else name.classList.remove('error');
+  var ph = phone.value.trim();
+  if (!/^1\d{10}$/.test(ph)) { phone.classList.add('error'); toast('手机号需为 11 位数字'); ok = false; } else phone.classList.remove('error');
+  var em = email.value.trim();
+  if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { email.classList.add('error'); toast('邮箱格式不正确'); ok = false; } else email.classList.remove('error');
+  if (!ok) return;
+  var cid = 'c' + (CANDIDATES.length + 1);
+  CANDIDATES.unshift({ id: cid, name: name.value.trim(), pos: document.getElementById('cf-pos').value, stage: '待初筛', channel: document.getElementById('cf-channel').value, city: '待补充', phone: ph.slice(0, 3) + '****' + ph.slice(7), email: em || '未提供', owner: ROLE_NAME[ROLE], applied: '今天', tags: [], note: '', rejected: null, interviews: [], feedbacks: [], logs: [{ t: '刚刚', who: ROLE_NAME[ROLE], act: '手动录入候选人（简历解析失败兜底）' }] });
+  pushLog(cid, ROLE_NAME[ROLE], '候选人进入待初筛（来源：' + document.getElementById('cf-channel').value + '）');
+  closeModalId('modal-cand');
+  renderCandidates(); renderWorkbench();
+  toast('候选人已录入：' + name.value.trim());
+}
+/* 批量导入 */
+function openImport() {
+  document.getElementById('imp-file').textContent = '未选择文件 · 支持 .csv / .xlsx / 简历压缩包';
+  document.getElementById('imp-progress').style.display = 'none';
+  document.getElementById('imp-report').style.display = 'none';
+  document.getElementById('imp-start').disabled = true;
+  openModal('modal-import');
+}
+function chooseFile() {
+  document.getElementById('imp-file').textContent = '✅ 已选择：candidates_20260812.csv（482 条）';
+  document.getElementById('imp-start').disabled = false;
+}
+function doImport() {
+  document.getElementById('imp-progress').style.display = 'block';
+  document.getElementById('imp-start').disabled = true;
+  var pct = 0;
+  var timer = setInterval(function () {
+    pct += 25;
+    document.getElementById('imp-bar').style.width = pct + '%';
+    document.getElementById('imp-pct').textContent = '解析中 ' + pct + '%…';
+    if (pct >= 100) {
+      clearInterval(timer);
+      setTimeout(function () {
+        document.getElementById('imp-report').style.display = 'block';
+        document.getElementById('imp-start').textContent = '完成';
+        toast('批量导入完成：成功 464 条，失败 18 条');
+      }, 300);
+    }
+  }, 350);
+}
+/* 打开候选人详情 */
+function openCand(id) {
+  currentCand = id;
+  showPage('candidate-detail');
+}
+function backToCands() { showPage('candidates'); }
+
+/* ================================================================
+   候选人详情
+   ================================================================ */
+function renderCandDetail() {
+  var c = getCand(currentCand);
+  document.getElementById('cd-name').textContent = c.name;
+  document.getElementById('cd-sub').textContent = posName(c.pos) + ' · 简历进入系统 ' + c.applied + ' · 跟进 HR：' + c.owner;
+  var isAdmin = ROLE === 'wang';
+  var html = '';
+
+  /* 状态操作区 */
+  html += '<div class="card">' +
+    '<div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;"><span style="font-size:18px;font-weight:700;">' + c.name + '</span>' + stageTag(c.stage) + '</div>' +
+    '<div class="info-row"><span class="k">应聘职位</span><span>' + posName(c.pos) + '</span></div>' +
+    '<div class="info-row"><span class="k">来源渠道</span><span>' + c.channel + '</span></div>' +
+    '<div class="info-row"><span class="k">电话 / 邮箱</span><span>' + c.phone + ' · ' + c.email + '</span></div>' +
+    '<div class="info-row"><span class="k">跟进 HR</span><span>' + c.owner + ' <span class="btn-sm" style="padding:3px 8px;" onclick="openAssignModal()">指派</span></span></div>' +
+    (c.note ? '<div class="info-row"><span class="k">备注</span><span>' + c.note + '</span></div>' : '') +
+    '<div class="btn-row">' +
+    (c.stage === '已淘汰' || c.stage === '已入职' ? '' : '<span class="btn-sm primary" style="flex:1;padding:10px 0;" onclick="advanceCand()">推进到下一阶段</span>') +
+    (c.stage === '面试中' || c.stage === '筛选中' || c.stage === '待初筛' ? '<span class="btn-sm" style="flex:1;padding:10px 0;" onclick="scheduleForCand(\'' + c.id + '\')">安排面试</span>' : '') +
+    (c.stage === 'Offer' ? '<span class="btn-sm" style="flex:1;padding:10px 0;" onclick="offerMockAccept()">候选人接受</span><span class="btn-sm danger" style="flex:1;padding:10px 0;" onclick="offerMockReject()">候选人拒绝</span>' : '') +
+    (c.stage !== '已淘汰' && c.stage !== '已入职' ? '<span class="btn-sm danger" style="flex:1;padding:10px 0;" onclick="openRejectModal()">淘汰</span>' : '') +
+    '</div>' +
+    (c.stage === 'Offer' ? '<div class="info-banner" style="margin-top:10px;">📧 Offer 已发送至候选人，等待回复。可模拟「接受 / 拒绝」演示状态流转：接受 → 已入职并记录入职日期；拒绝 → 已淘汰进入人才库</div>' : '') +
+    (c.stage === '已入职' ? '<div class="info-banner" style="margin-top:10px;background:rgba(52,199,89,.10);color:#167A3B;">🎉 已入职，入职日期 8月3日。已入职为终结状态</div>' : '') +
+    (c.stage === '已淘汰' ? '<div class="error-banner" style="margin-top:10px;">已淘汰（' + (c.rejected ? c.rejected.reason : '') + '）· 已进入人才库。终结状态，仅管理员可恢复' +
+      (isAdmin ? '<br><span class="btn-sm primary" style="margin-top:8px;" onclick="recoverCand()">管理员恢复</span>' : '') + '</div>' : '') +
+    '</div>';
+
+  /* 简历 */
+  html += '<div class="card"><div class="card-title">简历</div>' +
+    '<div class="info-row"><span class="k">附件</span><span>' + c.name + ' 的简历.pdf <span class="btn-sm" style="padding:3px 8px;" onclick="openResume(\'' + c.id + '\')">查看</span></span></div>' +
+    '<div class="info-row"><span class="k">解析状态</span><span><span class="tag t-screen">解析成功</span></span></div>' +
+    '<div class="info-row"><span class="k">标签</span><span style="text-align:right;">' + (c.tags.map(function (t) { return '<span class="tag-chip">' + t + '<span class="x" onclick="rmTag(\'' + t + '\')">✕</span></span>'; }).join('') || '<span style="color:var(--text-light);">暂无</span>') + '<span class="btn-sm" style="padding:3px 8px;" onclick="addTag()">＋标签</span></span></div>' +
+    '<div class="field" style="margin-top:10px;"><label>备注</label><textarea class="input" id="cd-note" rows="2" style="font-size:13px;">' + (c.note || '') + '</textarea>' +
+    '<button class="btn-sm" style="margin-top:8px;" onclick="saveNote()">保存备注</button></div></div>';
+
+  /* 面试与反馈 */
+  html += '<div class="card"><div class="card-title">面试记录</div>' +
+    (c.interviews.length ? c.interviews.map(function (i) {
+      return '<div class="int-item" style="padding:8px 0;"><div class="ic">👥</div><div style="flex:1;"><div class="it">' + i.t + ' · ' + i.by + '</div><div class="id">状态：' + i.st + '</div></div></div>';
+    }).join('') : '<div class="form-note" style="padding:8px 0;">暂无面试记录</div>') +
+    '<div class="card-title" style="margin-top:6px;">反馈记录</div>' +
+    (c.feedbacks.length ? c.feedbacks.map(function (f) {
+      return '<div style="background:var(--bg);border-radius:10px;padding:10px;margin-bottom:8px;font-size:13px;">' +
+        '<b>' + f.by + '</b> · ' + (f.result === '通过' ? '<span style="color:#1F9D4D;">通过</span>' : f.result === '不通过' ? '<span style="color:var(--danger);">不通过</span>' : '<span style="color:#C77A00;">待定</span>') + ' · ' + f.t + '<br>' +
+        '<span style="color:var(--text-light);">' + (f.tags ? f.tags.join(' / ') : '') + (f.comment ? '<br>评语：' + f.comment : '') + '</span></div>';
+    }).join('') : '<div class="form-note" style="padding:8px 0;">暂无反馈</div>') +
+    '</div>';
+
+  /* 操作日志 */
+  html += '<div class="card"><div class="card-title">操作日志</div><div class="timeline">' +
+    c.logs.slice(0, 6).map(function (l) { return '<div class="tl-item"><div class="ta">' + l.act + '</div><div class="tt">' + l.who + ' · ' + l.t + '</div></div>'; }).join('') +
+    '</div></div>';
+
+  /* 删除候选人（软删除） */
+  html += '<div class="card" style="text-align:center;"><button class="btn btn-danger" onclick="softDeleteCand()">删除候选人（软删除 · 30 天内可恢复）</button>' +
+    '<div class="form-note">删除行为记录审计日志，30 天内可恢复，逾期物理清除（符合个人信息删除要求）</div></div>';
+
+  document.getElementById('cd-body').innerHTML = html;
+}
+function advanceCand() {
+  var c = getCand(currentCand);
+  var next = stageNext(c.stage);
+  if (!next) { toast('已是终结状态，无法推进'); return; }
+  openConfirm('推进状态', '确认将 ' + c.name + ' 从「' + c.stage + '」推进到「' + next + '」？', function () {
+    c.stage = next;
+    pushLog(c.id, ROLE_NAME[ROLE], '状态变更：' + c.name + ' → ' + next);
+    renderCandDetail(); renderWorkbench();
+    toast('已推进到「' + next + '」');
+  });
+}
+function rmTag(t) { var c = getCand(currentCand); c.tags = c.tags.filter(function (x) { return x !== t; }); renderCandDetail(); toast('已移除标签'); }
+function addTag() {
+  var t = prompt('自定义标签（如：可转岗）');
+  if (t && t.trim()) { getCand(currentCand).tags.push(t.trim()); renderCandDetail(); toast('标签已添加'); }
+}
+function saveNote() {
+  var v = document.getElementById('cd-note').value.trim();
+  getCand(currentCand).note = v;
+  toast('备注已保存');
+}
+/* 淘汰：原因库 */
+function openRejectModal() {
+  rjReason = ''; rjCand = currentCand;
+  document.getElementById('rj-sub').textContent = '淘汰后 ' + getCand(currentCand).name + ' 进入人才库（原因库 ≥ 8 项预置 + 自定义）';
+  document.getElementById('rj-reasons').innerHTML = REJECT_REASONS.map(function (r) {
+    return '<span class="chip' + (rjReason === r ? ' active' : '') + '" onclick="selRejReason(\'' + r + '\')">' + r + '</span>';
+  }).join('');
+  document.getElementById('rj-custom').value = '';
+  openModal('modal-reject');
+}
+function selRejReason(r) { rjReason = r; renderRejReasons(); }
+function renderRejReasons() {
+  document.getElementById('rj-reasons').innerHTML = REJECT_REASONS.map(function (r) {
+    return '<span class="chip' + (rjReason === r ? ' active' : '') + '" onclick="selRejReason(\'' + r + '\')">' + r + '</span>';
+  }).join('');
+}
+function submitReject() {
+  var custom = document.getElementById('rj-custom').value.trim();
+  var reason = rjReason || custom;
+  if (!reason) { toast('请选择或填写淘汰原因'); return; }
+  var c = getCand(rjCand);
+  c.stage = '已淘汰';
+  c.rejected = { reason: reason, detail: custom || '', t: todayLabel() };
+  pushLog(c.id, ROLE_NAME[ROLE], '状态变更：' + c.name + ' → 已淘汰（原因：' + reason + '）');
+  closeModalId('modal-reject');
+  renderCandDetail(); renderWorkbench(); renderCandidates();
+  toast('已淘汰并进入人才库');
+}
+/* 管理员恢复（规则 1：终结状态仅管理员可操作） */
+function recoverCand() {
+  var c = getCand(currentCand);
+  openConfirm('恢复候选人', '仅管理员可恢复终结状态。恢复后候选人重新进入「待初筛」。确认恢复？', function () {
+    c.stage = '待初筛'; c.rejected = null;
+    pushLog(c.id, '王姐（管理员）', '管理员恢复：已淘汰 → 待初筛（操作留痕）');
+    renderCandDetail(); renderWorkbench();
+    toast('已恢复，候选人重新进入待初筛');
+  });
+}
+/* Offer */
+function openOfferModal() {
+  var c = getCand(currentCand);
+  document.getElementById('of-pos').value = posName(c.pos);
+  document.getElementById('of-salary').value = '';
+  document.getElementById('of-date').value = '';
+  document.getElementById('of-note').value = '';
+  openModal('modal-offer');
+}
+function sendOffer() {
+  var salary = document.getElementById('of-salary'), date = document.getElementById('of-date');
+  var ok = true;
+  if (!salary.value || parseFloat(salary.value) <= 0) { salary.classList.add('error'); toast('请输入有效薪资'); ok = false; } else salary.classList.remove('error');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date.value.trim())) { date.classList.add('error'); toast('入职日期格式如 2026-09-01'); ok = false; } else date.classList.remove('error');
+  if (!ok) return;
+  var c = getCand(currentCand);
+  c.stage = 'Offer';
+  c.note = 'Offer：' + salary.value + 'K · 入职 ' + date.value + ' · ' + (document.getElementById('of-note').value || '');
+  pushLog(c.id, ROLE_NAME[ROLE], '发放 Offer（' + salary.value + 'K，入职 ' + date.value + '）');
+  closeModalId('modal-offer');
+  renderCandDetail(); renderWorkbench();
+  toast('Offer 已发送至候选人邮箱');
+}
+function offerMockAccept() {
+  var c = getCand(currentCand);
+  openConfirm('候选人接受 Offer', '模拟候选人接受 Offer：状态将更新为「已入职」并记录入职日期。确认？', function () {
+    c.stage = '已入职';
+    pushLog(c.id, ROLE_NAME[ROLE], '候选人接受 Offer，状态变更：Offer → 已入职');
+    renderCandDetail(); renderWorkbench();
+    toast('候选人已接受 Offer，状态更新为已入职');
+  });
+}
+function offerMockReject() {
+  var c = getCand(currentCand);
+  openConfirm('候选人拒绝 Offer', '模拟候选人拒绝：将标记为已淘汰并进入人才库。确认？', function () {
+    c.stage = '已淘汰'; c.rejected = { reason: '候选人拒绝 Offer', t: todayLabel() };
+    pushLog(c.id, ROLE_NAME[ROLE], '候选人拒绝 Offer，状态变更：Offer → 已淘汰');
+    renderCandDetail(); renderWorkbench();
+    toast('候选人拒绝 Offer，已进入人才库');
+  });
+}
+/* 指派 */
+function openAssignModal() {
+  var c = getCand(currentCand);
+  document.getElementById('as-sub').textContent = '当前跟进：' + c.owner + '。指派后通知被指派 HR';
+  document.getElementById('as-owner').value = c.owner === '王姐' ? '王姐' : '小陈';
+  openModal('modal-assign');
+}
+function doAssign() {
+  var c = getCand(currentCand);
+  c.owner = document.getElementById('as-owner').value;
+  pushLog(c.id, ROLE_NAME[ROLE], '指派跟进 HR：' + c.owner);
+  closeModalId('modal-assign');
+  renderCandDetail();
+  toast('已指派给 ' + c.owner + '，通知已发送');
+}
+/* 软删除 */
+function softDeleteCand() {
+  var c = getCand(currentCand);
+  openConfirm('删除候选人', '删除后 30 天内可恢复，逾期物理清除（符合个保法删除要求）。确认删除？', function () {
+    CANDIDATES = CANDIDATES.filter(function (x) { return x.id !== c.id; });
+    AUDIT.unshift({ t: todayLabel(), who: ROLE_NAME[ROLE], act: '删除候选人：' + c.name + '（软删除，30 天内可恢复）' });
+    renderCandidates(); renderWorkbench();
+    showPage('candidates');
+    toast('已删除（软删除），可在 30 天内恢复');
+  });
+}
+/* 简历查看 */
+function openResume(id) {
+  var c = getCand(id);
+  document.getElementById('rv-name').textContent = c.name + ' 的简历';
+  document.getElementById('rv-body').innerHTML =
+    '<div class="info-row"><span class="k">姓名</span><span>' + c.name + '</span></div>' +
+    '<div class="info-row"><span class="k">电话</span><span>' + c.phone + '</span></div>' +
+    '<div class="info-row"><span class="k">邮箱</span><span>' + c.email + '</span></div>' +
+    '<div class="info-row"><span class="k">城市</span><span>' + c.city + '</span></div>' +
+    '<div class="card-title" style="margin-top:12px;">工作经历</div>' +
+    '<div class="tl-item" style="margin-left:0;"><div class="ta">XX 科技有限公司 · ' + posName(c.pos) + '（2023.06 - 至今）</div><div class="tt">负责核心模块研发与需求落地，' + (c.tags[1] || '2 年') + '经验</div></div>' +
+    '<div class="card-title" style="margin-top:12px;">教育</div><div class="tl-item" style="margin-left:0;"><div class="ta">XX 大学 · 本科（计算机科学与技术）</div><div class="tt">2019 - 2023</div></div>' +
+    '<div class="card-title" style="margin-top:12px;">技能标签</div><div style="font-size:12px;">' + (c.tags.map(function (t) { return '<span class="tag t-screen" style="margin-right:6px;">' + t + '</span>'; }).join('') || '无') + '</div>' +
+    '<div class="form-note">演示数据 · 实际为上传 PDF/Word 解析结果，简历加密存储</div>';
+  openModal('modal-resume');
+}
+
+/* ================================================================
+   面试安排（核心场景）
+   ================================================================ */
+function renderSchedule() {
+  /* 日历同步失败异常提示（面试官 老周） */
+  document.getElementById('sch-error').innerHTML =
+    '<div class="error-banner">⚠️ 日历同步异常：面试官「老周」Outlook 日历同步失败（第 2 次重试中）。排期该面试官时可用「手动排期」兜底，未经日历校验请自行确认。</div>';
+  var list = document.getElementById('sch-list');
+  list.innerHTML = INTERVIEWS.map(function (i) {
+    var c = getCand(i.cand);
+    var stMap = { '已确认': '<span class="tag t-hire">已确认</span>', '待确认': '<span class="tag t-int">待确认' + (i.overdue ? ' · 超24h' : '') + '</span>', '已取消': '<span class="tag t-rej">已取消</span>', '已完成': '<span class="tag t-screen">已完成</span>' };
+    var ops = '';
+    if (i.st === '待确认') ops = '<span class="btn-sm ghost" onclick="resendInvite(\'' + i.id + '\')">重发邀请</span><span class="btn-sm" onclick="reschedOpen(\'' + i.id + '\')">改期</span><span class="btn-sm danger" onclick="cancelInt(\'' + i.id + '\')">取消</span>';
+    if (i.st === '已确认') ops = '<span class="btn-sm ghost" onclick="toast(\'提醒已发送：候选人 30 分钟后面试\')">发送提醒</span><span class="btn-sm" onclick="reschedOpen(\'' + i.id + '\')">改期</span><span class="btn-sm danger" onclick="cancelInt(\'' + i.id + '\')">取消</span>';
+    if (i.st === '已取消') ops = '<span class="btn-sm" onclick="reschedOpen(\'' + i.id + '\')">一键改期</span>';
+    if (i.st === '已完成') ops = '<span class="btn-sm ghost" onclick="openCand(\'' + i.cand + '\')">查看候选人</span>';
+    return '<div class="int-item"><div class="ic">👥</div>' +
+      '<div style="flex:1;"><div class="it">' + c.name + ' · ' + posName(c.pos) + ' ' + stMap[i.st] + '</div>' +
+      '<div class="id">' + i.time + ' · 面试官 ' + i.int + ' · 提前 ' + i.remind + ' 分钟提醒' + (i.cancel ? ' · 取消原因：' + i.cancel : '') + '</div>' +
+      '<div class="iops">' + ops + '</div></div>' +
+      '<div class="arrow" style="cursor:pointer;" onclick="openIntDetail(\'' + i.id + '\')">›</div></div>';
+  }).join('');
+  if (schStep > 0) showSchStep(schStep);
+}
+function showSchStep(n) {
+  schStep = n;
+  for (var i = 1; i <= 4; i++) {
+    document.getElementById('sch-step' + i).style.display = i === n ? 'block' : 'none';
+    var dot = document.getElementById('st' + i);
+    dot.className = 'step-dot' + (i === n ? ' active' : i < n ? ' done' : '');
+  }
+  if (n === 1) renderStep1();
+  if (n === 2) renderStep2();
+  if (n === 3) renderStep3();
+  if (n === 4) renderStep4();
+  document.querySelector('#sch-stepper').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function renderStep1() {
+  var list = CANDIDATES.filter(function (c) { return c.stage !== '已淘汰' && c.stage !== '已入职'; });
+  document.getElementById('sch-step1').innerHTML =
+    '<div class="m-sub" style="text-align:left;">第一步 · 选择候选人（同一候选人同一职位邮箱去重）</div>' +
+    list.map(function (c) {
+      return '<div class="list-item" onclick="selectSchCand(\'' + c.id + '\')">' +
+        '<span class="tag ' + (schCand === c.id ? 't-screen' : 't-gray') + '">' + (schCand === c.id ? '✓ 已选' : '○') + '</span>' +
+        '<div style="flex:1;"><div class="title" style="font-size:15px;">' + c.name + '</div><div class="desc">' + posName(c.pos) + ' · ' + c.stage + '</div></div></div>';
+    }).join('') +
+    '<div class="btn-row"><span class="btn-sm ghost" onclick="showSchStep(0)">取消</span><span class="btn-sm primary" onclick="schCand ? showSchStep(2) : toast(\'请先选择候选人\')">下一步</span></div>';
+}
+function selectSchCand(id) { schCand = id; renderStep1(); }
+function renderStep2() {
+  document.getElementById('sch-step2').innerHTML =
+    '<div class="m-sub" style="text-align:left;">第二步 · 选择面试官（' + (getCand(schCand) ? getCand(schCand).name : '') + '）</div>' +
+    INTVS.map(function (iv) {
+      return '<div class="list-item" onclick="selectSchInt(\'' + iv.n + '\')">' +
+        '<span class="tag ' + (schInt === iv.n ? 't-screen' : 't-gray') + '">' + (schInt === iv.n ? '✓' : '○') + '</span>' +
+        '<div style="flex:1;"><div class="title" style="font-size:15px;">' + iv.n + ' <span class="tag t-gray">' + iv.r + '</span></div>' +
+        '<div class="desc">' + (iv.cal ? '日历已同步（Outlook）· 展示空闲时段' : '日历同步失败 · 需手动排期（未经日历校验）') + '</div></div></div>';
+    }).join('') +
+    (schInt === '老周' ? '<div class="error-banner" style="margin-top:8px;">异常兜底：老周日历不可用，将使用「手动排期」，系统提示该时段未经日历校验，请自行确认。</div>' : '') +
+    '<div class="btn-row"><span class="btn-sm ghost" onclick="showSchStep(1)">上一步</span><span class="btn-sm primary" onclick="schInt ? showSchStep(3) : toast(\'请先选择面试官\')">下一步</span></div>';
+}
+function selectSchInt(n) { schInt = n; renderStep2(); }
+function renderStep3() {
+  var days = [d(1, '') + ' 周四', d(2, '') + ' 周五'];
+  document.getElementById('sch-step3').innerHTML =
+    '<div class="m-sub" style="text-align:left;">第三步 · 选择空闲时段（面试官：' + schInt + ' · 日历同步校验）</div>' +
+    '<div class="seg">' + days.map(function (dd, i) { return '<span class="chip' + (schDay === i ? ' active' : '') + '" onclick="selDay(' + i + ')">' + dd + '</span>'; }).join('') + '</div>' +
+    '<div id="slot-grid"></div>' +
+    '<div class="field" style="margin-top:12px;"><label>提醒时间（默认提前 30 分钟）</label>' +
+    '<div class="seg" style="padding-bottom:0;">' + [15, 30, 60].map(function (m) { return '<span class="chip' + (schRemind === m ? ' active' : '') + '" onclick="schRemind=' + m + ';renderStep3()">' + m + ' 分钟</span>'; }).join('') + '</div></div>' +
+    '<div class="field"><label>备注（选填）</label><input class="input" id="sch-note" placeholder="如：视频会议链接"></div>' +
+    '<div class="btn-row"><span class="btn-sm ghost" onclick="showSchStep(2)">上一步</span><span class="btn-sm primary" onclick="schSlot ? showSchStep(4) : toast(\'请选择时段\')">下一步</span></div>';
+  renderSlots();
+}
+function selDay(i) { schDay = i; schSlot = ''; renderStep3(); }
+function renderSlots() {
+  var slots = schDay === 0 ? ['09:30', '10:00', '10:30', '14:00', '14:30', '16:00'] : ['09:30', '10:00', '11:00', '14:00', '15:00', '16:30'];
+  var taken = schDay === 0 ? ['09:30', '14:00'] : [];
+  document.getElementById('slot-grid').innerHTML = slots.map(function (s) {
+    var cls = 'slot' + (taken.indexOf(s) > -1 ? ' taken' : '') + (schSlot === s ? ' sel' : '');
+    return '<div class="' + cls + '" onclick="selectSlot(\'' + s + '\')">' + s + '</div>';
+  }).join('');
+}
+function selectSlot(s) {
+  var taken = schDay === 0 ? ['09:30', '14:00'] : [];
+  if (taken.indexOf(s) > -1) {
+    /* 异常演示：时段冲突实时提示 + 推荐替代时段 */
+    var alt = (schDay === 0 ? ['10:00', '10:30', '14:30', '16:00', '09:30', '14:00'] : ['09:30', '10:00', '11:00', '14:00', '15:00', '16:30']).filter(function (x) { return taken.indexOf(x) === -1; })[0];
+    schSlot = alt;
+    renderSlots();
+    toast('⚠️ 该时段已被占用，已为你推荐替代时段 ' + alt);
+  } else {
+    schSlot = s;
+    renderSlots();
+  }
+}
+function renderStep4() {
+  var c = getCand(schCand);
+  document.getElementById('sch-step4').innerHTML =
+    '<div class="m-sub" style="text-align:left;">第四步 · 确认并发送邀请</div>' +
+    '<div class="info-row"><span class="k">候选人</span><span>' + c.name + '（' + posName(c.pos) + '）</span></div>' +
+    '<div class="info-row"><span class="k">面试官</span><span>' + schInt + (schInt === '老周' ? ' <span class="tag t-syncerr">手动排期</span>' : '') + '</span></div>' +
+    '<div class="info-row"><span class="k">时间</span><span>' + (schDay === 0 ? d(1, schSlot) : d(2, schSlot)) + '</span></div>' +
+    '<div class="info-row"><span class="k">提醒</span><span>提前 ' + schRemind + ' 分钟 · 邮件 + 站内通知</span></div>' +
+    '<div class="form-note">发送后：候选人收到邮件确认，面试官收到站内通知；任一方取消时 HR 收到通知并可改期。</div>' +
+    '<div class="btn-row"><span class="btn-sm ghost" onclick="showSchStep(3)">上一步</span><span class="btn-sm primary" onclick="sendInvite()">发送邀请</span></div>';
+}
+function sendInvite() {
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    var c = getCand(schCand);
+    var newId = 'i' + (INTERVIEWS.length + 1);
+    INTERVIEWS.unshift({ id: newId, cand: schCand, int: schInt, time: (schDay === 0 ? d(1, schSlot) : d(2, schSlot)), st: '待确认', remind: schRemind, note: document.getElementById('sch-note').value || '', byCand: false, byInt: false, fb: null });
+    c.interviews.unshift({ t: (schDay === 0 ? d(1, schSlot) : d(2, schSlot)), by: schInt, st: '待确认' });
+    pushLog(schCand, ROLE_NAME[ROLE], '发起面试邀请：' + schInt + ' @ ' + (schDay === 0 ? d(1, schSlot) : d(2, schSlot)));
+    NOTICES.unshift({ id: 'n' + (NOTICES.length + 1), icon: '📧', title: '面试邀请已发出', desc: c.name + ' × ' + schInt + '（' + (schDay === 0 ? d(1, schSlot) : d(2, schSlot)) + '）邀请已邮件+站内发出，双方确认后生成日程', time: '刚刚', unread: true, act: 'read' });
+    schCand = ''; schInt = ''; schSlot = ''; schStep = 0;
+    showSchStep(0);
+    renderSchedule(); renderWorkbench();
+    toast('邀请已发送：候选人邮件 + 面试官站内通知 ✅');
+  }, 1000);
+}
+function openIntDetail(id) {
+  var i = getInt(id), c = getCand(i.cand);
+  document.getElementById('ivd-title').textContent = c.name + ' × ' + i.int;
+  document.getElementById('ivd-sub').textContent = '候选人 ' + (i.byCand ? '已确认' : '未确认') + ' · 面试官 ' + (i.byInt ? '已确认' : '未确认') + ' · 提醒：提前 ' + i.remind + ' 分钟';
+  document.getElementById('ivd-body').innerHTML =
+    '<div class="info-row"><span class="k">候选人</span><span>' + c.name + ' · ' + posName(c.pos) + '</span></div>' +
+    '<div class="info-row"><span class="k">面试官</span><span>' + i.int + '</span></div>' +
+    '<div class="info-row"><span class="k">时间</span><span>' + i.time + '</span></div>' +
+    '<div class="info-row"><span class="k">状态</span><span>' + i.st + (i.cancel ? ' · ' + i.cancel : '') + '</span></div>' +
+    '<div class="info-row"><span class="k">备注</span><span>' + (i.note || '无') + '</span></div>';
+  var ops = '';
+  if (i.st === '待确认') ops = '<button class="btn btn-primary" onclick="resendInvite(\'' + i.id + '\')">重发邀请</button>';
+  if (i.st === '已确认') ops = '<button class="btn btn-primary" onclick="reschedOpen(\'' + i.id + '\')">改期</button>';
+  if (i.st === '已取消') ops = '<button class="btn btn-primary" onclick="reschedOpen(\'' + i.id + '\')">一键改期</button>';
+  if (i.st === '已完成') ops = '<button class="btn btn-primary" onclick="closeModalId(\'modal-interview\');openCand(\'' + i.cand + '\')">查看候选人</button>';
+  if (i.st !== '已完成') ops += '<button class="btn btn-secondary" onclick="cancelInt(\'' + i.id + '\')">取消面试</button>';
+  document.getElementById('ivd-ops').innerHTML = ops;
+  openModal('modal-interview');
+}
+function resendInvite(id) {
+  var i = getInt(id);
+  closeModalId('modal-interview');
+  toast('已重新发送邮件 + 站内通知（邮件发送成功率 ≥ 99% 保障）');
+}
+function cancelInt(id) {
+  var i = getInt(id);
+  closeModalId('modal-interview');
+  openConfirm('取消面试', '取消后将通知候选人与面试官，并记录取消原因。确认取消？', function () {
+    i.st = '已取消'; i.cancel = 'HR 调整安排';
+    var c = getCand(i.cand);
+    c.interviews = c.interviews.filter(function (x) { return x.t !== i.time || x.by !== i.int; });
+    c.interviews.unshift({ t: i.time, by: i.int, st: '已取消' });
+    NOTICES.unshift({ id: 'n' + (NOTICES.length + 1), icon: '⚠️', title: '面试已取消', desc: c.name + ' × ' + i.int + '（' + i.time + '）已取消，原因：HR 调整安排，双方已收到通知', time: '刚刚', unread: true, act: 'resched' });
+    pushLog(i.cand, ROLE_NAME[ROLE], '取消面试：' + i.int + ' @ ' + i.time);
+    renderSchedule(); renderWorkbench(); renderCandidates();
+    toast('已取消并通知双方，可一键改期');
+  });
+}
+function reschedOpen(id) {
+  rsTarget = id; rsSlot = '';
+  var slots = [d(1, '10:00'), d(1, '15:00'), d(2, '14:30')];
+  document.getElementById('rs-sub').textContent = '原时间：' + getInt(id).time + ' · 改期后需双方重新确认';
+  document.getElementById('rs-slots').innerHTML = slots.map(function (s) {
+    return '<div class="slot' + (rsSlot === s ? ' sel' : '') + '" onclick="rsSlot=\'' + s + '\';document.querySelectorAll(\'#rs-slots .slot\').forEach(function(x){x.classList.remove(\'sel\')});this.classList.add(\'sel\')">' + s + '</div>';
+  }).join('');
+  closeModalId('modal-interview');
+  openModal('modal-resched');
+}
+function doResched() {
+  if (!rsSlot) { toast('请选择新的时段'); return; }
+  var i = getInt(rsTarget);
+  i.time = rsSlot; i.st = '待确认'; i.byCand = false; i.byInt = false;
+  var c = getCand(i.cand);
+  NOTICES.unshift({ id: 'n' + (NOTICES.length + 1), icon: '🔄', title: '面试改期', desc: c.name + ' × ' + i.int + ' 改期至 ' + rsSlot + '，已重新发送确认邀请', time: '刚刚', unread: true, act: 'read' });
+  pushLog(i.cand, ROLE_NAME[ROLE], '面试改期：' + i.int + ' → ' + rsSlot);
+  closeModalId('modal-resched');
+  renderSchedule(); renderWorkbench();
+  toast('已改期并通知候选人与面试官');
+}
+
+/* ================================================================
+   面试官轻量入口（查日程 → 看简历 → 交反馈）
+   ================================================================ */
+function renderInterviewer() {
+  var tokenEnd = new Date(); tokenEnd.setDate(tokenEnd.getDate() + 3);
+  document.getElementById('iv-token').textContent = (tokenEnd.getMonth() + 1) + '月' + tokenEnd.getDate() + '日';
+  var mine = INTERVIEWS.filter(function (i) { return i.int === '老周'; });
+  /* 日程 */
+  document.getElementById('iv-sch').innerHTML = mine.filter(function (i) { return i.st !== '已取消'; }).map(function (i) {
+    var c = getCand(i.cand);
+    return '<div class="int-item"><div class="ic">👥</div><div style="flex:1;"><div class="it">' + i.time + ' · ' + c.name + '</div>' +
+      '<div class="id">' + posName(c.pos) + ' · ' + (i.st === '已完成' ? '面试已完成' : '面试进行中') + (i.st === '待确认' ? ' · 等待双方确认' : '') + '</div></div>' +
+      '<div class="arrow" style="cursor:pointer;" onclick="openResume(\'' + c.id + '\')">›</div></div>';
+  }).join('') || '<div class="empty-state" style="padding:24px;"><div class="ei">🗓️</div><div class="desc">近期没有安排给我的面试</div></div>';
+  /* 简历与反馈 */
+  document.getElementById('iv-list').innerHTML = mine.map(function (i) {
+    var c = getCand(i.cand);
+    var fbDone = i.fb;
+    return '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">' +
+      '<div class="avatar">' + c.name[0] + '</div>' +
+      '<div style="flex:1;"><div class="cn">' + c.name + ' · ' + posName(c.pos) + '</div><div class="cd">' + c.email + '</div></div>' +
+      '<div style="text-align:right;">' +
+      (fbDone ? '<span class="tag t-hire">反馈已提交 ✓</span>' : (i.st === '已完成' ? '<span class="btn-sm primary" onclick="openFbModal(\'' + i.id + '\')">提交反馈</span>' : '<span class="tag t-gray">待面试</span>')) +
+      '<br><span class="btn-sm ghost" style="margin-top:6px;" onclick="openResume(\'' + c.id + '\')">看简历</span></div></div>';
+  }).join('');
+}
+function openFbModal(intId) {
+  var i = getInt(intId), c = getCand(i.cand);
+  fbCand = i.cand; fbInt = i.int;
+  document.getElementById('fb-title').textContent = '提交面试反馈 · ' + c.name;
+  document.getElementById('fb-sub').textContent = '面试官：' + i.int + ' · ' + i.time + ' · 评价必填，评语选填';
+  fbResult = ''; fbTags = [];
+  document.getElementById('fb-pass').className = 'fb-opt';
+  document.getElementById('fb-fail').className = 'fb-opt';
+  document.getElementById('fb-wait').className = 'fb-opt';
+  document.getElementById('fb-comment').value = '';
+  renderFbTags();
+  openModal('modal-feedback');
+}
+function selFbResult(r) {
+  fbResult = r;
+  document.getElementById('fb-pass').className = 'fb-opt' + (r === 'pass' ? ' sel-pass' : '');
+  document.getElementById('fb-fail').className = 'fb-opt' + (r === 'fail' ? ' sel-fail' : '');
+  document.getElementById('fb-wait').className = 'fb-opt' + (r === 'wait' ? ' sel-wait' : '');
+}
+var FB_TAGS = ['沟通表达', '专业能力', '经验匹配', '文化契合', '学习能力'];
+function renderFbTags() {
+  document.getElementById('fb-tags').innerHTML = FB_TAGS.map(function (t) {
+    return '<span class="chip' + (fbTags.indexOf(t) > -1 ? ' active' : '') + '" onclick="toggleFbTag(\'' + t + '\')">' + t + '</span>';
+  }).join('');
+}
+function toggleFbTag(t) {
+  var idx = fbTags.indexOf(t);
+  if (idx > -1) fbTags.splice(idx, 1); else fbTags.push(t);
+  renderFbTags();
+}
+function submitFb() {
+  if (!fbResult) { toast('请选择面试结果'); return; }
+  if (!fbTags.length) { toast('请至少选择 1 项评价维度'); return; }
+  var c = getCand(fbCand);
+  var rMap = { pass: '通过', fail: '不通过', wait: '待定' };
+  c.feedbacks.push({ by: fbInt, result: rMap[fbResult], tags: fbTags.slice(), comment: document.getElementById('fb-comment').value.trim(), t: todayLabel() });
+  var intItem = INTERVIEWS.filter(function (i) { return i.cand === fbCand && i.int === fbInt; })[0];
+  if (intItem) intItem.fb = rMap[fbResult];
+  pushLog(fbCand, fbInt, '提交面试反馈：' + rMap[fbResult] + '（' + fbTags.join('/') + '）');
+  closeModalId('modal-feedback');
+  renderInterviewer(); renderWorkbench(); renderCandDetail();
+  toast('反馈已提交（用时约 30 秒），HR 工作台已同步可见 ✅');
+}
+
+/* ================================================================
+   通知中心
+   ================================================================ */
+function renderNotices() {
+  var un = NOTICES.filter(function (n) { return n.unread; }).length;
+  document.getElementById('nt-sub').textContent = un + ' 条未读 · 站内通知保留最近 30 天 · 关键通知邮件+站内必达';
+  document.getElementById('nt-tabs').innerHTML =
+    '<span class="chip' + (ntTab === 'all' ? ' active' : '') + '" onclick="ntTab=\'all\';renderNotices()">全部</span>' +
+    '<span class="chip' + (ntTab === 'todo' ? ' active' : '') + '" onclick="ntTab=\'todo\';renderNotices()">待处理</span>';
+  var list = NOTICES.filter(function (n) { return ntTab === 'all' || n.unread; });
+  var el = document.getElementById('nt-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state" style="padding:40px;"><div class="ei">🎉</div><div class="desc">没有待处理的通知</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(function (n) {
+    var acts = '';
+    if (n.act === 'resched') acts = '<span class="btn-sm" onclick="noticeAct(\'' + n.id + '\', \'resched\')">一键改期</span><span class="btn-sm ghost" onclick="noticeAct(\'' + n.id + '\', \'read\')">知道了</span>';
+    else if (n.act === 'follow') acts = '<span class="btn-sm" onclick="noticeAct(\'' + n.id + '\', \'follow\')">去跟进</span><span class="btn-sm ghost" onclick="noticeAct(\'' + n.id + '\', \'read\')">知道了</span>';
+    else if (n.act === 'view') acts = '<span class="btn-sm" onclick="noticeAct(\'' + n.id + '\', \'view\')">查看候选人</span>';
+    else acts = '<span class="btn-sm ghost" onclick="noticeAct(\'' + n.id + '\', \'read\')">知道了</span>';
+    return '<div class="notice-item"><div class="ni">' + n.icon + '</div>' +
+      '<div style="flex:1;"><div class="nt">' + n.title + (n.unread ? '<span class="unread-dot"></span>' : '') + '</div>' +
+      '<div class="nd">' + n.desc + '</div><div class="ntime">' + n.time + '</div>' +
+      '<div class="nacts">' + acts + '</div></div></div>';
+  }).join('');
+}
+function noticeAct(id, act) {
+  var n = NOTICES.filter(function (x) { return x.id === id; })[0];
+  n.unread = false;
+  if (act === 'resched') { toast('已进入改期流程：可到「面试」页选择新时段'); }
+  if (act === 'follow') { toast('已跟进：联系候选人/面试官确认（24 小时未确认提醒已消除）'); }
+  if (act === 'view') {
+    renderNotices();
+    var cand = n.desc.indexOf('孙悦') > -1 ? 'c2' : (n.desc.indexOf('刘洋') > -1 ? 'c5' : 'c1');
+    openCand(cand);
+    return;
+  }
+  renderNotices();
+  toast('已处理');
+}
+function markAllRead() {
+  NOTICES.forEach(function (n) { n.unread = false; });
+  renderNotices();
+  toast('全部已读');
+}
+
+/* ================================================================
+   报表统计
+   ================================================================ */
+var REPORT = {
+  week: {
+    chan: [['内推', 8], ['自有链接', 14], ['招聘网站', 11], ['猎头', 3], ['邮箱', 2]],
+    funnel: [['投递', 38], ['待初筛', 31], ['筛选中', 15], ['面试中', 6], ['Offer', 2], ['入职', 1]],
+    kpi: [['本周面试', '4'], ['反馈及时率', '100%'], ['平均招聘周期', '—']]
+  },
+  month: {
+    chan: [['内推', 28], ['自有链接', 42], ['招聘网站', 52], ['猎头', 12], ['邮箱', 6]],
+    funnel: [['投递', 140], ['待初筛', 115], ['筛选中', 56], ['面试中', 24], ['Offer', 9], ['入职', 5]],
+    kpi: [['本月面试', '9'], ['反馈及时率', '91%'], ['平均招聘周期', '24 天']]
+  },
+  quarter: {
+    chan: [['内推', 76], ['自有链接', 110], ['招聘网站', 148], ['猎头', 30], ['邮箱', 18]],
+    funnel: [['投递', 382], ['待初筛', 300], ['筛选中', 140], ['面试中', 58], ['Offer', 22], ['入职', 13]],
+    kpi: [['季度面试', '31'], ['反馈及时率', '88%'], ['平均招聘周期', '26 天']]
+  }
+};
+function renderReport() {
+  var tabs = ['week', 'month', 'quarter'];
+  var tabNames = { week: '本周', month: '本月', quarter: '本季度' };
+  document.getElementById('rp-tabs').innerHTML = tabs.map(function (t) {
+    return '<span class="chip' + (rpPeriod === t ? ' active' : '') + '" onclick="rpPeriod=\'' + t + '\';renderReport()">' + tabNames[t] + '</span>';
+  }).join('');
+  var data = REPORT[rpPeriod];
+  var maxChan = data.chan[0][1];
+  data.chan.forEach(function (c) { if (c[1] > maxChan) maxChan = c[1]; });
+  var total = data.funnel[0][1];
+  var html = '';
+
+  /* 北极星与核心 KPI */
+  html += '<div class="card"><div class="card-title">核心指标 <span class="more">北极星：每周完成面试安排场次</span></div>' +
+    '<div class="kpi-grid">' + data.kpi.map(function (k) {
+      return '<div class="kpi-cell"><div class="kv">' + k[1] + '</div><div class="kl">' + k[0] + '</div></div>';
+    }).join('') + '</div></div>';
+
+  /* 渠道来源分布 */
+  html += '<div class="card"><div class="card-title">渠道来源分布</div>' +
+    data.chan.map(function (c) {
+      var w = Math.round(c[1] / maxChan * 100);
+      var pct = Math.round(c[1] / data.chan.reduce(function (a, b) { return a + b[1]; }, 0) * 100);
+      return '<div class="bar-row"><div class="bar-label">' + c[0] + '</div><div class="bar-track"><div class="bar-fill" style="width:' + w + '%;"></div></div><div class="bar-val">' + pct + '%</div></div>';
+    }).join('') + '</div>';
+
+  /* 招聘漏斗 */
+  html += '<div class="card"><div class="card-title">招聘漏斗（各阶段转化）</div><div class="funnel">' +
+    data.funnel.map(function (f) {
+      var w = Math.round(f[1] / total * 100);
+      return '<div class="fstep"><div class="fn">' + f[0] + '</div><div class="ft" style="width:' + w + '%;">' + (w > 15 ? f[1] : '') + '</div><div class="fv">' + w + '%</div></div>';
+    }).join('') + '</div></div>';
+
+  /* 职位健康度 */
+  html += '<div class="card"><div class="card-title">职位健康度（发布时长 / 投递量 / 推进速度）</div>' +
+    [{ n: '前端开发工程师', s: '发布 12 天 · 投递 86 · 推进快', tag: '健康', cls: 't-hire' },
+     { n: '产品经理', s: '发布 8 天 · 投递 64 · 推进中', tag: '关注', cls: 't-int' },
+     { n: '后端开发工程师', s: '发布 24 天 · 投递 120 · 推进偏慢', tag: '滞后', cls: 't-rej' },
+     { n: '销售经理', s: '发布 16 天 · 投递 52 · 推进中', tag: '关注', cls: 't-int' }].map(function (p) {
+      return '<div class="int-item"><div class="ic">💼</div><div style="flex:1;"><div class="it">' + p.n + '</div><div class="id">' + p.s + '</div></div><span class="tag ' + p.cls + '">' + p.tag + '</span></div>';
+    }).join('') + '</div>';
+
+  html += '<div class="form-note">核心数据 T+0 更新 · 可按职位 / 渠道 / 时间维度筛选</div>';
+  document.getElementById('rp-body').innerHTML = html;
+}
+function refreshReport() {
+  showLoading();
+  setTimeout(function () { hideLoading(); renderReport(); toast('报表已刷新（T+0 数据）'); }, 1000);
+}
+
+/* ================================================================
+   成员与权限（仅管理员）
+   ================================================================ */
+function renderMembers() {
+  if (ROLE !== 'wang') {
+    document.getElementById('mb-body').innerHTML =
+      '<div class="empty-state"><div class="ei">🔒</div><div class="desc">无权访问：仅企业管理员可管理成员与权限<br><span style="font-size:12px;">（权限在服务端强制校验，不依赖前端隐藏）</span></div>' +
+      '<button class="btn btn-secondary" onclick="showPage(\'workbench\')">返回工作台</button></div>';
+    return;
+  }
+  var used = MEMBERS.length;
+  var html = '';
+  /* 席位 */
+  html += '<div class="card" style="display:flex;align-items:center;gap:12px;">' +
+    '<div style="flex:1;"><div class="card-title" style="margin-bottom:2px;">席位用量</div>' +
+    '<div class="form-note">已用 <b style="color:var(--primary);font-size:16px;">' + used + '</b> / 10 席位 · 按席位订阅（200-500 元/人/月）</div></div>' +
+    '<div style="width:56px;height:56px;border-radius:50%;background:rgba(52,120,246,.10);display:flex;align-items:center;justify-content:center;color:var(--primary);font-weight:700;font-size:14px;">' + used + '/10</div></div>';
+  /* 角色说明（规则 3） */
+  html += '<div class="card"><div class="card-title">角色权限</div>' +
+    '<div class="info-row"><span class="k">企业管理员</span><span>管理成员与席位 · 可恢复终结状态</span></div>' +
+    '<div class="info-row"><span class="k">招聘专员</span><span>职位 / 候选人 / 面试全流程操作</span></div>' +
+    '<div class="info-row"><span class="k">面试官</span><span>仅可见与自己相关的面试与候选人，不可见全库</span></div></div>';
+  /* 成员列表 */
+  html += '<div class="card"><div class="card-title">成员列表</div>' +
+    MEMBERS.map(function (m) {
+      return '<div class="member-row"><div class="avatar">' + m.name[0] + '</div>' +
+        '<div><div class="mn">' + m.name + '</div><div class="me">' + m.email + '</div></div>' +
+        '<select onchange="changeRole(\'' + m.id + '\', this.value)">' +
+        '<option value="admin"' + (m.role === 'admin' ? ' selected' : '') + '>企业管理员</option>' +
+        '<option value="hr"' + (m.role === 'hr' ? ' selected' : '') + '>招聘专员</option>' +
+        '<option value="interviewer"' + (m.role === 'interviewer' ? ' selected' : '') + '>面试官</option>' +
+        '</select></div>';
+    }).join('') + '</div>';
+  /* 安全设置 */
+  html += '<div class="card"><div class="card-title">安全设置</div>' +
+    '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;"><div style="flex:1;"><div style="font-size:14px;">多因素认证（MFA）</div><div class="form-note">开启后成员登录需二次验证，管理员可开启</div></div>' +
+    '<div class="toggle on" id="mfa-toggle" onclick="toggleMFA()"></div></div>' +
+    '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;"><div style="flex:1;"><div style="font-size:14px;">审计日志</div><div class="form-note">敏感操作留痕 · 保留 ≥ 180 天</div></div>' +
+    '<span class="btn-sm" onclick="openAudit()">查看</span></div></div>';
+  document.getElementById('mb-body').innerHTML = html;
+}
+function changeRole(id, role) {
+  var m = MEMBERS.filter(function (x) { return x.id === id; })[0];
+  var names = { admin: '企业管理员', hr: '招聘专员', interviewer: '面试官' };
+  m.role = role; m.rn = names[role];
+  AUDIT.unshift({ t: todayLabel(), who: '王姐', act: '修改成员权限：' + m.name + ' → ' + names[role] });
+  renderMembers();
+  toast('已更新 ' + m.name + ' 的角色为「' + names[role] + '」，权限即时生效');
+}
+function openMemberForm() {
+  document.getElementById('mf-name').value = '';
+  document.getElementById('mf-email').value = '';
+  openModal('modal-member');
+}
+function saveMember() {
+  var name = document.getElementById('mf-name'), email = document.getElementById('mf-email');
+  var ok = true;
+  if (!name.value.trim()) { name.classList.add('error'); toast('请输入姓名'); ok = false; } else name.classList.remove('error');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) { email.classList.add('error'); toast('邮箱格式不正确'); ok = false; } else email.classList.remove('error');
+  if (!ok) return;
+  var role = document.getElementById('mf-role').value;
+  var names = { admin: '企业管理员', hr: '招聘专员', interviewer: '面试官' };
+  MEMBERS.push({ id: 'm' + (MEMBERS.length + 1), name: name.value.trim(), role: role, rn: names[role], email: email.value.trim() });
+  closeModalId('modal-member');
+  renderMembers();
+  toast('邀请邮件已发送至 ' + email.value.trim() + '（72 小时有效）');
+}
+function toggleMFA() {
+  var el = document.getElementById('mfa-toggle');
+  el.classList.toggle('on');
+  AUDIT.unshift({ t: todayLabel(), who: '王姐', act: el.classList.contains('on') ? '开启多因素认证' : '关闭多因素认证' });
+  toast(el.classList.contains('on') ? '多因素认证已开启' : '多因素认证已关闭');
+}
+function openAudit() {
+  document.getElementById('audit-list').innerHTML = AUDIT.slice(0, 10).map(function (a) {
+    return '<div class="tl-item"><div class="ta">' + a.act + '</div><div class="tt">' + a.who + ' · ' + a.t + '</div></div>';
+  }).join('');
+  openModal('modal-audit');
+}
+
+/* ================================================================
+   初始化：默认渲染工作台
+   ================================================================ */
+showPage('workbench');
+</script>
+</body>
+</html>

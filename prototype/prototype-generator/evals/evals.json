@@ -1,0 +1,72 @@
+{
+  "skill_name": "prototype-generator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "根据这份 PRD 生成可点击的 HTML 交互原型",
+      "expected_output": "先输出 Mermaid 交互流程图与页面清单（含优先级），再生成单个 .html 交互原型文件：无外部依赖、多页面可点击跳转、覆盖空/加载/错误状态、桌面模拟 375×812 手机、主色 ≤3 种、交互真实有效，最后附使用说明。默认轻量模式 4-6 个页面。",
+      "files": [
+        "../../../prd/prd-generator-workspace/iteration-1/eval-1-pet-health-app/with_skill/run-1/outputs/PRD-宠物健康记录App.md"
+      ],
+      "expectations": [
+        "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系",
+        "输出包含页面清单（列出每页名称与 P0/P1 优先级）",
+        "产出物为单个 .html 文件",
+        "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+        "HTML 包含 4 到 6 个页面区块（data-page 属性）",
+        "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+        "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）",
+        "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）",
+        "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+        "输出包含使用说明（打开方式与核心操作路径）"
+      ],
+      "assertions": [
+        "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "帮我把校园二手书交易平台的想法做成可点击的原型",
+      "expected_output": "先向用户提问澄清页面数量与关键交互（记录提问过程），再生成单个 .html 交互原型文件：无外部依赖、多页面可点击跳转、覆盖边缘状态、桌面模拟 375×812、主色 ≤3 种。轻量模式 4-6 个页面。",
+      "files": [],
+      "expectations": [
+        "交互记录显示生成前先向用户提问澄清（涉及页面数量或关键交互），而非直接开始写代码",
+        "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+        "产出物为单个 .html 文件",
+        "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+        "HTML 包含至少 4 个页面区块（data-page 属性）",
+        "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+        "CSS 包含桌面模拟手机尺寸 375×812",
+        "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+        "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+        "输出包含使用说明（打开方式与核心操作路径）"
+      ],
+      "assertions": [
+        "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "这是招聘管理系统的 PRD，请生成更完整的原型，页面尽量齐全",
+      "expected_output": "先输出 Mermaid 交互流程图与页面清单，再生成单个 .html 交互原型文件。扩展模式：8-10 个页面，覆盖职位管理、候选人管理、面试流程等核心模块。无外部依赖、可点击跳转、覆盖边缘状态、375×812 模拟、主色 ≤3 种。",
+      "files": [
+        "../../../prd/prd-generator-workspace/iteration-1/eval-3-recruiting-saas/with_skill/run-1/outputs/PRD-招聘管理系统.md"
+      ],
+      "expectations": [
+        "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+        "产出物为单个 .html 文件",
+        "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+        "HTML 包含至少 7 个页面区块（data-page 属性，扩展模式）",
+        "HTML 页面覆盖 PRD 中的职位管理、候选人管理、面试流程三类核心功能",
+        "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+        "CSS 包含桌面模拟手机尺寸 375×812",
+        "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+        "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+        "输出包含使用说明（打开方式与核心操作路径）"
+      ],
+      "assertions": [
+        "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）"
+      ]
+    }
+  ]
+}

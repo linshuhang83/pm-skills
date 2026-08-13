@@ -1,0 +1,65 @@
+{
+  "expectations": [
+    {
+      "text": "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系",
+      "passed": false,
+      "evidence": "transcript 检索：无实际 Mermaid 流程图输出（仅内部消息提及评估标准含 Mermaid，未交付）"
+    },
+    {
+      "text": "输出包含页面清单（列出每页名称与 P0/P1 优先级）",
+      "passed": false,
+      "evidence": "transcript 检索：无实际页面清单表格输出"
+    },
+    {
+      "text": "产出物为单个 .html 文件",
+      "passed": true,
+      "evidence": "outputs/ 目录恰好 1 个 .html 文件（宠物健康记录App-交互原型.html，106KB）"
+    },
+    {
+      "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+      "passed": true,
+      "evidence": "脚本检测：external_refs_found 为空"
+    },
+    {
+      "text": "HTML 包含 4 到 6 个页面区块（data-page 属性）",
+      "passed": true,
+      "evidence": "脚本检测：data-page 唯一值 6 个，落在 4-6 区间"
+    },
+    {
+      "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+      "passed": true,
+      "evidence": "脚本检测：showPage() 切换逻辑存在"
+    },
+    {
+      "text": "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）",
+      "passed": true,
+      "evidence": "脚本检测：CSS 含 375/812 尺寸"
+    },
+    {
+      "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）",
+      "passed": true,
+      "evidence": "脚本检测：empty/loading/error 全覆盖"
+    },
+    {
+      "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+      "passed": true,
+      "evidence": "脚本检测：primary_color_count=2"
+    },
+    {
+      "text": "输出包含使用说明（打开方式与核心操作路径）",
+      "passed": false,
+      "evidence": "transcript 检索：无使用说明段落输出"
+    },
+    {
+      "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+      "passed": false,
+      "evidence": "脚本检测：无 .status-bar 类（status_bar_parts.class=False）"
+    }
+  ],
+  "summary": {
+    "passed": 7,
+    "failed": 4,
+    "total": 11,
+    "pass_rate": 0.6364
+  }
+}

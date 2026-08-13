@@ -1,0 +1,65 @@
+{
+  "expectations": [
+    {
+      "text": "交互记录显示生成前先向用户提问澄清（涉及页面数量或关键交互），而非直接开始写代码",
+      "passed": false,
+      "evidence": "完成报告无提问澄清记录，直接按推断生成（在产物中用 ⓘ 标注了推断项）"
+    },
+    {
+      "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+      "passed": false,
+      "evidence": "完成报告未包含 Mermaid 流程图"
+    },
+    {
+      "text": "产出物为单个 .html 文件",
+      "passed": true,
+      "evidence": "outputs/ 目录恰好 1 个 .html 文件（campus-book-market-prototype.html）"
+    },
+    {
+      "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+      "passed": true,
+      "evidence": "脚本检测：external_refs_found 为空"
+    },
+    {
+      "text": "HTML 包含至少 4 个页面区块（data-page 属性）",
+      "passed": false,
+      "evidence": "脚本检测：data-page 唯一值 0 个（用 .screen + classList.active 切换，非 data-page 体系）"
+    },
+    {
+      "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+      "passed": true,
+      "evidence": "脚本检测：classList.add/remove('active') 切换逻辑存在"
+    },
+    {
+      "text": "CSS 包含桌面模拟手机尺寸 375×812",
+      "passed": false,
+      "evidence": "脚本检测：未含 375/812 尺寸（手机框为 390×800）"
+    },
+    {
+      "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+      "passed": false,
+      "evidence": "脚本检测：仅 empty 一种状态特征（无 loading/error 特征）"
+    },
+    {
+      "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+      "passed": false,
+      "evidence": "脚本检测：primary_color_count=5，超 3 种限制"
+    },
+    {
+      "text": "输出包含使用说明（打开方式与核心操作路径）",
+      "passed": false,
+      "evidence": "完成报告无使用说明段落（仅含 PM 细节说明与体验流程标注）"
+    },
+    {
+      "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+      "passed": false,
+      "evidence": "脚本检测：无 .status-bar 类（status_bar_parts.class=False）"
+    }
+  ],
+  "summary": {
+    "passed": 3,
+    "failed": 8,
+    "total": 11,
+    "pass_rate": 0.2727
+  }
+}

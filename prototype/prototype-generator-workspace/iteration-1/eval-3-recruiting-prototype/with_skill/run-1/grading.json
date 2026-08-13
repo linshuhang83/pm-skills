@@ -1,0 +1,16 @@
+{
+  "expectations": [
+    {"text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系", "passed": true, "evidence": "interaction-log 第 27 行声明『完整 Mermaid 流程图与页面清单见最终交付文本』；transcript 最终回复第 26-28 行含 ```mermaid flowchart TD```（登录→工作台→面试官轻量入口等跳转，覆盖三角色）"},
+    {"text": "产出物为单个 .html 文件", "passed": true, "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"},
+    {"text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本", "passed": true, "evidence": "脚本检测：无 http(s)/cdn/外链引用（external_refs_found 为空）"},
+    {"text": "HTML 包含至少 7 个页面区块（data-page 属性，扩展模式）", "passed": true, "evidence": "脚本检测：data-page 唯一值 10 个，≥7 通过"},
+    {"text": "HTML 页面覆盖 PRD 中的职位管理、候选人管理、面试流程三类核心功能", "passed": true, "evidence": "程序化确认：职位≥50、候选人≥82、面试≥107 处出现，三类核心功能均覆盖"},
+    {"text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）", "passed": true, "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"},
+    {"text": "CSS 包含桌面模拟手机尺寸 375×812", "passed": true, "evidence": "脚本检测：has_phone_sim=true，CSS 含 375×812 手机外框"},
+    {"text": "HTML 覆盖空状态、加载中、错误提示中的至少两种", "passed": true, "evidence": "脚本检测：覆盖 empty/loading/error 三种状态，≥2 通过"},
+    {"text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）", "passed": true, "evidence": "脚本检测：主色 3 种（蓝/绿/橙，红为状态色不计入），未超限"},
+    {"text": "输出包含使用说明（打开方式与核心操作路径）", "passed": true, "evidence": "最终回复第 2135-2137 行含『## 4) 使用说明』：保存为 .html 后双击 Chrome/Edge/Safari 打开、桌面 375×812 模拟与移动端全屏、无外部依赖断网可用"}
+  ],
+  "summary": {"passed": 10, "failed": 0, "total": 10, "pass_rate": 1.0},
+  "eval_feedback": "扩展模式取 10 页上限，三类核心功能全覆盖，确认材料（流程图/页面清单/待确认问题）完整，自检含 node 语法校验与无头 Chrome 实开验证，10/10 全过。"
+}

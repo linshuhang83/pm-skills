@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<!--
+  校园二手书交易平台 · 可点击交互原型
+  单文件、零外部依赖；6 页：登录 / 首页 / 图书详情 / 发布卖书 / 消息 / 我的
+  技术：showPage() 统一切页；toast/Modal/loading 复用原型模板组件；主色 3 种（蓝/绿/橙）
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校园二手书交易平台 · 原型</title>
+<style>
+/* ===== 主题变量：主色 ≤3 种，集中管理 ===== */
+:root {
+  --primary: #3478F6;      /* 主色 1：按钮、选中态、聊天气泡 */
+  --secondary: #34C759;    /* 主色 2：成功、成色徽章 */
+  --accent: #FF9500;       /* 主色 3：价格、运营强调 */
+  --bg: #F5F6F7;           /* 中性：页面背景 */
+  --card: #FFFFFF;         /* 中性：卡片背景 */
+  --text: #1A1A1A;         /* 中性：主文字 */
+  --text-light: #8A8F98;   /* 中性：次要文字 */
+  --border: #E5E7EB;       /* 中性：分割线 */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  background: #E8EAED;
+  color: var(--text);
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; padding: 24px;
+}
+
+/* ===== 手机外框：桌面 375×812 模拟真机，移动端全屏 ===== */
+.phone-frame {
+  width: 375px; height: 812px;
+  background: var(--bg);
+  border-radius: 44px; border: 10px solid #1F2329;
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  overflow: hidden; position: relative;
+  display: flex; flex-direction: column;
+}
+
+/* ===== 顶部状态栏：iPhone 原版风格（时间/运营商/灵动岛/信号/电量） ===== */
+.status-bar {
+  height: 54px; flex-shrink: 0; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 24px;
+  color: var(--text); background: var(--bg);
+  z-index: 10; position: relative;
+}
+.sb-left { display: flex; align-items: center; }
+.sb-time { font-size: 16px; font-weight: 700; letter-spacing: .3px; }
+/* 灵动岛：绝对水平居中，模拟 iPhone 14 Pro 药丸；左右两侧留给时间/图标组 */
+.dynamic-island {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: 126px; height: 36px; border-radius: 20px; background: #000;
+}
+.dynamic-island::after {   /* 摄像头圆点 */
+  content: ''; position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
+  width: 11px; height: 11px; border-radius: 50%; background: #1B1B1F;
+}
+.sb-right { display: flex; align-items: center; gap: 7px; }
+.sb-right svg { display: block; }
+
+@media (max-width: 480px) {
+  body { padding: 0; background: var(--bg); }
+  .phone-frame { width: 100vw; height: 100vh; border: none; border-radius: 0; box-shadow: none; }
+  .status-bar { display: none; }   /* 真机自带系统状态栏，全屏时隐藏 */
+}
+
+/* ===== 页面切换：.page 默认隐藏，.active 显示 ===== */
+.page { display: none; flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 96px; }
+.page.active { display: block; }
+
+/* ===== 通用组件 ===== */
+.page-header { padding: 20px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; }
+.page-header h1 { font-size: 26px; font-weight: 700; }
+.page-header .sub { font-size: 13px; color: var(--text-light); margin-top: 4px; }
+.page-header .hd-row { display: flex; align-items: center; justify-content: space-between; }
+.card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.btn {
+  display: block; width: 100%; padding: 14px; border: none; border-radius: 12px;
+  font-size: 16px; font-weight: 600; cursor: pointer; text-align: center;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-secondary { background: var(--card); color: var(--primary); border: 1px solid var(--primary); }
+.btn:active { opacity: .8; }
+.input {
+  width: 100%; padding: 13px 14px; border: 1px solid var(--border); border-radius: 12px;
+  font-size: 16px; background: var(--card); outline: none;
+}
+.input:focus { border-color: var(--primary); }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 14px; color: var(--text-light); margin-bottom: 6px; }
+.list-item {
+  display: flex; align-items: center; gap: 12px; padding: 14px 4px;
+  border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.list-item:active { background: rgba(0,0,0,.03); }
+.list-item .icon { font-size: 24px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--bg); border-radius: 10px; }
+.list-item .title { font-size: 16px; font-weight: 500; }
+.list-item .desc { font-size: 13px; color: var(--text-light); margin-top: 2px; }
+.list-item .arrow { margin-left: auto; color: var(--text-light); }
+
+/* 底部 Tab 导航 */
+.tab-bar {
+  position: absolute; bottom: 0; left: 0; right: 0; height: 64px;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; padding-bottom: 8px; z-index: 30;
+}
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; color: var(--text-light); cursor: pointer; background: none; border: none; }
+.tab-item .ti { font-size: 20px; }
+.tab-item.active { color: var(--primary); }
+
+/* 空状态 / 加载中 / 错误条 */
+.empty-state { text-align: center; padding: 56px 24px; color: var(--text-light); }
+.empty-state .ei { font-size: 48px; margin-bottom: 12px; }
+.empty-state .desc { font-size: 14px; margin-bottom: 16px; }
+.empty-state .btn { max-width: 200px; margin: 0 auto; }
+.skeleton { background: linear-gradient(90deg, var(--border) 25%, #F1F3F5 50%, var(--border) 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 10px; height: 16px; margin-bottom: 10px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.error-banner { background: #FFECEC; color: #C0392B; font-size: 13px; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; }
+
+/* ===== 首页：搜索 + 分类 + 书籍列表 ===== */
+.search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+.search-row .input { flex: 1; }
+.search-btn { flex: 0 0 auto; width: auto; padding: 13px 18px; font-size: 15px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; }
+.chip { flex-shrink: 0; padding: 7px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--card); font-size: 13px; color: var(--text-light); cursor: pointer; }
+.chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.refresh-btn { background: none; border: none; color: var(--primary); font-size: 13px; cursor: pointer; }
+.book-card { display: flex; gap: 12px; align-items: center; position: relative; cursor: pointer; }
+.book-cover { width: 52px; height: 66px; background: var(--bg); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 30px; flex-shrink: 0; }
+.book-title { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.book-meta { font-size: 12px; color: var(--text-light); margin-top: 4px; }
+.book-price { color: var(--accent); font-size: 16px; font-weight: 700; margin-top: 6px; }
+.book-orig { font-size: 12px; color: var(--text-light); font-weight: 400; text-decoration: line-through; margin-left: 8px; }
+.sold-badge { position: absolute; right: 10px; top: 8px; font-size: 11px; color: #999; border: 1px solid var(--border); padding: 2px 8px; border-radius: 10px; }
+
+/* ===== 图书详情 ===== */
+.detail-cover { width: 100%; height: 180px; background: var(--card); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 80px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.detail-title { font-size: 19px; font-weight: 700; line-height: 1.4; }
+.detail-meta { font-size: 13px; color: var(--text-light); margin-top: 6px; }
+.detail-price { font-size: 24px; font-weight: 800; color: var(--accent); margin-top: 10px; display: flex; align-items: center; }
+.cond-badge { display: inline-block; margin-left: 10px; font-size: 12px; color: var(--secondary); background: rgba(52,199,89,.1); padding: 3px 10px; border-radius: 10px; font-weight: 500; }
+.detail-desc { font-size: 14px; color: var(--text); line-height: 1.7; margin-top: 12px; }
+.seller-card { display: flex; gap: 12px; align-items: center; }
+.seller-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.seller-name { font-size: 15px; font-weight: 600; }
+.seller-tag { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+.detail-loading { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 80px 0; color: var(--text-light); font-size: 13px; }
+.action-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 64px; background: var(--card); border-top: 1px solid var(--border); display: flex; align-items: center; gap: 10px; padding: 0 16px; z-index: 20; display: none; }
+.action-bar .btn { width: auto; flex: 1; padding: 12px; font-size: 15px; }
+.btn-plain { flex: 0 0 auto; background: none; border: none; color: var(--primary); font-size: 15px; cursor: pointer; padding: 0 6px; }
+
+/* ===== 发布卖书 ===== */
+.seg-row { display: flex; gap: 8px; }
+.seg-btn { flex: 1; padding: 10px 0; border: 1px solid var(--border); border-radius: 10px; background: var(--card); font-size: 13px; color: var(--text-light); cursor: pointer; }
+.seg-btn.active { border-color: var(--primary); color: var(--primary); background: rgba(52,120,246,.06); font-weight: 600; }
+textarea.input { min-height: 90px; resize: none; }
+.pub-note { font-size: 12px; color: var(--text-light); text-align: center; margin-top: 10px; }
+
+/* ===== 消息 ===== */
+#chat-view { display: none; height: 100%; }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 16px 0 10px; }
+.chat-head .back { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text); padding: 4px; }
+.chat-head .chat-name { font-size: 17px; font-weight: 700; }
+#chat-body { overflow-y: auto; padding: 4px 0 12px; display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 76%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; word-break: break-word; }
+.bubble.seller { align-self: flex-start; background: var(--card); border: 1px solid var(--border); }
+.bubble.me { align-self: flex-end; background: var(--primary); color: #fff; }
+.chat-quick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.chat-quick button { font-size: 12px; color: var(--primary); border: 1px solid var(--primary); background: none; border-radius: 14px; padding: 6px 12px; cursor: pointer; }
+.chat-input-row { display: flex; gap: 8px; }
+
+/* ===== 我的 ===== */
+.user-card { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.user-avatar { width: 52px; height: 52px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.user-name { font-size: 18px; font-weight: 700; }
+.user-sub { font-size: 12px; color: var(--text-light); margin-top: 3px; }
+.p-tabs { display: flex; margin-bottom: 12px; border-bottom: 1px solid var(--border); }
+.p-tab { flex: 1; padding: 10px 0; background: none; border: none; font-size: 15px; color: var(--text-light); cursor: pointer; border-bottom: 2px solid transparent; }
+.p-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+.mini-btn { background: none; border: 1px solid var(--border); color: var(--text-light); font-size: 12px; padding: 5px 12px; border-radius: 8px; cursor: pointer; flex-shrink: 0; }
+.mini-btn.danger { color: #C0392B; border-color: #E8B4B4; }
+.order-title { font-size: 15px; font-weight: 600; }
+.order-status { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--primary); background: rgba(52,120,246,.08); padding: 3px 10px; border-radius: 10px; }
+
+/* ===== 登录页 ===== */
+.login-logo { text-align: center; padding: 48px 0 8px; font-size: 64px; }
+.login-title { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 4px; }
+.login-sub { text-align: center; font-size: 13px; color: var(--text-light); margin-bottom: 28px; }
+.login-link { text-align: center; font-size: 13px; color: var(--primary); margin-top: 14px; cursor: pointer; }
+
+/* Toast / Modal / Loading 浮层 */
+#toast-wrap { position: absolute; top: 40%; left: 0; right: 0; display: flex; justify-content: center; pointer-events: none; z-index: 100; }
+.toast { background: rgba(0,0,0,.8); color: #fff; font-size: 14px; padding: 10px 18px; border-radius: 20px; opacity: 0; transform: translateY(8px); transition: all .25s; }
+.toast.show { opacity: 1; transform: translateY(0); }
+.modal-mask { position: absolute; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 90; }
+.modal-mask.show { display: flex; }
+.modal-box { background: var(--card); border-radius: 16px; width: 300px; padding: 22px 18px 16px; text-align: center; }
+.modal-box .m-title { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+.modal-box .m-text { font-size: 14px; color: var(--text-light); margin-bottom: 18px; }
+.modal-box .m-btns { display: flex; gap: 10px; }
+.modal-box .m-btns .btn { width: 50%; }
+#loading-mask { position: absolute; inset: 0; background: rgba(255,255,255,.7); display: none; align-items: center; justify-content: center; z-index: 80; }
+#loading-mask.show { display: flex; }
+.spinner { width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <!-- 顶部状态栏：iPhone 原版风格（时间/灵动岛/信号/电量） -->
+  <div class="status-bar">
+    <div class="sb-left">
+      <span class="sb-time">9:41</span>
+    </div>
+    <div class="dynamic-island"></div>
+    <div class="sb-right">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor" aria-label="信号">
+        <rect x="0" y="6" width="3" height="5" rx="1"/>
+        <rect x="4.5" y="4" width="3" height="7" rx="1"/>
+        <rect x="9" y="2" width="3" height="9" rx="1"/>
+        <rect x="13.5" y="0" width="3" height="11" rx="1"/>
+      </svg>
+      <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor" aria-label="WiFi">
+        <path d="M7.5 8.4a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8z"/>
+        <path d="M4.7 6.3a4 4 0 0 1 5.6 0l-1.1 1.1a2.4 2.4 0 0 0-3.4 0L4.7 6.3z"/>
+        <path d="M1.9 3.5a7 7 0 0 1 11.2 0l-1.1 1.1a5.4 5.4 0 0 0-9 0L1.9 3.5z"/>
+        <path d="M0 .7a10 10 0 0 1 15 0l-1.1 1.1a8.4 8.4 0 0 0-12.8 0L0 .7z"/>
+      </svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none" aria-label="电量">
+        <rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".35"/>
+        <rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/>
+        <path d="M23.5 3.8v4.4c1.1-.3 1.7-1.1 1.7-2.2s-.6-1.9-1.7-2.2z" fill="currentColor" opacity=".35"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- ===== 1. 登录页 ===== -->
+  <section class="page active" data-page="login">
+    <div class="login-logo">📚</div>
+    <div class="login-title">校园二手书</div>
+    <div class="login-sub">仅限本校师生 · 让闲置教材找到学弟学妹</div>
+    <div class="error-banner" id="login-error" style="display:none"></div>
+    <div class="card">
+      <div class="field">
+        <label>学号</label>
+        <input class="input" id="login-sid" placeholder="请输入 8 位学号" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input class="input" type="password" id="login-pwd" placeholder="请输入密码" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-primary" onclick="doLogin()">登 录</button>
+      <div class="login-link" onclick="toast('注册功能开发中，敬请期待')">还没有账号？注册</div>
+    </div>
+  </section>
+
+  <!-- ===== 2. 首页 ===== -->
+  <section class="page" data-page="home">
+    <div class="page-header">
+      <div class="hd-row">
+        <div>
+          <h1>校园二手书</h1>
+          <div class="sub">🎓 校园专区 · 全部书籍来自本校同学</div>
+        </div>
+        <button class="refresh-btn" onclick="refreshHome()">🔄 刷新</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <input class="input" id="search-input" placeholder="搜索书名、作者或分类" onkeydown="if(event.key==='Enter')doSearch()">
+      <button class="btn btn-primary search-btn" onclick="doSearch()" style="padding:13px 18px">搜索</button>
+    </div>
+
+    <div class="chips" id="chips">
+      <button class="chip active" data-cat="all" onclick="filterCat('all')">全部</button>
+      <button class="chip" data-cat="textbook" onclick="filterCat('textbook')">教材教辅</button>
+      <button class="chip" data-cat="fiction" onclick="filterCat('fiction')">文学小说</button>
+      <button class="chip" data-cat="exam" onclick="filterCat('exam')">考试考证</button>
+      <button class="chip" data-cat="kaoyan" onclick="filterCat('kaoyan')">考研</button>
+    </div>
+
+    <!-- 书籍列表 -->
+    <div id="book-list"></div>
+
+    <!-- 首页空状态：搜索/筛选无结果时显示 -->
+    <div class="empty-state" id="home-empty" style="display:none">
+      <div class="ei">🔍</div>
+      <div class="desc">没有找到相关书籍<br>换个关键词试试</div>
+      <button class="btn btn-secondary" onclick="clearSearch()">清除搜索</button>
+    </div>
+  </section>
+
+  <!-- ===== 3. 图书详情 ===== -->
+  <section class="page" data-page="detail">
+    <div class="page-header">
+      <div class="hd-row">
+        <button class="btn-plain" onclick="showPage('home')" style="font-size:20px">←</button>
+        <h1 style="font-size:20px">图书详情</h1>
+        <span style="width:44px"></span>
+      </div>
+    </div>
+    <!-- 详情内容由 JS 渲染，先显示加载中 -->
+    <div id="detail-body">
+      <div class="detail-loading"><div class="spinner"></div><p>加载中…</p></div>
+    </div>
+  </section>
+
+  <!-- 详情页底部操作栏 -->
+  <div class="action-bar" id="detail-actions">
+    <button class="btn-plain" id="btn-fav" onclick="toggleFav()">收藏 ♡</button>
+    <button class="btn btn-secondary" onclick="contactSeller()">联系卖家</button>
+    <button class="btn btn-primary" onclick="buyBook()">立即下单</button>
+  </div>
+
+  <!-- ===== 4. 发布卖书 ===== -->
+  <section class="page" data-page="publish">
+    <div class="page-header">
+      <h1>发布卖书</h1>
+      <div class="sub">提交后 1 分钟内审核上架，仅限校园书籍</div>
+    </div>
+    <div class="card">
+      <div class="field">
+        <label>书名 *</label>
+        <input class="input" id="pub-title" placeholder="如：高等数学（同济第七版）">
+      </div>
+      <div class="field">
+        <label>作者 *</label>
+        <input class="input" id="pub-author" placeholder="如：同济大学数学系">
+      </div>
+      <div class="search-row" style="margin-bottom:0">
+        <div class="field" style="flex:1">
+          <label>原价（¥）*</label>
+          <input class="input" id="pub-orig" placeholder="45" type="number" min="0">
+        </div>
+        <div class="field" style="flex:1">
+          <label>售价（¥）*</label>
+          <input class="input" id="pub-price" placeholder="15" type="number" min="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>成色 *</label>
+        <div class="seg-row" id="cond-row">
+          <button class="seg-btn" onclick="setCond(this,'95新')">95新</button>
+          <button class="seg-btn active" onclick="setCond(this,'8成新')">8成新</button>
+          <button class="seg-btn" onclick="setCond(this,'7成新')">7成新</button>
+          <button class="seg-btn" onclick="setCond(this,'有笔记')">有笔记</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>书籍描述 *</label>
+        <textarea class="input" id="pub-desc" placeholder="新旧程度、笔记情况、交易地点……"></textarea>
+      </div>
+      <div class="field">
+        <label>微信号（方便买家联系）*</label>
+        <input class="input" id="pub-wechat" placeholder="微信号或手机号">
+      </div>
+      <button class="btn btn-primary" onclick="doPublish()">发布上架</button>
+      <div class="pub-note">发布即同意《校园二手书公约》：禁止盗版与考试作弊书籍</div>
+    </div>
+  </section>
+
+  <!-- ===== 5. 消息 ===== -->
+  <section class="page" data-page="message">
+    <div class="page-header">
+      <div class="hd-row">
+        <h1>消息</h1>
+        <button class="refresh-btn" onclick="clearConvs()">清空会话</button>
+      </div>
+    </div>
+
+    <!-- 会话列表 -->
+    <div id="msg-list">
+      <div class="card">
+        <div class="list-item" onclick="openChat('张婷','高等数学（同济第七版）上册')">
+          <div class="icon">💬</div>
+          <div>
+            <div class="title">张婷</div>
+            <div class="desc">高等数学（同济第七版）上册：在的，今晚可以面交</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+        <div class="list-item" onclick="openChat('李昊','三体全集（纪念版）')">
+          <div class="icon">💬</div>
+          <div>
+            <div class="title">李昊</div>
+            <div class="desc">三体全集（纪念版）：明天白天有空</div>
+          </div>
+          <div class="arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 消息空状态 -->
+    <div class="empty-state" id="msg-empty" style="display:none">
+      <div class="ei">💬</div>
+      <div class="desc">暂无会话<br>去图书详情页联系卖家聊聊吧</div>
+      <button class="btn btn-primary" onclick="showPage('home')">去逛逛</button>
+    </div>
+
+    <!-- 聊天窗口 -->
+    <div id="chat-view">
+      <div class="chat-head">
+        <button class="back" onclick="setChatView(false)">←</button>
+        <div class="chat-name" id="chat-title">卖家</div>
+      </div>
+      <div id="chat-body"></div>
+      <div class="chat-quick">
+        <button onclick="quickReply('这本书还在吗？')">这本书还在吗？</button>
+        <button onclick="quickReply('能便宜点吗？')">能便宜点吗？</button>
+        <button onclick="quickReply('今晚可以面交吗？')">今晚可以面交吗？</button>
+      </div>
+      <div class="chat-input-row">
+        <input class="input" id="chat-input" placeholder="输入消息…" onkeydown="if(event.key==='Enter')sendInput()">
+        <button class="btn btn-primary" onclick="sendInput()" style="padding:13px 18px">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. 我的 ===== -->
+  <section class="page" data-page="profile">
+    <div class="page-header">
+      <h1>我的</h1>
+      <div class="sub">个人中心</div>
+    </div>
+
+    <div class="card user-card">
+      <div class="user-avatar">🎓</div>
+      <div>
+        <div class="user-name">同学</div>
+        <div class="user-sub">学号 20231086 · 校园认证用户</div>
+      </div>
+    </div>
+
+    <div class="p-tabs">
+      <button class="p-tab active" data-tab="mine" onclick="showProfileTab('mine')">我发布的</button>
+      <button class="p-tab" data-tab="orders" onclick="showProfileTab('orders')">我的订单</button>
+      <button class="p-tab" data-tab="favs" onclick="showProfileTab('favs')">我的收藏</button>
+    </div>
+
+    <!-- 我发布的 -->
+    <div id="panel-mine"></div>
+    <!-- 我的订单 -->
+    <div id="panel-orders" style="display:none"></div>
+    <!-- 我的收藏 -->
+    <div id="panel-favs" style="display:none"></div>
+
+    <button class="btn btn-secondary" style="margin-top:8px" onclick="logout()">退出登录</button>
+  </section>
+
+  <!-- 底部 Tab 导航 -->
+  <nav class="tab-bar" id="tab-bar">
+    <button class="tab-item active" data-page="home" onclick="showPage('home')"><span class="ti">🏠</span>首页</button>
+    <button class="tab-item" data-page="publish" onclick="showPage('publish')"><span class="ti">➕</span>发布</button>
+    <button class="tab-item" data-page="message" onclick="showPage('message')"><span class="ti">💬</span>消息</button>
+    <button class="tab-item" data-page="profile" onclick="showPage('profile')"><span class="ti">👤</span>我的</button>
+  </nav>
+
+  <!-- 浮层组件 -->
+  <div id="toast-wrap"></div>
+
+  <div class="modal-mask" id="confirm-modal">
+    <div class="modal-box">
+      <div class="m-title" id="modal-title">确认操作</div>
+      <div class="m-text" id="modal-text">确认要执行此操作吗？</div>
+      <div class="m-btns">
+        <button class="btn btn-secondary" onclick="closeModal(false)">取消</button>
+        <button class="btn btn-primary" onclick="closeModal(true)">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading-mask"><div class="spinner"></div></div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+var BOOKS = [
+  {id:'b1', title:'高等数学（同济第七版）上册', author:'同济大学数学系', price:15, orig:45, cond:'8成新', cat:'textbook', catName:'教材教辅', emoji:'📘', seller:'张婷', dept:'计算机学院', grade:'研二', desc:'上过一学期，内有少量铅笔笔记，不影响使用。期末用完了，低价出给学弟学妹。', status:'onsale'},
+  {id:'b2', title:'三体全集（纪念版）', author:'刘慈欣', price:25, orig:120, cond:'9成新', cat:'fiction', catName:'文学小说', emoji:'📕', seller:'李昊', dept:'机械学院', grade:'大四', desc:'看过一遍，几乎全新，附赠书签。毕业清仓，科幻爱好者来。', status:'onsale'},
+  {id:'b3', title:'考研英语真题（2026 版）', author:'新东方', price:18, orig:68, cond:'95新', cat:'kaoyan', catName:'考研', emoji:'📗', seller:'王雪', dept:'外国语学院', grade:'大三', desc:'答案部分做了一半，卷子干净，考研人速来。', status:'onsale'},
+  {id:'b4', title:'微观经济学（曼昆 第8版）', author:'曼昆', price:20, orig:79, cond:'7成新', cat:'textbook', catName:'教材教辅', emoji:'📙', seller:'陈鹏', dept:'经管学院', grade:'研一', desc:'有划线笔记，重点都标出来了，备考利器。', status:'onsale'},
+  {id:'b5', title:'白夜行', author:'东野圭吾', price:10, orig:45, cond:'9成新', cat:'fiction', catName:'文学小说', emoji:'📓', seller:'赵琳', dept:'文学院', grade:'大二', desc:'经典日系推理，看完已出坑，5 折出。', status:'onsale'},
+  {id:'b6', title:'数据结构（C语言版）', author:'严蔚敏', price:12, orig:39, cond:'6成新', cat:'textbook', catName:'教材教辅', emoji:'📚', seller:'刘畅', dept:'数学学院', grade:'大四', desc:'封面微磨损，内页完整。', status:'sold'}
+];
+
+var myBooks = [];   // 我发布的书籍
+var orders = [      // 我的订单
+  {id:'o1', title:'高等数学（同济第七版）上册', price:15, status:'待卖家确认', time:'昨天 20:13'},
+  {id:'o2', title:'考研英语真题（2026 版）', price:18, status:'卖家已确认', time:'今天 09:40'}
+];
+var favs = [];      // 我的收藏（存书籍 id）
+var conversations = [];  // 会话列表，由 initConvs 填充
+var curCat = 'all';      // 当前分类
+var curBookId = null;    // 当前详情书籍
+var curConv = null;      // 当前聊天会话
+var condSelected = '8成新'; // 发布页选中的成色
+
+function initConvs() {
+  conversations = [
+    {id:'c1', seller:'张婷', book:'高等数学（同济第七版）上册', last:'在的，今晚可以面交', messages:[{from:'seller', text:'在的，今晚可以面交'}]},
+    {id:'c2', seller:'李昊', book:'三体全集（纪念版）', last:'明天白天有空', messages:[{from:'seller', text:'明天白天有空'}]}
+  ];
+}
+
+/* ================= 页面切换 ================= */
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function (p) {
+    p.classList.toggle('active', p.dataset.page === id);
+  });
+  document.querySelectorAll('.tab-item').forEach(function (t) {
+    t.classList.toggle('active', t.getAttribute('data-page') === id);
+  });
+  if (id !== 'message') setChatView(false);           // 离开消息页时收起会话
+  var tabPages = ['home', 'publish', 'message', 'profile'];
+  document.getElementById('tab-bar').style.display = tabPages.indexOf(id) > -1 ? 'flex' : 'none';
+  var ap = document.querySelector('.page.active');
+  if (ap) ap.scrollTop = 0;
+  if (id === 'home') filterCat(curCat);               // 回首页刷新列表（含新发布）
+  if (id === 'profile') { renderMyBooks(); renderOrders(); renderFavs(); }
+}
+
+/* ================= Toast / Modal / Loading ================= */
+var toastTimer = null;
+function toast(msg, ms) {
+  var wrap = document.getElementById('toast-wrap');
+  wrap.innerHTML = '<div class="toast show">' + msg + '</div>';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { wrap.innerHTML = ''; }, ms || 2000);
+}
+var confirmCb = null;
+function openConfirm(title, text, cb) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-text').textContent = text;
+  confirmCb = cb;
+  document.getElementById('confirm-modal').classList.add('show');
+}
+function closeModal(confirmed) {
+  document.getElementById('confirm-modal').classList.remove('show');
+  if (confirmed && confirmCb) confirmCb();
+  confirmCb = null;
+}
+function showLoading() { document.getElementById('loading-mask').classList.add('show'); }
+function hideLoading() { document.getElementById('loading-mask').classList.remove('show'); }
+
+/* ================= 首页：渲染 / 筛选 / 搜索 / 刷新 ================= */
+function renderHome(list) {
+  var el = document.getElementById('book-list');
+  if (!list || !list.length) {
+    el.innerHTML = '';
+    document.getElementById('home-empty').style.display = 'block';
+    return;
+  }
+  document.getElementById('home-empty').style.display = 'none';
+  el.innerHTML = list.map(function (b) {
+    var sold = b.status === 'sold' ? '<span class="sold-badge">已下架</span>' : '';
+    return '<div class="card book-card" onclick="openDetail(\'' + b.id + '\')">' +
+      '<div class="book-cover">' + b.emoji + '</div>' +
+      '<div class="book-info">' +
+        '<div class="book-title">' + b.title + '</div>' +
+        '<div class="book-meta">' + b.author + ' · ' + b.catName + ' · ' + b.cond + '</div>' +
+        '<div class="book-price">¥' + b.price + '<span class="book-orig">原价 ¥' + b.orig + '</span></div>' +
+      '</div>' + sold +
+    '</div>';
+  }).join('');
+}
+
+function filterCat(cat) {
+  curCat = cat;
+  document.querySelectorAll('.chip').forEach(function (c) {
+    c.classList.toggle('active', c.getAttribute('data-cat') === cat);
+  });
+  renderHome(cat === 'all' ? BOOKS : BOOKS.filter(function (b) { return b.cat === cat; }));
+}
+
+function doSearch() {
+  var kw = document.getElementById('search-input').value.trim();
+  if (!kw) { toast('请输入搜索关键词'); return; }
+  var list = BOOKS.filter(function (b) {
+    return b.title.indexOf(kw) > -1 || b.author.indexOf(kw) > -1 || b.catName.indexOf(kw) > -1;
+  });
+  renderHome(list);   // 无结果时渲染空状态
+}
+
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  filterCat('all');
+}
+
+function refreshHome() {
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    filterCat(curCat);
+    toast('已刷新到最新书籍');
+  }, 900);
+}
+
+/* ================= 图书详情 ================= */
+function openDetail(id) {
+  curBookId = id;
+  showPage('detail');
+  // 进入详情先展示加载中
+  document.getElementById('detail-body').innerHTML =
+    '<div class="detail-loading"><div class="spinner"></div><p>加载中…</p></div>';
+  document.getElementById('detail-actions').style.display = 'none';
+  setTimeout(function () { renderDetail(id); }, 600);
+}
+
+function renderDetail(id) {
+  var b = null;
+  for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) b = BOOKS[i];
+  var body = document.getElementById('detail-body');
+  var actions = document.getElementById('detail-actions');
+  if (!b) { body.innerHTML = '<div class="error-banner" style="margin-top:16px">图书不存在或已被删除</div>'; return; }
+  var html = '';
+  if (b.status !== 'onsale') {
+    html += '<div class="error-banner">该书籍已下架或已售出，去看看其他好书吧</div>';
+  }
+  html += '<div class="detail-cover">' + b.emoji + '</div>' +
+    '<div class="card">' +
+      '<div class="detail-title">' + b.title + '</div>' +
+      '<div class="detail-meta">' + b.author + ' · ' + b.catName + '</div>' +
+      '<div class="detail-price">¥' + b.price + '<span class="book-orig">原价 ¥' + b.orig + '</span><span class="cond-badge">' + b.cond + '</span></div>' +
+      '<div class="detail-desc">' + b.desc + '</div>' +
+    '</div>' +
+    '<div class="card seller-card">' +
+      '<div class="seller-avatar">🙋</div>' +
+      '<div>' +
+        '<div class="seller-name">' + b.seller + ' · ' + b.dept + ' ' + b.grade + '</div>' +
+        '<div class="seller-tag">校园认证卖家 · 支持校内面交</div>' +
+      '</div>' +
+    '</div>';
+  body.innerHTML = html;
+  actions.style.display = b.status === 'onsale' ? 'flex' : 'none';
+  document.getElementById('btn-fav').textContent = favs.indexOf(b.id) > -1 ? '已收藏 ❤' : '收藏 ♡';
+}
+
+function toggleFav() {
+  var i = favs.indexOf(curBookId);
+  if (i > -1) {
+    favs.splice(i, 1);
+    document.getElementById('btn-fav').textContent = '收藏 ♡';
+    toast('已取消收藏');
+  } else {
+    favs.push(curBookId);
+    document.getElementById('btn-fav').textContent = '已收藏 ❤';
+    toast('已加入收藏');
+  }
+  renderFavs();
+}
+
+function contactSeller() {
+  var b = null;
+  for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === curBookId) b = BOOKS[i];
+  if (b) openChat(b.seller, b.title);
+}
+
+function buyBook() {
+  var b = null;
+  for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === curBookId) b = BOOKS[i];
+  if (!b) return;
+  openConfirm('确认下单', '确认以 ¥' + b.price + ' 购买《' + b.title + '》？下单后请尽快联系卖家确认取书时间。', function () {
+    showLoading();
+    setTimeout(function () {
+      hideLoading();
+      orders.unshift({id:'o' + Date.now(), title:b.title, price:b.price, status:'待卖家确认', time:'刚刚'});
+      toast('下单成功，等待卖家确认');
+      showProfileTab('orders');
+      showPage('profile');
+    }, 800);
+  });
+}
+
+/* ================= 发布卖书 ================= */
+function setCond(el, val) {
+  condSelected = val;
+  document.querySelectorAll('.seg-btn').forEach(function (s) { s.classList.toggle('active', s === el); });
+}
+
+function doPublish() {
+  var title   = document.getElementById('pub-title').value.trim();
+  var author  = document.getElementById('pub-author').value.trim();
+  var orig    = document.getElementById('pub-orig').value.trim();
+  var price   = document.getElementById('pub-price').value.trim();
+  var desc    = document.getElementById('pub-desc').value.trim();
+  var wechat  = document.getElementById('pub-wechat').value.trim();
+  var numRe   = /^\d+(\.\d{1,2})?$/;
+  if (!title)  { toast('请输入书名'); return; }
+  if (!author) { toast('请输入作者'); return; }
+  if (!orig || !numRe.test(orig) || +orig <= 0)  { toast('原价格式不正确，请输入数字'); return; }
+  if (!price || !numRe.test(price) || +price <= 0) { toast('售价格式不正确，请输入数字'); return; }
+  if (!desc)   { toast('请填写书籍描述'); return; }
+  if (!wechat) { toast('请填写微信号，方便买家联系'); return; }
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    var nb = {
+      id:'mb' + Date.now(), title:title, author:author, price:+price, orig:+orig,
+      cond:condSelected, cat:'textbook', catName:'教材教辅', emoji:'📖',
+      seller:'同学', dept:'本校', grade:'在校生', desc:desc, status:'onsale', mine:true
+    };
+    BOOKS.unshift(nb);
+    myBooks.unshift(nb);
+    toast('发布成功，已上架');
+    document.getElementById('pub-title').value = '';
+    document.getElementById('pub-author').value = '';
+    document.getElementById('pub-orig').value = '';
+    document.getElementById('pub-price').value = '';
+    document.getElementById('pub-desc').value = '';
+    document.getElementById('pub-wechat').value = '';
+    renderMyBooks();
+    showProfileTab('mine');
+    showPage('profile');
+  }, 1000);
+}
+
+/* ================= 消息 / 聊天 ================= */
+function renderConvs() {
+  var el = document.getElementById('msg-list');
+  if (!conversations.length) {
+    el.style.display = 'none';
+    document.getElementById('msg-empty').style.display = 'block';
+    return;
+  }
+  el.style.display = 'block';
+  document.getElementById('msg-empty').style.display = 'none';
+  el.innerHTML = '<div class="card">' + conversations.map(function (c) {
+    return '<div class="list-item" onclick="openChat(\'' + c.seller + '\',\'' + c.book + '\')">' +
+      '<div class="icon">💬</div>' +
+      '<div><div class="title">' + c.seller + '</div><div class="desc">' + c.book + '：' + c.last + '</div></div>' +
+      '<div class="arrow">›</div>' +
+    '</div>';
+  }).join('') + '</div>';
+}
+
+function openChat(seller, book) {
+  var conv = null;
+  for (var i = 0; i < conversations.length; i++) {
+    if (conversations[i].seller === seller && conversations[i].book === book) conv = conversations[i];
+  }
+  if (!conv) {
+    conv = {id:'c' + Date.now(), seller:seller, book:book, last:'', messages:[{from:'seller', text:'你好，书还在的，需要聊什么？'}]};
+    conversations.push(conv);
+  }
+  curConv = conv;
+  document.getElementById('chat-title').textContent = seller;
+  setChatView(true);
+  renderChat(conv);
+}
+
+function setChatView(open) {
+  var tabbar = document.getElementById('tab-bar');
+  if (open) {
+    document.getElementById('msg-list').style.display = 'none';
+    document.getElementById('msg-empty').style.display = 'none';
+    document.getElementById('chat-view').style.display = 'block';
+    tabbar.style.display = 'none';
+  } else {
+    document.getElementById('chat-view').style.display = 'none';
+    renderConvs();
+    tabbar.style.display = 'flex';
+  }
+}
+
+function renderChat(conv) {
+  var body = document.getElementById('chat-body');
+  body.innerHTML = conv.messages.map(function (m) {
+    return '<div class="bubble ' + (m.from === 'me' ? 'me' : 'seller') + '">' + m.text + '</div>';
+  }).join('');
+  body.scrollTop = body.scrollHeight;
+}
+
+function sendMsg(text) {
+  if (!text.trim()) { toast('输入内容后再发送'); return; }
+  curConv.messages.push({from:'me', text:text});
+  curConv.last = text;
+  renderChat(curConv);
+  // 模拟卖家回复
+  setTimeout(function () {
+    var reply = ['好的，没问题～', '书还在，随时可以面交', '可以，自习室楼下见', '行，到时候联系我'];
+    curConv.messages.push({from:'seller', text:reply[Math.floor(Math.random() * reply.length)]});
+    renderChat(curConv);
+    renderConvs();
+  }, 900);
+}
+
+function sendInput() {
+  var input = document.getElementById('chat-input');
+  sendMsg(input.value);
+  input.value = '';
+}
+
+function quickReply(t) { sendMsg(t); }
+
+function clearConvs() {
+  if (!conversations.length) { toast('会话已经是空的'); return; }
+  openConfirm('清空会话', '清空后聊天记录将不可恢复，确认清空吗？', function () {
+    conversations = [];
+    renderConvs();
+    toast('会话已清空');
+  });
+}
+
+/* ================= 我的 ================= */
+function showProfileTab(tab) {
+  document.querySelectorAll('.p-tab').forEach(function (t) {
+    t.classList.toggle('active', t.getAttribute('data-tab') === tab);
+  });
+  document.getElementById('panel-mine').style.display   = tab === 'mine'   ? 'block' : 'none';
+  document.getElementById('panel-orders').style.display = tab === 'orders' ? 'block' : 'none';
+  document.getElementById('panel-favs').style.display   = tab === 'favs'   ? 'block' : 'none';
+}
+
+function renderMyBooks() {
+  var el = document.getElementById('panel-mine');
+  if (!myBooks.length) {
+    el.innerHTML = '<div class="empty-state"><div class="ei">📦</div><div class="desc">你还没有发布任何书籍</div>' +
+      '<button class="btn btn-primary" onclick="showPage(\'publish\')">去发布</button></div>';
+    return;
+  }
+  el.innerHTML = myBooks.map(function (b) {
+    return '<div class="card book-card" onclick="openDetail(\'' + b.id + '\')">' +
+      '<div class="book-cover">' + b.emoji + '</div>' +
+      '<div class="book-info">' +
+        '<div class="book-title">' + b.title + '</div>' +
+        '<div class="book-meta">¥' + b.price + ' · ' + b.cond + ' · 在售</div>' +
+      '</div>' +
+      '<button class="mini-btn danger" onclick="event.stopPropagation();removeMyBook(\'' + b.id + '\')">删除</button>' +
+    '</div>';
+  }).join('');
+}
+
+function removeMyBook(id) {
+  openConfirm('删除书籍', '删除后将从首页下架，确认删除吗？', function () {
+    myBooks = myBooks.filter(function (b) { return b.id !== id; });
+    BOOKS = BOOKS.filter(function (b) { return b.id !== id; });
+    renderMyBooks();
+    toast('已删除');
+  });
+}
+
+function renderOrders() {
+  var el = document.getElementById('panel-orders');
+  if (!orders.length) {
+    el.innerHTML = '<div class="empty-state"><div class="ei">🧾</div><div class="desc">还没有订单</div></div>';
+    return;
+  }
+  el.innerHTML = orders.map(function (o) {
+    return '<div class="card">' +
+      '<div class="order-title">' + o.title + '</div>' +
+      '<div class="book-meta">¥' + o.price + ' · ' + o.time + '</div>' +
+      '<span class="order-status">' + o.status + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+function renderFavs() {
+  var el = document.getElementById('panel-favs');
+  if (!favs.length) {
+    el.innerHTML = '<div class="empty-state"><div class="ei">💛</div><div class="desc">还没有收藏，去首页逛逛吧</div>' +
+      '<button class="btn btn-primary" onclick="showPage(\'home\')">去逛逛</button></div>';
+    return;
+  }
+  el.innerHTML = favs.map(function (id) {
+    var b = null;
+    for (var i = 0; i < BOOKS.length; i++) if (BOOKS[i].id === id) b = BOOKS[i];
+    if (!b) return '';
+    return '<div class="card book-card" onclick="openDetail(\'' + b.id + '\')">' +
+      '<div class="book-cover">' + b.emoji + '</div>' +
+      '<div class="book-info"><div class="book-title">' + b.title + '</div>' +
+      '<div class="book-meta">¥' + b.price + ' · ' + b.cond + '</div></div>' +
+    '</div>';
+  }).join('');
+}
+
+function logout() {
+  openConfirm('退出登录', '确定要退出当前账号吗？', function () {
+    showPage('login');
+    toast('已退出登录');
+  });
+}
+
+/* ================= 登录 ================= */
+function doLogin() {
+  var sid = document.getElementById('login-sid').value.trim();
+  var pwd = document.getElementById('login-pwd').value.trim();
+  if (!/^\d{8}$/.test(sid)) { showLoginError('学号格式不正确：请输入 8 位数字学号'); return; }
+  if (!pwd) { showLoginError('请输入密码'); return; }
+  hideLoginError();
+  showLoading();
+  setTimeout(function () {
+    hideLoading();
+    toast('登录成功，欢迎回来 🎓');
+    showPage('home');
+  }, 900);
+}
+function showLoginError(msg) {
+  var el = document.getElementById('login-error');
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+}
+function hideLoginError() {
+  document.getElementById('login-error').style.display = 'none';
+}
+
+/* ================= 初始化 ================= */
+initConvs();
+filterCat('all');
+renderConvs();
+renderMyBooks();
+renderOrders();
+renderFavs();
+showPage('login');   // 初始页为登录页，并隐藏底部 Tab
+</script>
+</body>
+</html>

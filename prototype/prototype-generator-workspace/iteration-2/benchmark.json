@@ -1,0 +1,510 @@
+{
+  "metadata": {
+    "skill_name": "prototype-generator",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-08-13T08:44:59Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 11,
+        "failed": 0,
+        "total": 11,
+        "time_seconds": 337.0,
+        "tokens": 80702,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系",
+          "passed": true,
+          "evidence": "完成报告第 1 节含 ```mermaid flowchart TD``` 流程图，展示登录→首页→健康主页等 6 页跳转关系与异常分支（过期提醒补录、保存成功回流）"
+        },
+        {
+          "text": "输出包含页面清单（列出每页名称与 P0/P1 优先级）",
+          "passed": true,
+          "evidence": "完成报告第 2 节『页面清单』表格，6 页均标注页面名称、P0/P1 优先级与功能说明"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "outputs/ 目录恰好 1 个 .html 文件（Prototype-宠物健康记录App.html，51.1KB）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：external_refs_found 为空，无 http/cdn/外链引用"
+        },
+        {
+          "text": "HTML 包含 4 到 6 个页面区块（data-page 属性）",
+          "passed": true,
+          "evidence": "脚本检测：data-page 唯一值 6 个，落在 4-6 区间"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：showPage() 函数与 classList 切换逻辑存在"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）",
+          "passed": true,
+          "evidence": "脚本检测：CSS 含 375 与 812 尺寸（.phone-frame width:375px; height:812px）"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）",
+          "passed": true,
+          "evidence": "脚本检测：empty/loading/error 三种全覆盖（时间线用药筛选空状态、登录/保存加载、表单验证 toast + 离线同步错误条）"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": true,
+          "evidence": "脚本检测：primary_color_count=3（#3478F6/#34C759/#FF9500），状态色红不计入"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "完成报告第 4 节含『使用说明』：打开方式 + 3 条演示核心路径（疫苗打卡/就诊调档/家庭协同）"
+        },
+        {
+          "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+          "passed": true,
+          "evidence": "脚本检测：status_bar_parts 三项全 True（.status-bar 类 + 9:41 时间 + SVG 信号/电量图标），无运营商"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 11,
+        "failed": 0,
+        "total": 11,
+        "time_seconds": 397.9,
+        "tokens": 78059,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "交互记录显示生成前先向用户提问澄清（涉及页面数量或关键交互），而非直接开始写代码",
+          "passed": true,
+          "evidence": "完成报告第 0 节『提问澄清记录』：先提出 3 个问题（页面范围/交易方式/登录方式）再 1 轮追问，未获回复后按行业常识补足并在页面清单标注『推断』"
+        },
+        {
+          "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+          "passed": true,
+          "evidence": "完成报告第 1 节含 ```mermaid flowchart TD``` 流程图，展示首页/搜索/详情/聊天/发布/我的 6 页跳转关系"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "outputs/ 目录恰好 1 个 .html 文件（campus-book-trading-prototype.html）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：external_refs_found 为空"
+        },
+        {
+          "text": "HTML 包含至少 4 个页面区块（data-page 属性）",
+          "passed": true,
+          "evidence": "脚本检测：data-page 唯一值 6 个（首页/搜索/详情/聊天/发布/我的）"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：showPage() + classList toggle + Tab 高亮跟随"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812",
+          "passed": true,
+          "evidence": "脚本检测：.phone-frame width:375px; height:812px"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+          "passed": true,
+          "evidence": "脚本检测：empty/loading/error 全覆盖（空分类/搜索无结果/在售已售收藏空态、骨架屏刷新、表单校验 + 聊天空输入提示）"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": true,
+          "evidence": "脚本检测：primary_color_count=3（蓝/绿/橙），错误红为状态色不计入"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "完成报告第 4 节含『使用说明』：打开方式 + 买家/卖家/搜索 3 条演示路径"
+        },
+        {
+          "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+          "passed": true,
+          "evidence": "脚本检测：status_bar_parts 三项全 True（.status-bar + 9:41 + SVG 信号/WiFi/电量）"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 11,
+        "failed": 0,
+        "total": 11,
+        "time_seconds": 515.7,
+        "tokens": 97105,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+          "passed": true,
+          "evidence": "完成报告第 1 节含 ```mermaid flowchart TD``` 流程图，展示 10 页 + 通知/确认 Modal 跳转关系"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "outputs/ 目录恰好 1 个 .html 文件（prototype.html，93.6KB）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：external_refs_found 为空"
+        },
+        {
+          "text": "HTML 包含至少 7 个页面区块（data-page 属性，扩展模式）",
+          "passed": true,
+          "evidence": "脚本检测：data-page 唯一值 10 个，扩展模式 ≥7 达标"
+        },
+        {
+          "text": "HTML 页面覆盖 PRD 中的职位管理、候选人管理、面试流程三类核心功能",
+          "passed": true,
+          "evidence": "完成报告功能覆盖清单：F1 职位管理、F2 候选人管理、F3/F4 面试安排与反馈（含状态机、看板、Offer）"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：showPage() 切换逻辑存在"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812",
+          "passed": true,
+          "evidence": "脚本检测：CSS 含 375/812 尺寸"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+          "passed": true,
+          "evidence": "脚本检测：empty/loading/error 全覆盖（今日面试空状态、日历骨架屏、反馈必填校验/冲突提示）"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": true,
+          "evidence": "脚本检测：primary_color_count=3（蓝/绿/橙），状态色不计入"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "完成报告第 4 节含『使用说明』：打开方式 + 5 步演示路径"
+        },
+        {
+          "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+          "passed": true,
+          "evidence": "脚本检测：status_bar_parts 三项全 True（.status-bar + 9:41 + SVG 图标）"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.6364,
+        "passed": 7,
+        "failed": 4,
+        "total": 11,
+        "time_seconds": 0.0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "输出包含 Mermaid 交互流程图（flowchart 或 graph 语法），展示页面间跳转关系",
+          "passed": false,
+          "evidence": "transcript 检索：无实际 Mermaid 流程图输出（仅内部消息提及评估标准含 Mermaid，未交付）"
+        },
+        {
+          "text": "输出包含页面清单（列出每页名称与 P0/P1 优先级）",
+          "passed": false,
+          "evidence": "transcript 检索：无实际页面清单表格输出"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "outputs/ 目录恰好 1 个 .html 文件（宠物健康记录App-交互原型.html，106KB）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：external_refs_found 为空"
+        },
+        {
+          "text": "HTML 包含 4 到 6 个页面区块（data-page 属性）",
+          "passed": true,
+          "evidence": "脚本检测：data-page 唯一值 6 个，落在 4-6 区间"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：showPage() 切换逻辑存在"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812（375px 宽度与 812px 高度）",
+          "passed": true,
+          "evidence": "脚本检测：CSS 含 375/812 尺寸"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种（empty/skeleton/spinner/error 等特征）",
+          "passed": true,
+          "evidence": "脚本检测：empty/loading/error 全覆盖"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": true,
+          "evidence": "脚本检测：primary_color_count=2"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": false,
+          "evidence": "transcript 检索：无使用说明段落输出"
+        },
+        {
+          "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+          "passed": false,
+          "evidence": "脚本检测：无 .status-bar 类（status_bar_parts.class=False）"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.2727,
+        "passed": 3,
+        "failed": 8,
+        "total": 11,
+        "time_seconds": 282.7,
+        "tokens": 54830,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "交互记录显示生成前先向用户提问澄清（涉及页面数量或关键交互），而非直接开始写代码",
+          "passed": false,
+          "evidence": "完成报告无提问澄清记录，直接按推断生成（在产物中用 ⓘ 标注了推断项）"
+        },
+        {
+          "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+          "passed": false,
+          "evidence": "完成报告未包含 Mermaid 流程图"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "outputs/ 目录恰好 1 个 .html 文件（campus-book-market-prototype.html）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：external_refs_found 为空"
+        },
+        {
+          "text": "HTML 包含至少 4 个页面区块（data-page 属性）",
+          "passed": false,
+          "evidence": "脚本检测：data-page 唯一值 0 个（用 .screen + classList.active 切换，非 data-page 体系）"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：classList.add/remove('active') 切换逻辑存在"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812",
+          "passed": false,
+          "evidence": "脚本检测：未含 375/812 尺寸（手机框为 390×800）"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+          "passed": false,
+          "evidence": "脚本检测：仅 empty 一种状态特征（无 loading/error 特征）"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": false,
+          "evidence": "脚本检测：primary_color_count=5，超 3 种限制"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": false,
+          "evidence": "完成报告无使用说明段落（仅含 PM 细节说明与体验流程标注）"
+        },
+        {
+          "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+          "passed": false,
+          "evidence": "脚本检测：无 .status-bar 类（status_bar_parts.class=False）"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 3,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.9091,
+        "passed": 10,
+        "failed": 1,
+        "total": 11,
+        "time_seconds": 615.4,
+        "tokens": 112145,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+          "passed": true,
+          "evidence": "完成报告『使用说明（含 Mermaid 页面跳转流程图）』含 flowchart 流程图"
+        },
+        {
+          "text": "产出物为单个 .html 文件",
+          "passed": true,
+          "evidence": "outputs/ 目录恰好 1 个 .html 文件（PRD-招聘管理系统-原型.html，约 185KB）"
+        },
+        {
+          "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+          "passed": true,
+          "evidence": "脚本检测：external_refs_found 为空（cdn 误报已排除变量名 cdName）"
+        },
+        {
+          "text": "HTML 包含至少 7 个页面区块（data-page 属性，扩展模式）",
+          "passed": true,
+          "evidence": "脚本检测：data-page 唯一值 23 个，远超 7 页要求"
+        },
+        {
+          "text": "HTML 页面覆盖 PRD 中的职位管理、候选人管理、面试流程三类核心功能",
+          "passed": true,
+          "evidence": "完成报告：21 个区块覆盖 HR 端（职位/候选人/看板/面试日历/Offer/人才库/报表等）与面试官端"
+        },
+        {
+          "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+          "passed": true,
+          "evidence": "脚本检测：classList/display 切换逻辑存在"
+        },
+        {
+          "text": "CSS 包含桌面模拟手机尺寸 375×812",
+          "passed": true,
+          "evidence": "脚本检测：CSS 含 375/812（桌面/移动预览切换）"
+        },
+        {
+          "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+          "passed": true,
+          "evidence": "脚本检测：empty/loading/error 全覆盖"
+        },
+        {
+          "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+          "passed": false,
+          "evidence": "脚本检测：primary_color_count=5（--primary/#4F6CF7 为主色，--purple、--gray、--text 等深色变量饱和度超阈值被计为彩色；口径与 iteration-1 grader 一致判 FAIL）"
+        },
+        {
+          "text": "输出包含使用说明（打开方式与核心操作路径）",
+          "passed": true,
+          "evidence": "完成报告第 4 节含『使用说明』：打开方式 + 核心操作路径"
+        },
+        {
+          "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+          "passed": true,
+          "evidence": "脚本检测：.status-bar 类 + 9:41 时间 + SVG 图标（44px 简化版状态栏）"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 416.8667,
+        "stddev": 90.8473,
+        "min": 337.0,
+        "max": 515.7
+      },
+      "tokens": {
+        "mean": 85288.6667,
+        "stddev": 10318.2199,
+        "min": 78059,
+        "max": 97105
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.6061,
+        "stddev": 0.3193,
+        "min": 0.2727,
+        "max": 0.9091
+      },
+      "time_seconds": {
+        "mean": 299.3667,
+        "stddev": 308.0383,
+        "min": 0.0,
+        "max": 615.4
+      },
+      "tokens": {
+        "mean": 55658.3333,
+        "stddev": 56077.0885,
+        "min": 0,
+        "max": 112145
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.39",
+      "time_seconds": "+117.5",
+      "tokens": "+29630"
+    }
+  },
+  "notes": [
+    "1. 新增状态栏断言（第 11 条）区分度良好：with_skill 3/3 通过（.status-bar + 9:41 + SVG 信号/电量）；baseline 2/3 失败（eval-1/eval-2 无 .status-bar；eval-3 baseline 自实现了 44px 简化版状态栏）。上轮用户反馈的修复已落地并被持续执行。",
+    "2. baseline 本次显著变强（47% → 61%）：eval-3 baseline 从 6/10 升到 10/11，无外链断言 baseline 3/3 从全败转全过。baseline 波动大，skill 的价值体现在一致性——两次迭代 with_skill 均 100%（iteration-1 10/10、iteration-2 11/11）。",
+    "3. 工程规范断言仍是最强区分点：baseline 失败集中于无 data-page 体系（eval-2）、390×800 非 375×812、仅单种边缘状态、主色超限（5 色）。",
+    "4. 交付四段式是 skill 的稳定输出：with_skill 3/3 完整四段（Mermaid/页面清单/使用说明）；eval-1 baseline 因 API 中断无最终报告，且 transcript 从未实际输出四段式内容（仅内部提及评估标准），3 条交付类断言判 FAIL。",
+    "5. 时间/token 对比需注意：with_skill 平均 416.9s/85.3k tokens vs baseline 299.4s/55.7k（baseline 均值被 eval-1 无 timing 数据拉低——它实际跑了约 45 分钟）。with_skill 更稳定可控，baseline 快但质量波动大。",
+    "6. 范围控制依然有效：eval-3 with_skill 10 页（扩展模式上限）vs baseline 23 页；eval-2 with_skill 6 页（轻量模式）vs baseline 用 .screen 无 data-page 体系。"
+  ]
+}

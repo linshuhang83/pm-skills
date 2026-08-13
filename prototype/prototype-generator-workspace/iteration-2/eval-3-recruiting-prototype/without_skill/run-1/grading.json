@@ -1,0 +1,65 @@
+{
+  "expectations": [
+    {
+      "text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系",
+      "passed": true,
+      "evidence": "完成报告『使用说明（含 Mermaid 页面跳转流程图）』含 flowchart 流程图"
+    },
+    {
+      "text": "产出物为单个 .html 文件",
+      "passed": true,
+      "evidence": "outputs/ 目录恰好 1 个 .html 文件（PRD-招聘管理系统-原型.html，约 185KB）"
+    },
+    {
+      "text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本",
+      "passed": true,
+      "evidence": "脚本检测：external_refs_found 为空（cdn 误报已排除变量名 cdName）"
+    },
+    {
+      "text": "HTML 包含至少 7 个页面区块（data-page 属性，扩展模式）",
+      "passed": true,
+      "evidence": "脚本检测：data-page 唯一值 23 个，远超 7 页要求"
+    },
+    {
+      "text": "HTML 页面覆盖 PRD 中的职位管理、候选人管理、面试流程三类核心功能",
+      "passed": true,
+      "evidence": "完成报告：21 个区块覆盖 HR 端（职位/候选人/看板/面试日历/Offer/人才库/报表等）与面试官端"
+    },
+    {
+      "text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）",
+      "passed": true,
+      "evidence": "脚本检测：classList/display 切换逻辑存在"
+    },
+    {
+      "text": "CSS 包含桌面模拟手机尺寸 375×812",
+      "passed": true,
+      "evidence": "脚本检测：CSS 含 375/812（桌面/移动预览切换）"
+    },
+    {
+      "text": "HTML 覆盖空状态、加载中、错误提示中的至少两种",
+      "passed": true,
+      "evidence": "脚本检测：empty/loading/error 全覆盖"
+    },
+    {
+      "text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）",
+      "passed": false,
+      "evidence": "脚本检测：primary_color_count=5（--primary/#4F6CF7 为主色，--purple、--gray、--text 等深色变量饱和度超阈值被计为彩色；口径与 iteration-1 grader 一致判 FAIL）"
+    },
+    {
+      "text": "输出包含使用说明（打开方式与核心操作路径）",
+      "passed": true,
+      "evidence": "完成报告第 4 节含『使用说明』：打开方式 + 核心操作路径"
+    },
+    {
+      "text": "HTML 包含 iPhone 风格状态栏（.status-bar 类，含时间与信号/电量图标，非 emoji）",
+      "passed": true,
+      "evidence": "脚本检测：.status-bar 类 + 9:41 时间 + SVG 图标（44px 简化版状态栏）"
+    }
+  ],
+  "summary": {
+    "passed": 10,
+    "failed": 1,
+    "total": 11,
+    "pass_rate": 0.9091
+  }
+}

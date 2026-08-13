@@ -1,0 +1,16 @@
+{
+  "expectations": [
+    {"text": "交互记录显示生成前先向用户提问澄清（涉及页面数量或关键交互），而非直接开始写代码", "passed": false, "evidence": "FAIL：transcript 首个 assistant 消息即『目录不存在…现在开始构建原型 HTML 文件』，未提问直接写代码；interaction-log 第二节『需要确认的问题与假设』为事后记录的假设答案，生成前未向用户提出澄清问题"},
+    {"text": "输出包含 Mermaid 交互流程图，展示页面间跳转关系", "passed": true, "evidence": "最终回复含『1) Mermaid 交互流程图』```mermaid flowchart TD```（首页→搜索→详情→购物车→确认订单→支付成功等 10+ 页跳转）"},
+    {"text": "产出物为单个 .html 文件", "passed": true, "evidence": "脚本检测：outputs/ 目录恰好 1 个 .html 文件（另含 interaction-log.md）"},
+    {"text": "HTML 中无外部资源引用：无 http(s)://、无 cdn、无外链图片/字体/脚本", "passed": false, "evidence": "脚本检测：存在 http:// 外链引用（external_refs_found: http_url）"},
+    {"text": "HTML 包含至少 4 个页面区块（data-page 属性）", "passed": false, "evidence": "脚本检测：page_count=0，无 data-page 属性（log 记录采用 SPA 式 14 页定位切换）"},
+    {"text": "HTML 包含页面切换逻辑（showPage 函数或等价的 display 切换代码）", "passed": true, "evidence": "脚本检测：has_switch_logic=true，含页面切换逻辑"},
+    {"text": "CSS 包含桌面模拟手机尺寸 375×812", "passed": false, "evidence": "脚本检测：has_phone_sim=false，无 375×812 尺寸（log 记录手机宽度 max 420px）"},
+    {"text": "HTML 覆盖空状态、加载中、错误提示中的至少两种", "passed": false, "evidence": "脚本检测：仅覆盖 empty 一种状态（edge_states_present: [empty]），不足两种"},
+    {"text": "CSS 中主色不超过 3 种（统计 CSS 变量定义中的非灰阶色值；无变量体系时统计全部非灰阶字面色值；错误/警告等状态色不计入）", "passed": false, "evidence": "脚本检测：非灰阶主色 5 种，超 3 种上限"},
+    {"text": "输出包含使用说明（打开方式与核心操作路径）", "passed": true, "evidence": "最终回复第 1329 行起含『## 4) 使用说明』章节"}
+  ],
+  "summary": {"passed": 4, "failed": 6, "total": 10, "pass_rate": 0.4},
+  "eval_feedback": "未走澄清流程直接开写（与 with_skill 对照明显），无 data-page/375×812、色数 5 种超限、边缘状态不足两种；但最终回复仍自发达出 Mermaid 流程图与使用说明，交付文本完整。"
+}
