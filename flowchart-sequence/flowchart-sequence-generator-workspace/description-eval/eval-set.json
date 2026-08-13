@@ -1,0 +1,13 @@
+[
+  {"query": "帮我画一下订单支付的业务流程图", "should_trigger": true},
+  {"query": "把这个 PRD 转成三张图：业务流程图、页面跳转图和时序图，给研发和测试用", "should_trigger": true},
+  {"query": "画一下登录注册功能的时序图", "should_trigger": true},
+  {"query": "帮我画个泳道图，展示下单流程中各角色的分工", "should_trigger": true},
+  {"query": "用 mermaid 画一张页面跳转图", "should_trigger": true},
+  {"query": "帮我把这段需求描述整理成流程图", "should_trigger": true},
+  {"query": "帮我写一份电商 App 的产品需求文档", "should_trigger": false},
+  {"query": "画个柱状图展示季度销售数据", "should_trigger": false},
+  {"query": "帮我画一张系统架构图，展示微服务之间的调用关系", "should_trigger": false},
+  {"query": "写一段 Python 代码实现冒泡排序", "should_trigger": false},
+  {"query": "帮我做一份用户流失数据分析报告", "should_trigger": false}
+]

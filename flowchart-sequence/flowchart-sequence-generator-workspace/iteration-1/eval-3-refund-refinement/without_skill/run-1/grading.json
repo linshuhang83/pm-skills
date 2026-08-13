@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "输出使用 Mermaid flowchart 语法（flowchart 或 graph 开头）",
+      "passed": true,
+      "evidence": "输出为 Mermaid flowchart 语法"
+    },
+    {
+      "text": "保留了草稿中的全部关键步骤：用户申请退款、客服审核、通过则打款、不通过则拒绝、7 天未处理自动通过",
+      "passed": true,
+      "evidence": "草稿关键步骤全部保留（申请/审核/打款/拒绝/7 天自动通过）"
+    },
+    {
+      "text": "决策点（客服审核、7 天未处理）使用菱形节点或等价判断结构",
+      "passed": true,
+      "evidence": "菱形判断节点与矩形操作节点均存在"
+    },
+    {
+      "text": "包含结束节点或终止状态",
+      "passed": true,
+      "evidence": "包含结束/完成终止节点"
+    },
+    {
+      "text": "Mermaid 代码块结构完整且可直接渲染（mmdc 实渲染验证）",
+      "passed": true,
+      "evidence": "1 个 mermaid 块全部通过 mmdc 实渲染"
+    }
+  ],
+  "summary": {
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "pass_rate": 1.0
+  }
+}

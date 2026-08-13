@@ -1,0 +1,80 @@
+{
+  "expectations": [
+    {
+      "text": "输出包含 3 张图：业务流程图、交互流程图、时序图，且按业务流程 → 交互流程 → 时序图的顺序排列",
+      "passed": true,
+      "evidence": "3 个代码块按 业务流程图→交互流程图→时序图 顺序出现，类型匹配"
+    },
+    {
+      "text": "业务流程图按角色分泳道（subgraph 分组），至少 2 个角色分组",
+      "passed": true,
+      "evidence": "存在 5 个 subgraph 角色泳道分组"
+    },
+    {
+      "text": "业务流程图至少包含一条异常路径（库存不足/优惠券过期/支付超时任一），且异常原因具体到失败原因而非笼统\"失败\"",
+      "passed": true,
+      "evidence": "异常路径落到具体原因：库存不足、优惠券过期、超时"
+    },
+    {
+      "text": "业务流程图使用菱形节点表示判断、圆角矩形表示操作",
+      "passed": true,
+      "evidence": "菱形判断节点与矩形操作节点均存在"
+    },
+    {
+      "text": "交互流程图中每个节点代表页面或弹窗，且每条连线标注了触发动作（如\"点击提交订单\"），无裸连线",
+      "passed": true,
+      "evidence": "1 个交互流程图块的每条连线均标注了触发动作"
+    },
+    {
+      "text": "交互流程图包含弹窗或 Toast 提示后的状态变化（如 Toast 后停留本页）",
+      "passed": true,
+      "evidence": "交互流程图包含 Toast/弹窗 及提示后的状态变化（停留/返回/跳转）"
+    },
+    {
+      "text": "交互流程图包含返回上一页路径",
+      "passed": true,
+      "evidence": "交互流程图包含返回/上一页路径"
+    },
+    {
+      "text": "交互流程图附页面清单（页面/弹窗名称 + 功能说明）",
+      "passed": true,
+      "evidence": "存在页面清单（页面/弹窗名称 + 说明）"
+    },
+    {
+      "text": "时序图使用 sequenceDiagram 语法，生命线至少包含用户/客户端、前端应用、后端服务、数据库/第三方，且角色语义完整",
+      "passed": true,
+      "evidence": "生命线 5 条且覆盖 客户端/后端/数据第三方：User、FE、BE、DB、WX"
+    },
+    {
+      "text": "时序图消息标注接口路径或关键参数（含 /api 或 POST/GET 等），而非空洞的\"请求数据\"",
+      "passed": true,
+      "evidence": "标注接口路径与参数，示例：POST /api/order/create"
+    },
+    {
+      "text": "时序图覆盖成功场景和失败场景（超时/校验不通过/库存不足任一）",
+      "passed": true,
+      "evidence": "时序图用 alt/else 覆盖成功与失败场景"
+    },
+    {
+      "text": "所有代码块为 Mermaid 语法（flowchart 或 sequenceDiagram），无 PlantUML",
+      "passed": true,
+      "evidence": "全部为 Mermaid 语法，无 PlantUML"
+    },
+    {
+      "text": "每张图附带文字说明（核心路径说明或关键交互说明）",
+      "passed": true,
+      "evidence": "3 张图均有配套文字说明（核心路径/页面清单/关键交互）"
+    },
+    {
+      "text": "所有代码块严格遵守 Mermaid 语法，可直接复制渲染（mmdc 实渲染验证）",
+      "passed": true,
+      "evidence": "3 个 mermaid 块全部通过 mmdc 实渲染"
+    }
+  ],
+  "summary": {
+    "passed": 14,
+    "failed": 0,
+    "total": 14,
+    "pass_rate": 1.0
+  }
+}
