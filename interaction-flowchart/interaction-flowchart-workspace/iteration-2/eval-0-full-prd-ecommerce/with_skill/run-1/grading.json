@@ -1,0 +1,76 @@
+{
+  "run_dir": "eval-0-full-prd-ecommerce/with_skill",
+  "expectations": [
+    {
+      "text": "页面清单为 Markdown 表格",
+      "passed": true,
+      "evidence": "表格行数: 17"
+    },
+    {
+      "text": "输出包含 Mermaid 代码块",
+      "passed": true,
+      "evidence": "找到 mermaid 代码块"
+    },
+    {
+      "text": "声明 flowchart TD",
+      "passed": true,
+      "evidence": "首行: flowchart TD"
+    },
+    {
+      "text": "连线标注具体触发动作",
+      "passed": true,
+      "evidence": "带标签连线数: 36"
+    },
+    {
+      "text": "覆盖支付失败异常路径",
+      "passed": true,
+      "evidence": "包含'支付失败'"
+    },
+    {
+      "text": "包含返回/取消路径",
+      "passed": true,
+      "evidence": "返回/取消关键词命中: ['返回', '取消']"
+    },
+    {
+      "text": "包含登录态分支",
+      "passed": true,
+      "evidence": "包含登录分支"
+    },
+    {
+      "text": "覆盖空状态",
+      "passed": true,
+      "evidence": "包含空状态"
+    },
+    {
+      "text": "Mermaid 括号配对完整",
+      "passed": true,
+      "evidence": "括号配对: 平衡, 剩余深度 0"
+    },
+    {
+      "text": "标签内无裸 ASCII 引号",
+      "passed": true,
+      "evidence": "问题标签: 无"
+    },
+    {
+      "text": "输出包含渲染 PNG 图片",
+      "passed": true,
+      "evidence": "PNG 文件数: 1"
+    },
+    {
+      "text": "包含核心路径说明",
+      "passed": true,
+      "evidence": "包含核心路径说明"
+    },
+    {
+      "text": "包含注意事项",
+      "passed": true,
+      "evidence": "包含注意事项"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 13,
+    "failed": 0,
+    "total": 13
+  }
+}

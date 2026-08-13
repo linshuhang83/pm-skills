@@ -1,0 +1,46 @@
+{
+  "run_dir": "eval-2-draft-conversion/with_skill",
+  "expectations": [
+    {
+      "text": "输出包含 Mermaid 代码块",
+      "passed": true,
+      "evidence": "找到 mermaid 代码块"
+    },
+    {
+      "text": "声明 flowchart TD",
+      "passed": true,
+      "evidence": "首行: flowchart TD"
+    },
+    {
+      "text": "覆盖全部草稿页面",
+      "passed": true,
+      "evidence": "缺失页面: 无"
+    },
+    {
+      "text": "连线标注触发动作",
+      "passed": true,
+      "evidence": "带标签连线数: 13"
+    },
+    {
+      "text": "包含取消/返回路径",
+      "passed": true,
+      "evidence": "包含取消路径"
+    },
+    {
+      "text": "Mermaid 括号配对完整",
+      "passed": true,
+      "evidence": "括号配对: 平衡, 剩余深度 0"
+    },
+    {
+      "text": "标签内无裸 ASCII 引号",
+      "passed": true,
+      "evidence": "问题标签: 无"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 7,
+    "failed": 0,
+    "total": 7
+  }
+}

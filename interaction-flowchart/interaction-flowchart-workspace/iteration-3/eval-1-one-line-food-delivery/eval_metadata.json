@@ -1,0 +1,73 @@
+{
+  "eval_id": 1,
+  "eval_name": "one-line-food-delivery",
+  "prompt": "我想做个外卖点餐 App，帮我画个页面跳转图。",
+  "assertions": [
+    {
+      "name": "输出包含 Mermaid 代码块",
+      "prompt": "输出中包含 fenced mermaid 代码块",
+      "type": "content",
+      "check": "output_contains_mermaid_block"
+    },
+    {
+      "name": "声明 flowchart TD",
+      "prompt": "Mermaid 代码以 flowchart TD（或 graph TD）开头",
+      "type": "content",
+      "check": "mermaid_declares_flowchart_td"
+    },
+    {
+      "name": "页面数量在 3~15 个之间",
+      "prompt": "节点（页面/弹窗）数量为 3~15 个（简化版核心页 + 用户补充后扩大，上限对齐 15 节点拆分阈值）",
+      "type": "content",
+      "check": "node_count_between_3_and_15"
+    },
+    {
+      "name": "连线标注触发动作",
+      "prompt": "Mermaid 连线中至少 3 条带 |动作| 标签",
+      "type": "content",
+      "check": "has_action_labels_min_3"
+    },
+    {
+      "name": "包含澄清提问或建议补充标注",
+      "prompt": "输出中包含澄清提问或\"建议补充\"标注（信息不足时不得臆测）",
+      "type": "content",
+      "check": "has_clarifying_or_suggestion_note"
+    },
+    {
+      "name": "覆盖异常路径",
+      "prompt": "流程图中包含至少一条异常路径（错误|失败|超时|空）",
+      "type": "content",
+      "check": "has_exception_path"
+    },
+    {
+      "name": "Mermaid 括号配对完整",
+      "prompt": "Mermaid 代码无未闭合括号（脚本检查）",
+      "type": "content",
+      "check": "mermaid_brackets_balanced"
+    },
+    {
+      "name": "标签内无裸 ASCII 引号",
+      "prompt": "Mermaid 连线标签内无裸 ASCII 双引号/单引号（否则解析失败）",
+      "type": "content",
+      "check": "mermaid_labels_no_bare_quotes"
+    },
+    {
+      "name": "输出包含渲染 PNG 图片",
+      "prompt": "outputs 目录中存在渲染后的 PNG 文件（脚本检查）",
+      "type": "content",
+      "check": "outputs_contain_png"
+    },
+    {
+      "name": "包含核心路径说明",
+      "prompt": "输出中包含核心路径说明部分",
+      "type": "content",
+      "check": "has_core_path_section"
+    },
+    {
+      "name": "包含注意事项",
+      "prompt": "输出中包含注意事项部分",
+      "type": "content",
+      "check": "has_notes_section"
+    }
+  ]
+}

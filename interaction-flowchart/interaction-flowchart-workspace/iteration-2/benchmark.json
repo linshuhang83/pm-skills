@@ -1,0 +1,423 @@
+{
+  "metadata": {
+    "skill_name": "interaction-flowchart-generator",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-08-13T13:11:55Z",
+    "evals_run": [
+      0,
+      1,
+      2
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 175.0,
+        "tokens": 40356,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\u9875\u9762\u6e05\u5355\u4e3a Markdown \u8868\u683c",
+          "passed": true,
+          "evidence": "\u8868\u683c\u884c\u6570: 17"
+        },
+        {
+          "text": "\u8f93\u51fa\u5305\u542b Mermaid \u4ee3\u7801\u5757",
+          "passed": true,
+          "evidence": "\u627e\u5230 mermaid \u4ee3\u7801\u5757"
+        },
+        {
+          "text": "\u58f0\u660e flowchart TD",
+          "passed": true,
+          "evidence": "\u9996\u884c: flowchart TD"
+        },
+        {
+          "text": "\u8fde\u7ebf\u6807\u6ce8\u5177\u4f53\u89e6\u53d1\u52a8\u4f5c",
+          "passed": true,
+          "evidence": "\u5e26\u6807\u7b7e\u8fde\u7ebf\u6570: 36"
+        },
+        {
+          "text": "\u8986\u76d6\u652f\u4ed8\u5931\u8d25\u5f02\u5e38\u8def\u5f84",
+          "passed": true,
+          "evidence": "\u5305\u542b'\u652f\u4ed8\u5931\u8d25'"
+        },
+        {
+          "text": "\u5305\u542b\u8fd4\u56de/\u53d6\u6d88\u8def\u5f84",
+          "passed": true,
+          "evidence": "\u8fd4\u56de/\u53d6\u6d88\u5173\u952e\u8bcd\u547d\u4e2d: ['\u8fd4\u56de', '\u53d6\u6d88']"
+        },
+        {
+          "text": "\u5305\u542b\u767b\u5f55\u6001\u5206\u652f",
+          "passed": true,
+          "evidence": "\u5305\u542b\u767b\u5f55\u5206\u652f"
+        },
+        {
+          "text": "\u8986\u76d6\u7a7a\u72b6\u6001",
+          "passed": true,
+          "evidence": "\u5305\u542b\u7a7a\u72b6\u6001"
+        },
+        {
+          "text": "Mermaid \u62ec\u53f7\u914d\u5bf9\u5b8c\u6574",
+          "passed": true,
+          "evidence": "\u62ec\u53f7\u914d\u5bf9: \u5e73\u8861, \u5269\u4f59\u6df1\u5ea6 0"
+        },
+        {
+          "text": "\u6807\u7b7e\u5185\u65e0\u88f8 ASCII \u5f15\u53f7",
+          "passed": true,
+          "evidence": "\u95ee\u9898\u6807\u7b7e: \u65e0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 129.9,
+        "tokens": 35668,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\u8f93\u51fa\u5305\u542b Mermaid \u4ee3\u7801\u5757",
+          "passed": true,
+          "evidence": "\u627e\u5230 mermaid \u4ee3\u7801\u5757"
+        },
+        {
+          "text": "\u58f0\u660e flowchart TD",
+          "passed": true,
+          "evidence": "\u9996\u884c: flowchart TD"
+        },
+        {
+          "text": "\u9875\u9762\u6570\u91cf\u5728 3~15 \u4e2a\u4e4b\u95f4",
+          "passed": true,
+          "evidence": "\u8282\u70b9\u6570: 12"
+        },
+        {
+          "text": "\u8fde\u7ebf\u6807\u6ce8\u89e6\u53d1\u52a8\u4f5c",
+          "passed": true,
+          "evidence": "\u5e26\u6807\u7b7e\u8fde\u7ebf\u6570: 22"
+        },
+        {
+          "text": "\u5305\u542b\u6f84\u6e05\u63d0\u95ee\u6216\u5efa\u8bae\u8865\u5145\u6807\u6ce8",
+          "passed": true,
+          "evidence": "\u5305\u542b\u6f84\u6e05\u63d0\u95ee\u6216\u5efa\u8bae\u6807\u6ce8"
+        },
+        {
+          "text": "\u8986\u76d6\u5f02\u5e38\u8def\u5f84",
+          "passed": true,
+          "evidence": "\u5305\u542b\u5f02\u5e38\u8def\u5f84"
+        },
+        {
+          "text": "Mermaid \u62ec\u53f7\u914d\u5bf9\u5b8c\u6574",
+          "passed": true,
+          "evidence": "\u62ec\u53f7\u914d\u5bf9: \u5e73\u8861, \u5269\u4f59\u6df1\u5ea6 0"
+        },
+        {
+          "text": "\u6807\u7b7e\u5185\u65e0\u88f8 ASCII \u5f15\u53f7",
+          "passed": true,
+          "evidence": "\u95ee\u9898\u6807\u7b7e: \u65e0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 7,
+        "failed": 0,
+        "total": 7,
+        "time_seconds": 135.4,
+        "tokens": 35373,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\u8f93\u51fa\u5305\u542b Mermaid \u4ee3\u7801\u5757",
+          "passed": true,
+          "evidence": "\u627e\u5230 mermaid \u4ee3\u7801\u5757"
+        },
+        {
+          "text": "\u58f0\u660e flowchart TD",
+          "passed": true,
+          "evidence": "\u9996\u884c: flowchart TD"
+        },
+        {
+          "text": "\u8986\u76d6\u5168\u90e8\u8349\u7a3f\u9875\u9762",
+          "passed": true,
+          "evidence": "\u7f3a\u5931\u9875\u9762: \u65e0"
+        },
+        {
+          "text": "\u8fde\u7ebf\u6807\u6ce8\u89e6\u53d1\u52a8\u4f5c",
+          "passed": true,
+          "evidence": "\u5e26\u6807\u7b7e\u8fde\u7ebf\u6570: 13"
+        },
+        {
+          "text": "\u5305\u542b\u53d6\u6d88/\u8fd4\u56de\u8def\u5f84",
+          "passed": true,
+          "evidence": "\u5305\u542b\u53d6\u6d88\u8def\u5f84"
+        },
+        {
+          "text": "Mermaid \u62ec\u53f7\u914d\u5bf9\u5b8c\u6574",
+          "passed": true,
+          "evidence": "\u62ec\u53f7\u914d\u5bf9: \u5e73\u8861, \u5269\u4f59\u6df1\u5ea6 0"
+        },
+        {
+          "text": "\u6807\u7b7e\u5185\u65e0\u88f8 ASCII \u5f15\u53f7",
+          "passed": true,
+          "evidence": "\u95ee\u9898\u6807\u7b7e: \u65e0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 10,
+        "failed": 0,
+        "total": 10,
+        "time_seconds": 88.4,
+        "tokens": 30758,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\u9875\u9762\u6e05\u5355\u4e3a Markdown \u8868\u683c",
+          "passed": true,
+          "evidence": "\u8868\u683c\u884c\u6570: 16"
+        },
+        {
+          "text": "\u8f93\u51fa\u5305\u542b Mermaid \u4ee3\u7801\u5757",
+          "passed": true,
+          "evidence": "\u627e\u5230 mermaid \u4ee3\u7801\u5757"
+        },
+        {
+          "text": "\u58f0\u660e flowchart TD",
+          "passed": true,
+          "evidence": "\u9996\u884c: flowchart TD"
+        },
+        {
+          "text": "\u8fde\u7ebf\u6807\u6ce8\u5177\u4f53\u89e6\u53d1\u52a8\u4f5c",
+          "passed": true,
+          "evidence": "\u5e26\u6807\u7b7e\u8fde\u7ebf\u6570: 25"
+        },
+        {
+          "text": "\u8986\u76d6\u652f\u4ed8\u5931\u8d25\u5f02\u5e38\u8def\u5f84",
+          "passed": true,
+          "evidence": "\u5305\u542b'\u652f\u4ed8\u5931\u8d25'"
+        },
+        {
+          "text": "\u5305\u542b\u8fd4\u56de/\u53d6\u6d88\u8def\u5f84",
+          "passed": true,
+          "evidence": "\u8fd4\u56de/\u53d6\u6d88\u5173\u952e\u8bcd\u547d\u4e2d: ['\u8fd4\u56de', '\u53d6\u6d88', '\u4e0a\u4e00\u9875']"
+        },
+        {
+          "text": "\u5305\u542b\u767b\u5f55\u6001\u5206\u652f",
+          "passed": true,
+          "evidence": "\u5305\u542b\u767b\u5f55\u5206\u652f"
+        },
+        {
+          "text": "\u8986\u76d6\u7a7a\u72b6\u6001",
+          "passed": true,
+          "evidence": "\u5305\u542b\u7a7a\u72b6\u6001"
+        },
+        {
+          "text": "Mermaid \u62ec\u53f7\u914d\u5bf9\u5b8c\u6574",
+          "passed": true,
+          "evidence": "\u62ec\u53f7\u914d\u5bf9: \u5e73\u8861, \u5269\u4f59\u6df1\u5ea6 0"
+        },
+        {
+          "text": "\u6807\u7b7e\u5185\u65e0\u88f8 ASCII \u5f15\u53f7",
+          "passed": true,
+          "evidence": "\u95ee\u9898\u6807\u7b7e: \u65e0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 6,
+        "failed": 2,
+        "total": 8,
+        "time_seconds": 80.0,
+        "tokens": 30148,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\u8f93\u51fa\u5305\u542b Mermaid \u4ee3\u7801\u5757",
+          "passed": true,
+          "evidence": "\u627e\u5230 mermaid \u4ee3\u7801\u5757"
+        },
+        {
+          "text": "\u58f0\u660e flowchart TD",
+          "passed": true,
+          "evidence": "\u9996\u884c: flowchart TD"
+        },
+        {
+          "text": "\u9875\u9762\u6570\u91cf\u5728 3~15 \u4e2a\u4e4b\u95f4",
+          "passed": false,
+          "evidence": "\u8282\u70b9\u6570: 16"
+        },
+        {
+          "text": "\u8fde\u7ebf\u6807\u6ce8\u89e6\u53d1\u52a8\u4f5c",
+          "passed": true,
+          "evidence": "\u5e26\u6807\u7b7e\u8fde\u7ebf\u6570: 23"
+        },
+        {
+          "text": "\u5305\u542b\u6f84\u6e05\u63d0\u95ee\u6216\u5efa\u8bae\u8865\u5145\u6807\u6ce8",
+          "passed": false,
+          "evidence": "\u7f3a\u5c11\u6f84\u6e05\u63d0\u95ee/\u5efa\u8bae\u6807\u6ce8"
+        },
+        {
+          "text": "\u8986\u76d6\u5f02\u5e38\u8def\u5f84",
+          "passed": true,
+          "evidence": "\u5305\u542b\u5f02\u5e38\u8def\u5f84"
+        },
+        {
+          "text": "Mermaid \u62ec\u53f7\u914d\u5bf9\u5b8c\u6574",
+          "passed": true,
+          "evidence": "\u62ec\u53f7\u914d\u5bf9: \u5e73\u8861, \u5269\u4f59\u6df1\u5ea6 0"
+        },
+        {
+          "text": "\u6807\u7b7e\u5185\u65e0\u88f8 ASCII \u5f15\u53f7",
+          "passed": true,
+          "evidence": "\u95ee\u9898\u6807\u7b7e: \u65e0"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8571,
+        "passed": 6,
+        "failed": 1,
+        "total": 7,
+        "time_seconds": 39.7,
+        "tokens": 25884,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "\u8f93\u51fa\u5305\u542b Mermaid \u4ee3\u7801\u5757",
+          "passed": true,
+          "evidence": "\u627e\u5230 mermaid \u4ee3\u7801\u5757"
+        },
+        {
+          "text": "\u58f0\u660e flowchart TD",
+          "passed": true,
+          "evidence": "\u9996\u884c: flowchart TD"
+        },
+        {
+          "text": "\u8986\u76d6\u5168\u90e8\u8349\u7a3f\u9875\u9762",
+          "passed": true,
+          "evidence": "\u7f3a\u5931\u9875\u9762: \u65e0"
+        },
+        {
+          "text": "\u8fde\u7ebf\u6807\u6ce8\u89e6\u53d1\u52a8\u4f5c",
+          "passed": true,
+          "evidence": "\u5e26\u6807\u7b7e\u8fde\u7ebf\u6570: 13"
+        },
+        {
+          "text": "\u5305\u542b\u53d6\u6d88/\u8fd4\u56de\u8def\u5f84",
+          "passed": true,
+          "evidence": "\u5305\u542b\u53d6\u6d88\u8def\u5f84"
+        },
+        {
+          "text": "Mermaid \u62ec\u53f7\u914d\u5bf9\u5b8c\u6574",
+          "passed": true,
+          "evidence": "\u62ec\u53f7\u914d\u5bf9: \u5e73\u8861, \u5269\u4f59\u6df1\u5ea6 0"
+        },
+        {
+          "text": "\u6807\u7b7e\u5185\u65e0\u88f8 ASCII \u5f15\u53f7",
+          "passed": false,
+          "evidence": "\u95ee\u9898\u6807\u7b7e: ['\u70b9\u51fb\"\u7acb\u5373\u9884\u7ea6\"', '\u70b9\u51fb\"\u53d6\u6d88\u9884\u7ea6\"']"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 146.7667,
+        "stddev": 24.6049,
+        "min": 129.9,
+        "max": 175.0
+      },
+      "tokens": {
+        "mean": 37132.3333,
+        "stddev": 2795.671,
+        "min": 35373,
+        "max": 40356
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.869,
+        "stddev": 0.1254,
+        "min": 0.75,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 69.3667,
+        "stddev": 26.0331,
+        "min": 39.7,
+        "max": 88.4
+      },
+      "tokens": {
+        "mean": 28930.0,
+        "stddev": 2655.4871,
+        "min": 25884,
+        "max": 30758
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.13",
+      "time_seconds": "+77.4",
+      "tokens": "+8202"
+    }
+  },
+  "notes": []
+}

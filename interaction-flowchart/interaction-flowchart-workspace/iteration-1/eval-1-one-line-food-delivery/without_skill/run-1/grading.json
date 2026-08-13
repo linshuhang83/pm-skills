@@ -1,0 +1,51 @@
+{
+  "run_dir": "eval-1-one-line-food-delivery/without_skill",
+  "expectations": [
+    {
+      "text": "输出包含 Mermaid 代码块",
+      "passed": true,
+      "evidence": "找到 mermaid 代码块"
+    },
+    {
+      "text": "声明 flowchart TD",
+      "passed": true,
+      "evidence": "首行: flowchart TD"
+    },
+    {
+      "text": "页面数量在 3~15 个之间",
+      "passed": false,
+      "evidence": "节点数: 17"
+    },
+    {
+      "text": "连线标注触发动作",
+      "passed": true,
+      "evidence": "带标签连线数: 30"
+    },
+    {
+      "text": "包含澄清提问或建议补充标注",
+      "passed": true,
+      "evidence": "包含澄清提问或建议标注"
+    },
+    {
+      "text": "覆盖异常路径",
+      "passed": true,
+      "evidence": "包含异常路径"
+    },
+    {
+      "text": "Mermaid 括号配对完整",
+      "passed": true,
+      "evidence": "括号配对: 平衡, 剩余深度 0"
+    },
+    {
+      "text": "标签内无裸 ASCII 引号",
+      "passed": true,
+      "evidence": "问题标签: 无"
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.875,
+    "passed": 7,
+    "failed": 1,
+    "total": 8
+  }
+}
