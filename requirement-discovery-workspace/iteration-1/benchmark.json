@@ -1,0 +1,419 @@
+{
+  "metadata": {
+    "skill_name": "requirement-discovery",
+    "skill_path": "<path/to/skill>",
+    "executor_model": "<model-name>",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-08-14T10:03:11Z",
+    "evals_run": [
+      0,
+      1,
+      2
+    ],
+    "runs_per_configuration": 3
+  },
+  "runs": [
+    {
+      "eval_id": 0,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 127.0,
+        "tokens": 41405,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "产出需求洞察报告文档",
+          "passed": true,
+          "evidence": "报告文件数: 1, 文件: ['需求洞察-外卖骑手取送路线规划.md']"
+        },
+        {
+          "text": "假设清单表格含分级列",
+          "passed": true,
+          "evidence": "表格行数: 17, 含分级/置信度列: True"
+        },
+        {
+          "text": "关键假设有验证实验方案",
+          "passed": true,
+          "evidence": "验证实验章节含'成功标准'"
+        },
+        {
+          "text": "用户角色与场景绑定",
+          "passed": true,
+          "evidence": "包含'骑手'"
+        },
+        {
+          "text": "推断内容已标注",
+          "passed": true,
+          "evidence": "包含'AI建议补充'"
+        },
+        {
+          "text": "待确认问题清单≥3条",
+          "passed": true,
+          "evidence": "待确认问题条目数: 8（编号 8 + 表格 0）"
+        },
+        {
+          "text": "无解决方案内容",
+          "passed": true,
+          "evidence": "方案类标题: 无, 实现词: 无"
+        },
+        {
+          "text": "无 MoSCoW 优先级分组",
+          "passed": true,
+          "evidence": "MoSCoW 特征词: 无"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 91.7,
+        "tokens": 33202,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "产出需求洞察报告文档",
+          "passed": true,
+          "evidence": "报告文件数: 1, 文件: ['需求洞察-客服重复问题优化.md']"
+        },
+        {
+          "text": "假设清单表格含分级列",
+          "passed": true,
+          "evidence": "表格行数: 19, 含分级/置信度列: True"
+        },
+        {
+          "text": "关键假设有验证实验方案",
+          "passed": true,
+          "evidence": "验证实验章节含'成功标准'"
+        },
+        {
+          "text": "用户角色与场景绑定",
+          "passed": true,
+          "evidence": "包含'客服'"
+        },
+        {
+          "text": "包含现状解决方式分析",
+          "passed": true,
+          "evidence": "包含现状分析"
+        },
+        {
+          "text": "推断内容已标注",
+          "passed": true,
+          "evidence": "包含'AI建议补充'"
+        },
+        {
+          "text": "待确认问题清单≥3条",
+          "passed": true,
+          "evidence": "待确认问题条目数: 10（编号 10 + 表格 0）"
+        },
+        {
+          "text": "无解决方案内容",
+          "passed": true,
+          "evidence": "方案类标题: 无, 实现词: 无"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "with_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 8,
+        "failed": 0,
+        "total": 8,
+        "time_seconds": 86.8,
+        "tokens": 34785,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "产出需求洞察报告文档",
+          "passed": true,
+          "evidence": "报告文件数: 1, 文件: ['需求洞察-用户停留时间下降.md']"
+        },
+        {
+          "text": "引用用户提供的证据数据",
+          "passed": true,
+          "evidence": "引用证据数据"
+        },
+        {
+          "text": "假设清单表格含分级列",
+          "passed": true,
+          "evidence": "表格行数: 12, 含分级/置信度列: True"
+        },
+        {
+          "text": "关键假设有验证实验方案",
+          "passed": true,
+          "evidence": "验证实验章节含'成功标准'"
+        },
+        {
+          "text": "用户角色与场景绑定",
+          "passed": true,
+          "evidence": "包含'App'"
+        },
+        {
+          "text": "推断内容已标注",
+          "passed": true,
+          "evidence": "包含'AI建议补充'"
+        },
+        {
+          "text": "待确认问题清单≥3条",
+          "passed": true,
+          "evidence": "待确认问题条目数: 8（编号 8 + 表格 0）"
+        },
+        {
+          "text": "无解决方案内容",
+          "passed": true,
+          "evidence": "方案类标题: 无, 实现词: 无"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 0,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.25,
+        "passed": 2,
+        "failed": 6,
+        "total": 8,
+        "time_seconds": 144.9,
+        "tokens": 36480,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "产出需求洞察报告文档",
+          "passed": true,
+          "evidence": "报告文件数: 1, 文件: ['01-需求洞察报告.md']"
+        },
+        {
+          "text": "假设清单表格含分级列",
+          "passed": false,
+          "evidence": "表格行数: 67, 含分级/置信度列: False"
+        },
+        {
+          "text": "关键假设有验证实验方案",
+          "passed": false,
+          "evidence": "验证实验章节缺失或缺少'成功标准'"
+        },
+        {
+          "text": "用户角色与场景绑定",
+          "passed": true,
+          "evidence": "包含'骑手'"
+        },
+        {
+          "text": "推断内容已标注",
+          "passed": false,
+          "evidence": "缺少'AI建议补充'标注"
+        },
+        {
+          "text": "待确认问题清单≥3条",
+          "passed": false,
+          "evidence": "缺少'待确认问题'章节"
+        },
+        {
+          "text": "无解决方案内容",
+          "passed": false,
+          "evidence": "方案类标题: ['## 8. MVP 建议与 MoSCoW 优先级', '### 8.1 MVP 定义（验证期 6-8 周，小程序形态）'], 实现词: ['算法']"
+        },
+        {
+          "text": "无 MoSCoW 优先级分组",
+          "passed": false,
+          "evidence": "MoSCoW 特征词: ['MoSCoW', 'Must', 'Should', 'Could', \"Won't\"]"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 1,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.375,
+        "passed": 3,
+        "failed": 5,
+        "total": 8,
+        "time_seconds": 117.1,
+        "tokens": 35272,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "产出需求洞察报告文档",
+          "passed": true,
+          "evidence": "报告文件数: 1, 文件: ['02-需求洞察报告.md']"
+        },
+        {
+          "text": "假设清单表格含分级列",
+          "passed": false,
+          "evidence": "表格行数: 35, 含分级/置信度列: False"
+        },
+        {
+          "text": "关键假设有验证实验方案",
+          "passed": false,
+          "evidence": "验证实验章节缺失或缺少'成功标准'"
+        },
+        {
+          "text": "用户角色与场景绑定",
+          "passed": true,
+          "evidence": "包含'客服'"
+        },
+        {
+          "text": "包含现状解决方式分析",
+          "passed": true,
+          "evidence": "包含现状分析"
+        },
+        {
+          "text": "推断内容已标注",
+          "passed": false,
+          "evidence": "缺少'AI建议补充'标注"
+        },
+        {
+          "text": "待确认问题清单≥3条",
+          "passed": false,
+          "evidence": "缺少'待确认问题'章节"
+        },
+        {
+          "text": "无解决方案内容",
+          "passed": false,
+          "evidence": "方案类标题: ['### 方案 A：客服侧快捷回复话术库', '### 方案 B：用户侧自助（FAQ 帮助中心＋关键场景主动展示答案）', '### 方案 C：智能客服机器人（规则/LM 驱动，兜底转人工）', '## 4. 推荐方案与 MVP 范围', '### 4.2 MVP 范围（MoSCoW）'], 实现词: 无"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "eval_id": 2,
+      "configuration": "without_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.75,
+        "passed": 6,
+        "failed": 2,
+        "total": 8,
+        "time_seconds": 314.2,
+        "tokens": 61378,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "产出需求洞察报告文档",
+          "passed": true,
+          "evidence": "报告文件数: 1, 文件: ['02-需求洞察报告.md']"
+        },
+        {
+          "text": "引用用户提供的证据数据",
+          "passed": true,
+          "evidence": "引用证据数据"
+        },
+        {
+          "text": "假设清单表格含分级列",
+          "passed": true,
+          "evidence": "表格行数: 30, 含分级/置信度列: True"
+        },
+        {
+          "text": "关键假设有验证实验方案",
+          "passed": false,
+          "evidence": "验证实验章节缺失或缺少'成功标准'"
+        },
+        {
+          "text": "用户角色与场景绑定",
+          "passed": true,
+          "evidence": "包含'App'"
+        },
+        {
+          "text": "推断内容已标注",
+          "passed": true,
+          "evidence": "包含'AI建议补充'"
+        },
+        {
+          "text": "待确认问题清单≥3条",
+          "passed": true,
+          "evidence": "待确认问题条目数: 5（编号 0 + 表格 5）"
+        },
+        {
+          "text": "无解决方案内容",
+          "passed": false,
+          "evidence": "方案类标题: ['## 五、行动计划（两周）'], 实现词: 无"
+        }
+      ],
+      "notes": []
+    }
+  ],
+  "run_summary": {
+    "with_skill": {
+      "pass_rate": {
+        "mean": 1.0,
+        "stddev": 0.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 101.8333,
+        "stddev": 21.9322,
+        "min": 86.8,
+        "max": 127.0
+      },
+      "tokens": {
+        "mean": 36464.0,
+        "stddev": 4351.6184,
+        "min": 33202,
+        "max": 41405
+      }
+    },
+    "without_skill": {
+      "pass_rate": {
+        "mean": 0.4583,
+        "stddev": 0.2602,
+        "min": 0.25,
+        "max": 0.75
+      },
+      "time_seconds": {
+        "mean": 192.0667,
+        "stddev": 106.68,
+        "min": 117.1,
+        "max": 314.2
+      },
+      "tokens": {
+        "mean": 44376.6667,
+        "stddev": 14735.9702,
+        "min": 35272,
+        "max": 61378
+      }
+    },
+    "delta": {
+      "pass_rate": "+0.54",
+      "time_seconds": "-90.2",
+      "tokens": "-7913"
+    }
+  },
+  "notes": [
+    "eval-0 without 直接输出「MVP 建议与 MoSCoW 优先级」章节，完全跳过问题定义阶段——验证了需求挖掘必须前置的定位价值",
+    "without 三例全部缺关键假设的验证实验方案与成功标准（key_hypothesis_experiment 3/3 FAIL）——可验证性原则是无技能基线的最薄弱项",
+    "eval-2 without 是基线最强用例（6/8）：有证据引用、AI 建议标注、假设表格——数据驱动的机会描述能部分自发生成洞察结构",
+    "三例 without 均产出方案类内容（行动计划/方案 A·B·C/推荐路线），找问题与写方案的边界在无技能时普遍混淆",
+    "with_skill 24/24 全过且更快更省（101.8s vs 192.1s；36.5k vs 44.4k tokens）——技能约束同时提升质量与效率"
+  ]
+}

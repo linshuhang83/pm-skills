@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="620" viewBox="0 0 1300 620" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif">
+  <title>停留时间下降 20% · 假设树（第一版，待数据验证）</title>
+  <!-- 标题 -->
+  <text x="40" y="36" font-size="20" font-weight="700" fill="#0F172A">停留时间下降 20% · 假设树（第一版，待数据验证）</text>
+  <text x="40" y="62" font-size="13" fill="#64748B">验证顺序：先排除 A（口径/总量）→ 聚焦 B（人均时长）→ 排查 C（版本与外部事件）</text>
+
+  <!-- 连线：根 → 第二层 -->
+  <g stroke="#CBD5E1" stroke-width="2" fill="none">
+    <line x1="650" y1="134" x2="650" y2="176"/>
+    <line x1="213" y1="176" x2="1067" y2="176"/>
+    <line x1="213" y1="176" x2="213" y2="240"/>
+    <line x1="640" y1="176" x2="640" y2="240"/>
+    <line x1="1067" y1="176" x2="1067" y2="240"/>
+  </g>
+
+  <!-- 连线：第二层 → 第三层 -->
+  <g stroke="#CBD5E1" stroke-width="2" fill="none">
+    <line x1="213" y1="296" x2="213" y2="410"/>
+    <line x1="148" y1="410" x2="278" y2="410"/>
+    <line x1="148" y1="410" x2="148" y2="450"/>
+    <line x1="278" y1="410" x2="278" y2="450"/>
+    <line x1="640" y1="296" x2="640" y2="390"/>
+    <line x1="510" y1="390" x2="770" y2="390"/>
+    <line x1="510" y1="390" x2="510" y2="450"/>
+    <line x1="640" y1="390" x2="640" y2="450"/>
+    <line x1="770" y1="390" x2="770" y2="450"/>
+    <line x1="1067" y1="296" x2="1067" y2="410"/>
+    <line x1="1002" y1="410" x2="1132" y2="410"/>
+    <line x1="1002" y1="410" x2="1002" y2="450"/>
+    <line x1="1132" y1="410" x2="1132" y2="450"/>
+  </g>
+
+  <!-- 根节点 -->
+  <rect x="525" y="86" width="250" height="48" rx="10" fill="#1E293B"/>
+  <text x="650" y="110" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle" dominant-baseline="middle">停留时间下降 20%</text>
+
+  <!-- 第二层 -->
+  <rect x="73" y="240" width="280" height="56" rx="10" fill="#EFF6FF" stroke="#2F6FED" stroke-width="2"/>
+  <text x="213" y="268" font-size="15" font-weight="600" fill="#1E3A8A" text-anchor="middle" dominant-baseline="middle">A 口径与总量问题（先排除）</text>
+
+  <rect x="500" y="240" width="280" height="56" rx="10" fill="#FFF7ED" stroke="#E8A33D" stroke-width="2"/>
+  <text x="640" y="268" font-size="15" font-weight="600" fill="#9A3412" text-anchor="middle" dominant-baseline="middle">B 人均时长下降（核心）</text>
+
+  <rect x="927" y="240" width="280" height="56" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/>
+  <text x="1067" y="268" font-size="15" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">C 版本与外部事件（排查）</text>
+
+  <!-- 第三层 -->
+  <rect x="18" y="450" width="260" height="76" rx="8" fill="#FFFFFF" stroke="#2F6FED" stroke-width="1.5"/>
+  <text x="148" y="478" font-size="14" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">A1 口径或统计变化</text>
+  <text x="148" y="504" font-size="12" fill="#94A3B8" text-anchor="middle" dominant-baseline="middle">20% 是否真实、口径是否变更</text>
+
+  <rect x="148" y="450" width="260" height="76" rx="8" fill="#FFFFFF" stroke="#2F6FED" stroke-width="1.5"/>
+  <text x="278" y="478" font-size="14" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">A2 活跃用户减少</text>
+  <text x="278" y="504" font-size="12" fill="#94A3B8" text-anchor="middle" dominant-baseline="middle">DAU 下滑拖累总时长</text>
+
+  <rect x="380" y="450" width="260" height="76" rx="8" fill="#FFFFFF" stroke="#E8A33D" stroke-width="1.5"/>
+  <text x="510" y="478" font-size="14" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">B1 新用户质量下降</text>
+  <text x="510" y="504" font-size="12" fill="#94A3B8" text-anchor="middle" dominant-baseline="middle">冷启动、首屏内容差</text>
+
+  <rect x="510" y="450" width="260" height="76" rx="8" fill="#FFFFFF" stroke="#E8A33D" stroke-width="1.5"/>
+  <text x="640" y="478" font-size="14" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">B2 老用户时长流失</text>
+  <text x="640" y="504" font-size="12" fill="#94A3B8" text-anchor="middle" dominant-baseline="middle">内容供给、推荐质量变差</text>
+
+  <rect x="770" y="450" width="260" height="76" rx="8" fill="#FFFFFF" stroke="#E8A33D" stroke-width="1.5"/>
+  <text x="900" y="478" font-size="14" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">B3 使用频次下降</text>
+  <text x="900" y="504" font-size="12" fill="#94A3B8" text-anchor="middle" dominant-baseline="middle">用户来得少了</text>
+
+  <rect x="872" y="450" width="260" height="76" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="1002" y="478" font-size="14" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">C1 版本与性能回归</text>
+  <text x="1002" y="504" font-size="12" fill="#94A3B8" text-anchor="middle" dominant-baseline="middle">拐点对齐发版时间线</text>
+
+  <rect x="1002" y="450" width="260" height="76" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="1132" y="478" font-size="14" font-weight="600" fill="#334155" text-anchor="middle" dominant-baseline="middle">C2 外部因素</text>
+  <text x="1132" y="504" font-size="12" fill="#94A3B8" text-anchor="middle" dominant-baseline="middle">季节性、竞品、合规</text>
+
+  <!-- 底部注释 -->
+  <text x="40" y="566" font-size="12" fill="#94A3B8">注：每个分支的验证数据与判据见《02-需求洞察报告》假设验证表；置信度分级在数据到位后更新。</text>
+</svg>

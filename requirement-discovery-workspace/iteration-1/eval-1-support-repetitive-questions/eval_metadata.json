@@ -1,0 +1,6 @@
+{
+  "eval_id": 1,
+  "eval_name": "support-repetitive-questions",
+  "prompt": "我们客服团队每天要花大量时间重复回答同样的问题，比如发货时间、退货流程、优惠券使用这些，想做个东西优化一下，但具体怎么做还没想好。帮我梳理一下这个想法。",
+  "assertions": []
+}

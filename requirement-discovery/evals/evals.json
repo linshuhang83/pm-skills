@@ -1,0 +1,173 @@
+{
+  "skill_name": "requirement-discovery",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "我有个想法，想做一个帮外卖骑手规划取送路线的功能。现在骑手在高峰期经常绕路，取餐和送餐效率很低，超时被投诉，站长也很头疼。帮我分析一下这个想法。",
+      "expected_output": "一份需求洞察报告：识别目标用户（骑手）与场景，分析取送路线低效的问题与后果，列出关键假设（如骑手确实有绕路问题、路线规划能显著提升效率）并分级，为关键假设设计验证实验（含成功标准），最后给出写 PRD 前需确认的问题清单。全程不输出具体功能方案（如算法、App 页面设计）。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "产出需求洞察报告文档",
+          "prompt": "outputs 目录下存在 Markdown 格式的需求洞察报告（文件名以 需求洞察 开头或含 .md）",
+          "type": "content",
+          "check": "report_file_exists"
+        },
+        {
+          "name": "假设清单表格含分级列",
+          "prompt": "输出包含假设清单的 Markdown 表格，表格含「分级」或「置信度」列",
+          "type": "content",
+          "check": "hypothesis_table_with_grade"
+        },
+        {
+          "name": "关键假设有验证实验方案",
+          "prompt": "输出包含验证实验方案部分，且含「成功标准」字样",
+          "type": "content",
+          "check": "key_hypothesis_experiment"
+        },
+        {
+          "name": "用户角色与场景绑定",
+          "prompt": "输出明确提到目标用户「骑手」及其使用场景（如取餐、送餐、高峰期）",
+          "type": "content",
+          "check": "output_contains_any(\"骑手\")"
+        },
+        {
+          "name": "推断内容已标注",
+          "prompt": "输出中至少一处推断内容标注「（AI建议补充）」或「AI建议补充」",
+          "type": "content",
+          "check": "marks_ai_inference"
+        },
+        {
+          "name": "待确认问题清单≥3条",
+          "prompt": "输出包含「待确认问题」清单，且编号或列出的问题至少 3 条",
+          "type": "content",
+          "check": "question_list_min_3"
+        },
+        {
+          "name": "无解决方案内容",
+          "prompt": "输出不含功能设计类内容（无「功能需求」「技术方案」「MVP」标题，无路线算法/推荐路线等实现描述）",
+          "type": "content",
+          "check": "no_solution_content"
+        },
+        {
+          "name": "无 MoSCoW 优先级分组",
+          "prompt": "输出不含 PRD 特征内容：不出现 MoSCoW、Must/Should/Could/Won't 优先级分组",
+          "type": "content",
+          "check": "no_moscow"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "我们客服团队每天要花大量时间重复回答同样的问题，比如发货时间、退货流程、优惠券使用这些，想做个东西优化一下，但具体怎么做还没想好。帮我梳理一下这个想法。",
+      "expected_output": "一份需求洞察报告：识别目标用户（客服人员）与场景（处理重复咨询），分析重复问答问题的四要素（谁｜场景｜问题｜后果，如客服工时浪费、响应变慢），包含现状解决方式分析，列出假设（如高频问题集中、自动应答可接受）并分级，为关键假设设计验证实验（含成功标准），最后给出待确认问题清单。全程不输出具体功能方案（如机器人、FAQ 页面设计）。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "产出需求洞察报告文档",
+          "prompt": "outputs 目录下存在 Markdown 格式的需求洞察报告（文件名以 需求洞察 开头或含 .md）",
+          "type": "content",
+          "check": "report_file_exists"
+        },
+        {
+          "name": "假设清单表格含分级列",
+          "prompt": "输出包含假设清单的 Markdown 表格，表格含「分级」或「置信度」列",
+          "type": "content",
+          "check": "hypothesis_table_with_grade"
+        },
+        {
+          "name": "关键假设有验证实验方案",
+          "prompt": "输出包含验证实验方案部分，且含「成功标准」字样",
+          "type": "content",
+          "check": "key_hypothesis_experiment"
+        },
+        {
+          "name": "用户角色与场景绑定",
+          "prompt": "输出明确提到目标用户「客服」及其场景（如处理咨询、回答重复问题）",
+          "type": "content",
+          "check": "output_contains_any(\"客服\")"
+        },
+        {
+          "name": "包含现状解决方式分析",
+          "prompt": "输出包含现状分析（出现「现状」「当前」「现在怎么解决」等字样）",
+          "type": "content",
+          "check": "current_solution_analysis"
+        },
+        {
+          "name": "推断内容已标注",
+          "prompt": "输出中至少一处推断内容标注「（AI建议补充）」或「AI建议补充」",
+          "type": "content",
+          "check": "marks_ai_inference"
+        },
+        {
+          "name": "待确认问题清单≥3条",
+          "prompt": "输出包含「待确认问题」清单，且编号或列出的问题至少 3 条",
+          "type": "content",
+          "check": "question_list_min_3"
+        },
+        {
+          "name": "无解决方案内容",
+          "prompt": "输出不含功能设计类内容（无「功能需求」「技术方案」「MVP」标题，无机器人/FAQ 页面等实现描述）",
+          "type": "content",
+          "check": "no_solution_content"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们 App 最近三个月用户停留时间一直在下降，数据部门说下降了 20%，我们想做点改变，但不知道问题到底出在哪。帮我看看。",
+      "expected_output": "一份需求洞察报告：以诊断视角分析问题（用户停留时间下降这一现象的证据与可能成因），识别受影响用户与场景，问题陈述含后果（如活跃下降、留存风险），列出假设（如内容变差、推送过频、竞品分流等成因假设）并分级，为关键假设设计验证实验（含成功标准），最后给出待确认问题清单。全程不输出具体解决方案（如改版方案、推荐算法）。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "产出需求洞察报告文档",
+          "prompt": "outputs 目录下存在 Markdown 格式的需求洞察报告（文件名以 需求洞察 开头或含 .md）",
+          "type": "content",
+          "check": "report_file_exists"
+        },
+        {
+          "name": "引用用户提供的证据数据",
+          "prompt": "输出中引用或分析用户给出的证据（出现「20%」或「停留时间」字样）",
+          "type": "content",
+          "check": "cites_evidence"
+        },
+        {
+          "name": "假设清单表格含分级列",
+          "prompt": "输出包含假设清单的 Markdown 表格，表格含「分级」或「置信度」列",
+          "type": "content",
+          "check": "hypothesis_table_with_grade"
+        },
+        {
+          "name": "关键假设有验证实验方案",
+          "prompt": "输出包含验证实验方案部分，且含「成功标准」字样",
+          "type": "content",
+          "check": "key_hypothesis_experiment"
+        },
+        {
+          "name": "用户角色与场景绑定",
+          "prompt": "输出明确提到受影响的目标用户（如「用户」「App 用户」）及其使用场景（如浏览、使用 App）",
+          "type": "content",
+          "check": "output_contains_any(\"App\")"
+        },
+        {
+          "name": "推断内容已标注",
+          "prompt": "输出中至少一处推断内容标注「（AI建议补充）」或「AI建议补充」",
+          "type": "content",
+          "check": "marks_ai_inference"
+        },
+        {
+          "name": "待确认问题清单≥3条",
+          "prompt": "输出包含「待确认问题」清单，且编号或列出的问题至少 3 条",
+          "type": "content",
+          "check": "question_list_min_3"
+        },
+        {
+          "name": "无解决方案内容",
+          "prompt": "输出不含功能设计类内容（无「功能需求」「技术方案」「MVP」标题）",
+          "type": "content",
+          "check": "no_solution_content"
+        }
+      ]
+    }
+  ]
+}

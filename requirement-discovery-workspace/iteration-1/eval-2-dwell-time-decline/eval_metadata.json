@@ -1,0 +1,6 @@
+{
+  "eval_id": 2,
+  "eval_name": "dwell-time-decline",
+  "prompt": "我们 App 最近三个月用户停留时间一直在下降，数据部门说下降了 20%，我们想做点改变，但不知道问题到底出在哪。帮我看看。",
+  "assertions": []
+}

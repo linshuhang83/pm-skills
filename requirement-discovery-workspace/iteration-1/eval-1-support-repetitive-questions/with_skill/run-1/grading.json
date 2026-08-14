@@ -1,0 +1,52 @@
+{
+  "run_dir": "eval-1-support-repetitive-questions/with_skill",
+  "expectations": [
+    {
+      "text": "产出需求洞察报告文档",
+      "passed": true,
+      "evidence": "报告文件数: 1, 文件: ['需求洞察-客服重复问题优化.md']"
+    },
+    {
+      "text": "假设清单表格含分级列",
+      "passed": true,
+      "evidence": "表格行数: 19, 含分级/置信度列: True"
+    },
+    {
+      "text": "关键假设有验证实验方案",
+      "passed": true,
+      "evidence": "验证实验章节含'成功标准'"
+    },
+    {
+      "text": "用户角色与场景绑定",
+      "passed": true,
+      "evidence": "包含'客服'"
+    },
+    {
+      "text": "包含现状解决方式分析",
+      "passed": true,
+      "evidence": "包含现状分析"
+    },
+    {
+      "text": "推断内容已标注",
+      "passed": true,
+      "evidence": "包含'AI建议补充'"
+    },
+    {
+      "text": "待确认问题清单≥3条",
+      "passed": true,
+      "evidence": "待确认问题条目数: 10（编号 10 + 表格 0）"
+    },
+    {
+      "text": "无解决方案内容",
+      "passed": true,
+      "evidence": "方案类标题: 无, 实现词: 无"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "unknown": 0
+  }
+}

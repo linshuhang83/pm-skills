@@ -1,0 +1,52 @@
+{
+  "run_dir": "eval-1-support-repetitive-questions/without_skill",
+  "expectations": [
+    {
+      "text": "产出需求洞察报告文档",
+      "passed": true,
+      "evidence": "报告文件数: 1, 文件: ['02-需求洞察报告.md']"
+    },
+    {
+      "text": "假设清单表格含分级列",
+      "passed": false,
+      "evidence": "表格行数: 35, 含分级/置信度列: False"
+    },
+    {
+      "text": "关键假设有验证实验方案",
+      "passed": false,
+      "evidence": "验证实验章节缺失或缺少'成功标准'"
+    },
+    {
+      "text": "用户角色与场景绑定",
+      "passed": true,
+      "evidence": "包含'客服'"
+    },
+    {
+      "text": "包含现状解决方式分析",
+      "passed": true,
+      "evidence": "包含现状分析"
+    },
+    {
+      "text": "推断内容已标注",
+      "passed": false,
+      "evidence": "缺少'AI建议补充'标注"
+    },
+    {
+      "text": "待确认问题清单≥3条",
+      "passed": false,
+      "evidence": "缺少'待确认问题'章节"
+    },
+    {
+      "text": "无解决方案内容",
+      "passed": false,
+      "evidence": "方案类标题: ['### 方案 A：客服侧快捷回复话术库', '### 方案 B：用户侧自助（FAQ 帮助中心＋关键场景主动展示答案）', '### 方案 C：智能客服机器人（规则/LM 驱动，兜底转人工）', '## 4. 推荐方案与 MVP 范围', '### 4.2 MVP 范围（MoSCoW）'], 实现词: 无"
+    }
+  ],
+  "summary": {
+    "pass_rate": 0.375,
+    "passed": 3,
+    "failed": 5,
+    "total": 8,
+    "unknown": 0
+  }
+}
