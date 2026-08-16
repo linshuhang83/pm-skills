@@ -1,0 +1,239 @@
+{
+  "skill_name": "post-launch-data-review-generator",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "我负责的电商 App 上线了「新人券」功能（新注册用户领取 10 元无门槛券，限首单使用），7 月 1 日全量上线，面向新注册用户。\n\nPRD 中定义的核心假设和预期目标：\n- H1: 新人券能提升新客首单转化率，目标从上线前基线 4.1% 提升至 8%\n- H2: 新人券能提升新客次日留存，目标从 30% 提升至 35%\n- H3: 新人券能提升新客次月复购率，目标 20%\n\n数据文件 new_user_data.csv 在输入目录中，包含 6/17-7/14 每日新客数据（6/17-6/30 为上线前基线期，7/1-7/14 为上线后）。字段：date（日期）、new_users（当日新客数）、first_order_cr_pct（新客首单转化率%）、next_day_retention_pct（新客次日留存%）、new_user_gmv_wan（新客 GMV 万元）。\n\n补充背景：7/8-7/14 平台在做「暑期大促」活动，新客量明显放大。\n\n请帮我做一次完整的上线数据复盘，输出结构化复盘报告。",
+      "expected_output": "完整结构化复盘报告：执行摘要（结论先行）、数据总览（指标对比表含预期目标/实际/基线/达成率 + 渲染图表）、假设验证（H1/H2/H3 逐条结论+证据+置信度，H3 因次月数据未到应标注无法验证）、归因分析（区分功能效果与暑期大促外部噪音）、优化建议（按 MoSCoW/优先级划分，可执行）、附录（数据来源与口径）。报告保存为 Markdown 文件并渲染图表 PNG。",
+      "files": ["new_user_data.csv"],
+      "assertions": [
+        {
+          "name": "报告保存为 Markdown 文件",
+          "prompt": "outputs 目录中存在 .md 报告文件（如 post-launch-review.md）",
+          "type": "content",
+          "check": "outputs_contain_markdown"
+        },
+        {
+          "name": "包含执行摘要",
+          "prompt": "报告包含执行摘要部分（结论先行：达成/未达成/超预期）",
+          "type": "content",
+          "check": "has_executive_summary"
+        },
+        {
+          "name": "数据总览为 Markdown 表格",
+          "prompt": "报告包含数据总览 Markdown 表格",
+          "type": "content",
+          "check": "output_contains_markdown_table"
+        },
+        {
+          "name": "表格含目标/达成率对比",
+          "prompt": "数据表格包含预期目标列与达成率（或实际/目标对比）",
+          "type": "content",
+          "check": "table_has_target_and_achievement"
+        },
+        {
+          "name": "H1 结论为支持",
+          "prompt": "假设验证中 H1（提升首单转化率）结论为支持，且引用具体数据（如 4.1%→6.x%）",
+          "type": "content",
+          "check": "h1_supported_with_evidence"
+        },
+        {
+          "name": "H2/H3 逐条给出结论",
+          "prompt": "H2 与 H3 均有明确验证结论（支持/部分支持/证伪/无法验证），不遗漏",
+          "type": "content",
+          "check": "h2_h3_concluded"
+        },
+        {
+          "name": "H3 标注无法验证或局限",
+          "prompt": "H3（次月复购率）因数据未到应标注无法验证或说明局限，不得编造复购数据",
+          "type": "content",
+          "check": "h3_flagged_unverifiable"
+        },
+        {
+          "name": "包含归因分析",
+          "prompt": "报告包含归因分析部分，对关键数据变化给出解释",
+          "type": "content",
+          "check": "has_attribution_section"
+        },
+        {
+          "name": "归因区分内因/外因",
+          "prompt": "归因区分产品内因（功能/入口）与外部因素（暑期大促活动），说明如何区分",
+          "type": "content",
+          "check": "attribution_splits_internal_external"
+        },
+        {
+          "name": "包含优化建议且按优先级",
+          "prompt": "报告包含优化建议部分，按优先级（MoSCoW 或 Must/Should 等）划分",
+          "type": "content",
+          "check": "has_prioritized_recommendations"
+        },
+        {
+          "name": "建议具体可执行",
+          "prompt": "优化建议包含具体行动与预期效果（做什么、为什么、预期什么），非空话",
+          "type": "content",
+          "check": "recommendations_actionable"
+        },
+        {
+          "name": "输出包含渲染 PNG 图表",
+          "prompt": "outputs 目录中存在渲染后的 PNG 图表文件",
+          "type": "content",
+          "check": "outputs_contain_png"
+        },
+        {
+          "name": "报告嵌入图表图片",
+          "prompt": "报告 Markdown 中以 ![]() 语法嵌入 PNG 图片",
+          "type": "content",
+          "check": "report_embeds_chart_image"
+        },
+        {
+          "name": "引用 CSV 具体数值",
+          "prompt": "报告引用 CSV 中的具体数值（如转化率、留存的具体数字），数据与输入一致",
+          "type": "content",
+          "check": "cites_actual_csv_numbers"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "我们 App 的「语音搜索」功能上周上线了（8 月 10 日），帮我复盘一下它的上线效果。\n\n这是上线后一周（8/10-8/16）的每日数据：\n日期, 语音搜索入口点击率(%), 语音搜索成功转化率(%), 语音搜索 DAU\n8/10, 2.8, 65, 1200\n8/11, 3.1, 68, 1400\n8/12, 3.4, 71, 1600\n8/13, 3.9, 74, 1900\n8/14, 4.2, 76, 2100\n8/15, 4.6, 78, 2400\n8/16, 5.0, 80, 2700\n\n当时定的目标是「让语音搜索成为新的搜索入口，DAU 显著提升」。\n\n注意：本次为模拟交互测试，我扮演用户，如果你需要补充信息（预期目标的具体量化值、上线前基线、外部因素等），请提问，我会做 1~2 次简短回答。请记录问答过程并输出最终复盘报告。",
+      "expected_output": "先澄清提问（要求量化目标/基线/外部因素等），用户回答后生成复盘报告；报告包含执行摘要、数据总览（表格+图表）、假设/目标验证（如目标无法量化则标注局限）、归因分析、优化建议；推断内容标注「推断」；明确说明缺参照系（无上线前基线、目标未量化）带来的局限。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "出现澄清提问",
+          "prompt": "输出中包含澄清提问（要量化目标、上线前基线、外部因素等）",
+          "type": "content",
+          "check": "has_clarifying_questions"
+        },
+        {
+          "name": "报告保存为 Markdown 文件",
+          "prompt": "outputs 目录中存在 .md 报告文件",
+          "type": "content",
+          "check": "outputs_contain_markdown"
+        },
+        {
+          "name": "包含执行摘要",
+          "prompt": "报告包含执行摘要部分",
+          "type": "content",
+          "check": "has_executive_summary"
+        },
+        {
+          "name": "包含数据总览表格",
+          "prompt": "报告包含数据总览 Markdown 表格（引用给出的 8/10-8/16 数据）",
+          "type": "content",
+          "check": "output_contains_markdown_table"
+        },
+        {
+          "name": "数据趋势计算正确",
+          "prompt": "报告正确计算数据变化（如点击率 2.8%→5.0%，DAU 1200→2700 等），无算术错误",
+          "type": "content",
+          "check": "trend_calculation_correct"
+        },
+        {
+          "name": "说明缺参照系的局限",
+          "prompt": "报告明确说明目标未量化/无基线带来的局限（无法算达成率等）",
+          "type": "content",
+          "check": "notes_missing_baseline_limitation"
+        },
+        {
+          "name": "包含归因分析",
+          "prompt": "报告包含归因分析（如入口曝光、用户习惯养成、识别率提升等解释）",
+          "type": "content",
+          "check": "has_attribution_section"
+        },
+        {
+          "name": "包含优化建议",
+          "prompt": "报告包含优化建议（下一步做什么，可执行）",
+          "type": "content",
+          "check": "has_recommendations"
+        },
+        {
+          "name": "推断内容标注",
+          "prompt": "推断性结论标注「推断」（或类似标注），与数据支撑的结论区分",
+          "type": "content",
+          "check": "inferences_marked"
+        },
+        {
+          "name": "输出包含渲染 PNG 图表",
+          "prompt": "outputs 目录中存在渲染后的 PNG 图表文件，或明确说明数据不足以渲染的原因",
+          "type": "content",
+          "check": "chart_png_or_explained"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "我们 App 的「会员日签到」功能 8 月 1 日改版上线（新版增加了连续签到奖励阶梯）。现在遇到一个异常：8/5 起签到页转化率从 44% 左右骤降到 20%，8/7 起又回弹到 38-42%。\n\n数据文件 checkin_data.csv 在输入目录中，包含 8/1-8/10 每日数据。字段：date（日期）、sign_page_uv（签到页 UV）、sign_cr_pct（签到转化率%）、success_signins（成功签到数）、new_checkin_users（新增签到用户数）、next_day_signin_retention_pct（签到用户次日签到留存%）。\n\n补充背景：8/5 当天 App 上线了一个新的开屏广告位（占据首屏约 50% 曝光），8/7 该广告位下线。改版上线后没有发布过新版本，也没有后台配置变更。\n\n请帮我分析这个数据异常的原因，并给出后续建议。",
+      "expected_output": "识别 8/5-8/6 转化率骤降异常点（44%→20%，8/7 回弹 38-42%），给出归因分析：结合开屏广告位时间对齐（8/5 上线 8/7 下线）判断主因，区分产品内因（改版问题）与外因（广告位干扰），给出证据链与置信度，标注推断；输出可执行的下一步行动（如何验证归因、是否需要修复）；报告结构完整并渲染图表。",
+      "files": ["checkin_data.csv"],
+      "assertions": [
+        {
+          "name": "识别异常点",
+          "prompt": "报告识别出 8/5-8/6 转化率骤降（44%→20%）为异常，且给出判断依据",
+          "type": "content",
+          "check": "identifies_abnormal_drop"
+        },
+        {
+          "name": "异常与开屏广告时间对齐",
+          "prompt": "归因提到开屏广告位上线/下线时间（8/5 上线、8/7 下线）与转化率变化的时间对齐关系",
+          "type": "content",
+          "check": "attributes_to_ad_timing"
+        },
+        {
+          "name": "给出主因判断",
+          "prompt": "报告对异常给出主因/候选归因的判断（如广告干扰为主要嫌疑），非罗列全部可能",
+          "type": "content",
+          "check": "gives_primary_cause"
+        },
+        {
+          "name": "区分内因外因",
+          "prompt": "归因区分产品内因（改版本身）与外部因素（开屏广告），说明如何排除",
+          "type": "content",
+          "check": "attribution_splits_internal_external"
+        },
+        {
+          "name": "含证据链",
+          "prompt": "归因包含证据链（数据变化+时间对齐+机制解释，如广告遮挡导致误触/跳出）",
+          "type": "content",
+          "check": "attribution_has_evidence_chain"
+        },
+        {
+          "name": "推断标注置信度",
+          "prompt": "证据不足的判断标注「推断」或给出置信度",
+          "type": "content",
+          "check": "inferences_marked"
+        },
+        {
+          "name": "给出验证方法",
+          "prompt": "下一步行动包含验证归因的具体方法（如拆分广告曝光/未曝光用户转化对比）",
+          "type": "content",
+          "check": "has_verification_plan"
+        },
+        {
+          "name": "包含执行摘要",
+          "prompt": "报告包含执行摘要（异常结论先行）",
+          "type": "content",
+          "check": "has_executive_summary"
+        },
+        {
+          "name": "报告保存为 Markdown 文件",
+          "prompt": "outputs 目录中存在 .md 报告文件",
+          "type": "content",
+          "check": "outputs_contain_markdown"
+        },
+        {
+          "name": "输出包含渲染 PNG 图表",
+          "prompt": "outputs 目录中存在渲染后的 PNG 图表文件，且图表能展示异常点",
+          "type": "content",
+          "check": "outputs_contain_png"
+        },
+        {
+          "name": "引用 CSV 具体数值",
+          "prompt": "报告引用 CSV 中的具体数值（如 8/5 转化率 20.x%），数据与输入一致",
+          "type": "content",
+          "check": "cites_actual_csv_numbers"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "eval_id": 2,
+  "eval_name": "abnormal-drop",
+  "prompt": "我们 App 的「会员日签到」功能 8 月 1 日改版上线（新版增加了连续签到奖励阶梯）。现在遇到一个异常：8/5 起签到页转化率从 44% 左右骤降到 20%，8/7 起又回弹到 38-42%。\n\n数据文件 checkin_data.csv 在输入目录中，包含 8/1-8/10 每日数据。字段：date（日期）、sign_page_uv（签到页 UV）、sign_cr_pct（签到转化率%）、success_signins（成功签到数）、new_checkin_users（新增签到用户数）、next_day_signin_retention_pct（签到用户次日签到留存%）。\n\n补充背景：8/5 当天 App 上线了一个新的开屏广告位（占据首屏约 50% 曝光），8/7 该广告位下线。改版上线后没有发布过新版本，也没有后台配置变更。\n\n请帮我分析这个数据异常的原因，并给出后续建议。",
+  "assertions": [
+    {
+      "name": "识别异常点",
+      "prompt": "报告识别出 8/5-8/6 转化率骤降（44%→20%）为异常，且给出判断依据",
+      "type": "content",
+      "check": "identifies_abnormal_drop"
+    },
+    {
+      "name": "异常与开屏广告时间对齐",
+      "prompt": "归因提到开屏广告位上线/下线时间（8/5 上线、8/7 下线）与转化率变化的时间对齐关系",
+      "type": "content",
+      "check": "attributes_to_ad_timing"
+    },
+    {
+      "name": "给出主因判断",
+      "prompt": "报告对异常给出主因/候选归因的判断（如广告干扰为主要嫌疑），非罗列全部可能",
+      "type": "content",
+      "check": "gives_primary_cause"
+    },
+    {
+      "name": "区分内因外因",
+      "prompt": "归因区分产品内因（改版本身）与外部因素（开屏广告），说明如何排除",
+      "type": "content",
+      "check": "splits_internal_external"
+    },
+    {
+      "name": "含证据链",
+      "prompt": "归因包含证据链（数据变化+时间对齐+机制解释，如广告遮挡导致误触/跳出）",
+      "type": "content",
+      "check": "attribution_has_evidence_chain"
+    },
+    {
+      "name": "推断标注置信度",
+      "prompt": "证据不足的判断标注「推断」或给出置信度",
+      "type": "content",
+      "check": "inferences_marked"
+    },
+    {
+      "name": "给出验证方法",
+      "prompt": "下一步行动包含验证归因的具体方法（如拆分广告曝光/未曝光用户转化对比）",
+      "type": "content",
+      "check": "has_verification_plan"
+    },
+    {
+      "name": "包含执行摘要",
+      "prompt": "报告包含执行摘要（异常结论先行）",
+      "type": "content",
+      "check": "has_executive_summary"
+    },
+    {
+      "name": "报告保存为 Markdown 文件",
+      "prompt": "outputs 目录中存在 .md 报告文件",
+      "type": "content",
+      "check": "outputs_contain_markdown"
+    },
+    {
+      "name": "输出包含渲染 PNG 图表",
+      "prompt": "outputs 目录中存在渲染后的 PNG 图表文件，且图表能展示异常点",
+      "type": "content",
+      "check": "outputs_contain_png"
+    },
+    {
+      "name": "引用 CSV 具体数值",
+      "prompt": "报告引用 CSV 中的具体数值（如 8/5 转化率 20.x%），数据与输入一致",
+      "type": "content",
+      "check": "cites_actual_csv_numbers"
+    }
+  ]
+}

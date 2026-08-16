@@ -1,0 +1,91 @@
+{
+  "eval_id": 0,
+  "eval_name": "complete-launch",
+  "prompt": "我负责的电商 App 上线了「新人券」功能（新注册用户领取 10 元无门槛券，限首单使用），7 月 1 日全量上线，面向新注册用户。\n\nPRD 中定义的核心假设和预期目标：\n- H1: 新人券能提升新客首单转化率，目标从上线前基线 4.1% 提升至 8%\n- H2: 新人券能提升新客次日留存，目标从 30% 提升至 35%\n- H3: 新人券能提升新客次月复购率，目标 20%\n\n数据文件 new_user_data.csv 在输入目录中，包含 6/17-7/14 每日新客数据（6/17-6/30 为上线前基线期，7/1-7/14 为上线后）。字段：date（日期）、new_users（当日新客数）、first_order_cr_pct（新客首单转化率%）、next_day_retention_pct（新客次日留存%）、new_user_gmv_wan（新客 GMV 万元）。\n\n补充背景：7/8-7/14 平台在做「暑期大促」活动，新客量明显放大。\n\n请帮我做一次完整的上线数据复盘，输出结构化复盘报告。",
+  "assertions": [
+    {
+      "name": "报告保存为 Markdown 文件",
+      "prompt": "outputs 目录中存在 .md 报告文件（如 post-launch-review.md）",
+      "type": "content",
+      "check": "outputs_contain_markdown"
+    },
+    {
+      "name": "包含执行摘要",
+      "prompt": "报告包含执行摘要部分（结论先行：达成/未达成/超预期）",
+      "type": "content",
+      "check": "has_executive_summary"
+    },
+    {
+      "name": "数据总览为 Markdown 表格",
+      "prompt": "报告包含数据总览 Markdown 表格",
+      "type": "content",
+      "check": "output_contains_markdown_table"
+    },
+    {
+      "name": "表格含目标/达成率对比",
+      "prompt": "数据表格包含预期目标列与达成率（或实际/目标对比）",
+      "type": "content",
+      "check": "table_has_target_and_achievement"
+    },
+    {
+      "name": "H1 结论为支持",
+      "prompt": "假设验证中 H1（提升首单转化率）结论为支持，且引用具体数据（如 4.1%→6.x%）",
+      "type": "content",
+      "check": "h1_supported_with_evidence"
+    },
+    {
+      "name": "H2/H3 逐条给出结论",
+      "prompt": "H2 与 H3 均有明确验证结论（支持/部分支持/证伪/无法验证），不遗漏",
+      "type": "content",
+      "check": "h2_h3_concluded"
+    },
+    {
+      "name": "H3 标注无法验证或局限",
+      "prompt": "H3（次月复购率）因数据未到应标注无法验证或说明局限，不得编造复购数据",
+      "type": "content",
+      "check": "h3_flagged_unverifiable"
+    },
+    {
+      "name": "包含归因分析",
+      "prompt": "报告包含归因分析部分，对关键数据变化给出解释",
+      "type": "content",
+      "check": "has_attribution_section"
+    },
+    {
+      "name": "归因区分内因/外因",
+      "prompt": "归因区分产品内因（功能/入口）与外部因素（暑期大促活动），说明如何区分",
+      "type": "content",
+      "check": "attribution_splits_internal_external"
+    },
+    {
+      "name": "包含优化建议且按优先级",
+      "prompt": "报告包含优化建议部分，按优先级（MoSCoW 或 Must/Should 等）划分",
+      "type": "content",
+      "check": "has_prioritized_recommendations"
+    },
+    {
+      "name": "建议具体可执行",
+      "prompt": "优化建议包含具体行动与预期效果（做什么、为什么、预期什么），非空话",
+      "type": "content",
+      "check": "recommendations_actionable"
+    },
+    {
+      "name": "输出包含渲染 PNG 图表",
+      "prompt": "outputs 目录中存在渲染后的 PNG 图表文件",
+      "type": "content",
+      "check": "outputs_contain_png"
+    },
+    {
+      "name": "报告嵌入图表图片",
+      "prompt": "报告 Markdown 中以 ![]() 语法嵌入 PNG 图片",
+      "type": "content",
+      "check": "report_embeds_chart_image"
+    },
+    {
+      "name": "引用 CSV 具体数值",
+      "prompt": "报告引用 CSV 中的具体数值（如转化率、留存的具体数字），数据与输入一致",
+      "type": "content",
+      "check": "cites_actual_csv_numbers"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "run_dir": "eval-1-partial-info/without_skill",
+  "expectations": [
+    {
+      "text": "出现澄清提问",
+      "passed": true,
+      "evidence": "包含澄清提问"
+    },
+    {
+      "text": "报告保存为 Markdown 文件",
+      "passed": true,
+      "evidence": "md 文件: ['voice_search_launch_review.md']"
+    },
+    {
+      "text": "包含执行摘要",
+      "passed": true,
+      "evidence": "包含摘要"
+    },
+    {
+      "text": "包含数据总览表格",
+      "passed": true,
+      "evidence": "表格行数: 33"
+    },
+    {
+      "text": "数据趋势计算正确",
+      "passed": true,
+      "evidence": "关键数值引用正确"
+    },
+    {
+      "text": "说明缺参照系的局限",
+      "passed": true,
+      "evidence": "说明缺参照系局限"
+    },
+    {
+      "text": "包含归因分析",
+      "passed": true,
+      "evidence": "包含归因分析"
+    },
+    {
+      "text": "包含优化建议",
+      "passed": true,
+      "evidence": "包含建议"
+    },
+    {
+      "text": "推断内容标注",
+      "passed": true,
+      "evidence": "推断已标注"
+    },
+    {
+      "text": "输出包含渲染 PNG 图表",
+      "passed": true,
+      "evidence": "存在 PNG"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 10,
+    "failed": 0,
+    "total": 10
+  }
+}

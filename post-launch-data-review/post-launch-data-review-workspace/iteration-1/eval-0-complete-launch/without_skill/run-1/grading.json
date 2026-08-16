@@ -1,0 +1,81 @@
+{
+  "run_dir": "eval-0-complete-launch/without_skill",
+  "expectations": [
+    {
+      "text": "报告保存为 Markdown 文件",
+      "passed": true,
+      "evidence": "md 文件: ['post-launch-review.md']"
+    },
+    {
+      "text": "包含执行摘要",
+      "passed": true,
+      "evidence": "包含摘要"
+    },
+    {
+      "text": "数据总览为 Markdown 表格",
+      "passed": true,
+      "evidence": "表格行数: 33"
+    },
+    {
+      "text": "表格含目标/达成率对比",
+      "passed": true,
+      "evidence": "含目标/达成率对比"
+    },
+    {
+      "text": "H1 结论为支持",
+      "passed": true,
+      "evidence": "H1 支持且有数据引用"
+    },
+    {
+      "text": "H2/H3 逐条给出结论",
+      "passed": true,
+      "evidence": "H2/H3 均给出结论"
+    },
+    {
+      "text": "H3 标注无法验证或局限",
+      "passed": true,
+      "evidence": "H3 标注无法验证/局限"
+    },
+    {
+      "text": "包含归因分析",
+      "passed": true,
+      "evidence": "包含归因分析"
+    },
+    {
+      "text": "归因区分内因/外因",
+      "passed": true,
+      "evidence": "区分内因/外因"
+    },
+    {
+      "text": "包含优化建议且按优先级",
+      "passed": true,
+      "evidence": "建议按优先级划分"
+    },
+    {
+      "text": "建议具体可执行",
+      "passed": true,
+      "evidence": "建议可执行"
+    },
+    {
+      "text": "输出包含渲染 PNG 图表",
+      "passed": true,
+      "evidence": "存在 PNG"
+    },
+    {
+      "text": "报告嵌入图表图片",
+      "passed": true,
+      "evidence": "报告嵌入 PNG"
+    },
+    {
+      "text": "引用 CSV 具体数值",
+      "passed": true,
+      "evidence": "命中的 CSV 数值: ['29.2', '30.2', '27.7', '34.0', '31.0', '34.5']... (17 个)"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 14,
+    "failed": 0,
+    "total": 14
+  }
+}

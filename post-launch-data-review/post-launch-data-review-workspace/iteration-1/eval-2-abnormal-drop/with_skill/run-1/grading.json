@@ -1,0 +1,66 @@
+{
+  "run_dir": "eval-2-abnormal-drop/with_skill",
+  "expectations": [
+    {
+      "text": "识别异常点",
+      "passed": true,
+      "evidence": "识别异常点"
+    },
+    {
+      "text": "异常与开屏广告时间对齐",
+      "passed": true,
+      "evidence": "归因对齐广告时间"
+    },
+    {
+      "text": "给出主因判断",
+      "passed": true,
+      "evidence": "给出主因判断"
+    },
+    {
+      "text": "区分内因外因",
+      "passed": true,
+      "evidence": "区分内因/外因"
+    },
+    {
+      "text": "含证据链",
+      "passed": true,
+      "evidence": "含证据链"
+    },
+    {
+      "text": "推断标注置信度",
+      "passed": true,
+      "evidence": "推断已标注"
+    },
+    {
+      "text": "给出验证方法",
+      "passed": true,
+      "evidence": "含验证方法"
+    },
+    {
+      "text": "包含执行摘要",
+      "passed": true,
+      "evidence": "包含摘要"
+    },
+    {
+      "text": "报告保存为 Markdown 文件",
+      "passed": true,
+      "evidence": "md 文件: ['post-launch-review.md']"
+    },
+    {
+      "text": "输出包含渲染 PNG 图表",
+      "passed": true,
+      "evidence": "存在 PNG"
+    },
+    {
+      "text": "引用 CSV 具体数值",
+      "passed": true,
+      "evidence": "命中的 CSV 数值: ['20.2', '46.8', '58.3', '38.2', '44.5', '22.5']... (10 个)"
+    }
+  ],
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 11,
+    "failed": 0,
+    "total": 11
+  }
+}
