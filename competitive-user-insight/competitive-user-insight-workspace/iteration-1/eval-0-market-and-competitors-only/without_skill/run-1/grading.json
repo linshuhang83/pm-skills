@@ -1,0 +1,35 @@
+{
+  "expectations": [
+    {
+      "text": "同时输出了「竞品分析」和「用户洞察」两份独立 Markdown 文档",
+      "passed": true,
+      "evidence": "files=['01-competitive-analysis.md', '03-strategy-recommendations.md', '00-README.md', '02-user-insight.md']"
+    },
+    {
+      "text": "结论带来源标注（[竞品实际功能]/[用户原话]/[公开市场数据]/（推理分析）），合并出现至少 5 处",
+      "passed": false,
+      "evidence": "source marks found=0"
+    },
+    {
+      "text": "输出文档为简体中文",
+      "passed": true,
+      "evidence": "han ratio=0.64"
+    },
+    {
+      "text": "竞品分析涵盖用户提到的 PetDesk 与 11pets，有公开数据来源标注（[公开市场数据]），并附来源声明（来源/官网/评测等）",
+      "passed": false,
+      "evidence": "both competitors=True, public-market mark=False, provenance=True"
+    },
+    {
+      "text": "用户洞察在无一手材料时，目标用户内容标注（推理分析），且没有虚构用户引语（无 [用户原话] 标注）",
+      "passed": false,
+      "evidence": "inference-marked=False, user-quotes=0, source-declared=True"
+    }
+  ],
+  "summary": {
+    "passed": 2,
+    "failed": 3,
+    "total": 5,
+    "pass_rate": 0.4
+  }
+}

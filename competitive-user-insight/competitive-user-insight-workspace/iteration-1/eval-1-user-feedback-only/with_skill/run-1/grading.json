@@ -1,0 +1,40 @@
+{
+  "expectations": [
+    {
+      "text": "同时输出了「竞品分析」和「用户洞察」两份独立 Markdown 文档",
+      "passed": true,
+      "evidence": "files=['竞品分析-极简记账App.md', '用户洞察-极简记账App.md']"
+    },
+    {
+      "text": "结论带来源标注（[竞品实际功能]/[用户原话]/[公开市场数据]/（推理分析）），合并出现至少 5 处",
+      "passed": true,
+      "evidence": "source marks found=70"
+    },
+    {
+      "text": "输出文档为简体中文",
+      "passed": true,
+      "evidence": "han ratio=0.75"
+    },
+    {
+      "text": "用户反馈原话以 [用户原话] 标注引用（引号 + 标记 ≥ 3 处），而非改写成无来源的转述",
+      "passed": true,
+      "evidence": "[用户原话] marks=15, quote-chars=True"
+    },
+    {
+      "text": "用户洞察包含动机分析（原话→深层动机的翻译），而非单纯罗列需求",
+      "passed": true,
+      "evidence": "motivation=True, translation-signals=True"
+    },
+    {
+      "text": "无用户提供竞品时，竞品分析文档补充了竞品对照（真实竞品名或替代方案分析）且非空",
+      "passed": true,
+      "evidence": "cross-reference=随手记"
+    }
+  ],
+  "summary": {
+    "passed": 6,
+    "failed": 0,
+    "total": 6,
+    "pass_rate": 1.0
+  }
+}

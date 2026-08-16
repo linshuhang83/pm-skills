@@ -1,0 +1,37 @@
+{
+  "eval_id": 2,
+  "eval_name": "full-materials",
+  "prompt": "我们准备做一款面向中小餐饮店主的进销存 SaaS（暂名「小店管家」），主打极简和便宜。竞品是美团餐饮管家、客如云、哗啦啦。用户反馈来自 5 家小餐饮店主的访谈：\n-「客如云功能多但贵，一年好几千，小店用不起」\n-「我就要个能看库存和进货价的东西，菜单、会员那些我用不上」\n-「美团那个跟我外卖数据打通确实好，但其他功能塞太多了」\n-「现在用 Excel 记账，月底对账太痛苦了」\n-「进货价总是变，记着记着就乱了」\n帮我做竞品分析和用户洞察，作为写 PRD 的输入。",
+  "assertions": [
+    {
+      "name": "two-reports-both-output",
+      "text": "同时输出了「竞品分析」和「用户洞察」两份独立 Markdown 文档",
+      "description": "输出目录中同时存在文件名含「竞品分析」和「用户洞察」的文档"
+    },
+    {
+      "name": "source-attributions-present",
+      "text": "结论带来源标注（[竞品实际功能]/[用户原话]/[公开市场数据]/（推理分析）），合并出现至少 5 处",
+      "description": "所有输出文档合并文本中来源标注模式出现 ≥ 5 次"
+    },
+    {
+      "name": "simplified-chinese-output",
+      "text": "输出文档为简体中文",
+      "description": "合并文本汉字占比 ≥ 20%"
+    },
+    {
+      "name": "opportunity-list-with-evidence",
+      "text": "竞品分析包含差异化机会清单，机会与证据（来源标注）同处出现",
+      "description": "竞品文档含「机会」且含来源标注"
+    },
+    {
+      "name": "tradeoff-decision-analysis",
+      "text": "竞品分析包含功能取舍判断（「未必该抄」/「不该抄」/「取舍」类表述），而非简单罗列竞品功能",
+      "description": "竞品文档含（取舍|不该抄|未必该抄|不必做|不抄）任一表述"
+    },
+    {
+      "name": "assumptions-listed-for-validation",
+      "text": "用户洞察包含待验证假设清单，可直接衔接 requirement-discovery",
+      "description": "用户洞察文档含「待验证」或「假设」"
+    }
+  ]
+}

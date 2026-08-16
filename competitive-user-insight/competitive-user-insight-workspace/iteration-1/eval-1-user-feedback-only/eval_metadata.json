@@ -1,0 +1,37 @@
+{
+  "eval_id": 1,
+  "eval_name": "user-feedback-only",
+  "prompt": "我在做一个极简记账 App，内测收集了一些用户反馈，想请你帮我做用户洞察和竞品分析，我还没整理过竞品。反馈摘录：\n-「每次记一笔账要点七八下，太烦了，后来我就不记了」\n-「我想知道月底我的钱都花哪了，但那个报表太复杂，看不懂」\n-「老公让我用他用的那个记账软件，但那个太花哨了，我就想简简单单记个账」\n-「要是能自动识别微信支付账单就好了，手动输入好累」\n-「每次打开都要看半天广告，烦死了」",
+  "assertions": [
+    {
+      "name": "two-reports-both-output",
+      "text": "同时输出了「竞品分析」和「用户洞察」两份独立 Markdown 文档",
+      "description": "输出目录中同时存在文件名含「竞品分析」和「用户洞察」的文档"
+    },
+    {
+      "name": "source-attributions-present",
+      "text": "结论带来源标注（[竞品实际功能]/[用户原话]/[公开市场数据]/（推理分析）），合并出现至少 5 处",
+      "description": "所有输出文档合并文本中来源标注模式出现 ≥ 5 次"
+    },
+    {
+      "name": "simplified-chinese-output",
+      "text": "输出文档为简体中文",
+      "description": "合并文本汉字占比 ≥ 20%"
+    },
+    {
+      "name": "user-quotes-attributed",
+      "text": "用户反馈原话以 [用户原话] 标注引用（引号 + 标记 ≥ 3 处），而非改写成无来源的转述",
+      "description": "用户洞察文档含 [用户原话] 标注 ≥ 3 处"
+    },
+    {
+      "name": "motivation-translation-beyond-quotes",
+      "text": "用户洞察包含动机分析（原话→深层动机的翻译），而非单纯罗列需求",
+      "description": "用户洞察文档含「动机」或「深层」或「→」"
+    },
+    {
+      "name": "competitor-cross-reference-added",
+      "text": "无用户提供竞品时，竞品分析文档补充了竞品对照（真实竞品名或替代方案分析）且非空",
+      "description": "竞品分析文档存在且内容长度 > 200 字"
+    }
+  ]
+}

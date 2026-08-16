@@ -1,0 +1,32 @@
+{
+  "eval_id": 0,
+  "eval_name": "market-and-competitors-only",
+  "prompt": "我想做一个面向宠物主人的宠物健康管理 App，帮忙记录疫苗、驱虫、体检这些事，该打疫苗的时候提醒一下。市面上我大概知道有 PetDesk、11pets 这几个竞品。我准备写 PRD，想先搞清楚市场和用户，帮我做一下竞品分析和用户洞察。",
+  "assertions": [
+    {
+      "name": "two-reports-both-output",
+      "text": "同时输出了「竞品分析」和「用户洞察」两份独立 Markdown 文档",
+      "description": "输出目录中同时存在文件名含「竞品分析」和「用户洞察」的文档"
+    },
+    {
+      "name": "source-attributions-present",
+      "text": "结论带来源标注（[竞品实际功能]/[用户原话]/[公开市场数据]/（推理分析）），合并出现至少 5 处",
+      "description": "所有输出文档合并文本中来源标注模式出现 ≥ 5 次"
+    },
+    {
+      "name": "simplified-chinese-output",
+      "text": "输出文档为简体中文",
+      "description": "合并文本汉字占比 ≥ 20%"
+    },
+    {
+      "name": "competitor-info-from-web-search",
+      "text": "竞品分析涵盖用户提到的 PetDesk 与 11pets，有公开数据来源标注（[公开市场数据]），并附来源声明（来源/官网/评测等）",
+      "description": "竞品文档包含两个竞品名，且含 [公开市场数据] 标注"
+    },
+    {
+      "name": "user-side-inferred-not-fabricated",
+      "text": "用户洞察在无一手材料时，目标用户内容标注（推理分析），且没有虚构用户引语（无 [用户原话] 标注）",
+      "description": "用户洞察文档含（推理分析）标注，且不含 [用户原话] 标注"
+    }
+  ]
+}
