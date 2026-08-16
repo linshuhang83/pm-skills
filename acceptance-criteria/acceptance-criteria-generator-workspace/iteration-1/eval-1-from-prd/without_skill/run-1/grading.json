@@ -1,0 +1,40 @@
+{
+  "summary": {
+    "pass_rate": 0.6667,
+    "passed": 4,
+    "failed": 2,
+    "total": 6
+  },
+  "expectations": [
+    {
+      "text": "按功能分组输出，至少包含 F1、F2 两个功能分组",
+      "passed": true,
+      "evidence": "文档覆盖 F1 手机号注册、F2 手机号登录两个功能，另有通用（非功能性）组"
+    },
+    {
+      "text": "每个功能至少 3 条 AC，且基础/异常/边界路径各至少 1 条",
+      "passed": true,
+      "evidence": "F1 13 条、F2 8 条；正常流程、异常流程、格式校验（边界）均有覆盖"
+    },
+    {
+      "text": "全部 AC 均为 Given/When/Then 三要素齐备的格式",
+      "passed": false,
+      "evidence": "AC 采用「操作步骤 | 预期结果」表格形式，无 Given/When/Then 三要素拆分"
+    },
+    {
+      "text": "AC 正文不包含应该/可能/大约/尽量等模糊词",
+      "passed": true,
+      "evidence": "全文未出现应该/可能/大约/尽量等禁用词"
+    },
+    {
+      "text": "AC 正文不包含调用 API/查询数据库等实现细节词汇",
+      "passed": false,
+      "evidence": "出现实现细节词汇：AC-F2-05 名称为「登录接口异常」（接口）、AC-F2-08 提及 Keychain/Keystore 与 token 存储方式、AC-G-03 提及「字段完整」"
+    },
+    {
+      "text": "AC 编号格式为 AC-F<编号>-<序号> 且无重复",
+      "passed": true,
+      "evidence": "编号为 AC-F1-01 至 AC-F1-13、AC-F2-01 至 AC-F2-08，另有 AC-G-01 至 AC-G-04，均无重复"
+    }
+  ]
+}

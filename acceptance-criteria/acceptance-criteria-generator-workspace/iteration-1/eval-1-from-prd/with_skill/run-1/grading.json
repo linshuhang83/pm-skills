@@ -1,0 +1,40 @@
+{
+  "summary": {
+    "pass_rate": 1.0,
+    "passed": 6,
+    "failed": 0,
+    "total": 6
+  },
+  "expectations": [
+    {
+      "text": "按功能分组输出，至少包含 F1、F2 两个功能分组",
+      "passed": true,
+      "evidence": "文档含「## 手机号注册（来源：F1）」与「## 手机号登录（来源：F2）」两个功能分组，且顶部有功能清单总览表（F1 9 条、F2 8 条）"
+    },
+    {
+      "text": "每个功能至少 3 条 AC，且基础/异常/边界路径各至少 1 条",
+      "passed": true,
+      "evidence": "F1 共 9 条（基础 2、异常 4、边界 3），F2 共 8 条（基础 2、异常 3、边界 3），每个功能三类路径均覆盖"
+    },
+    {
+      "text": "全部 AC 均为 Given/When/Then 三要素齐备的格式",
+      "passed": true,
+      "evidence": "17 条 AC 均以 Given/When/Then/And 列表结构呈现，无一条缺失三要素"
+    },
+    {
+      "text": "AC 正文不包含应该/可能/大约/尽量等模糊词",
+      "passed": true,
+      "evidence": "全文扫描未见应该/可能/大约/尽量等禁用词，提示文案均为确定字面值"
+    },
+    {
+      "text": "AC 正文不包含调用 API/查询数据库等实现细节词汇",
+      "passed": true,
+      "evidence": "AC 正文均为可观察行为（页面提示、页面跳转、短信送达），无 API/数据库/字段等实现词汇"
+    },
+    {
+      "text": "AC 编号格式为 AC-F<编号>-<序号> 且无重复",
+      "passed": true,
+      "evidence": "编号为 AC-F1-01 至 AC-F1-09、AC-F2-01 至 AC-F2-08，格式统一且无重复"
+    }
+  ]
+}
