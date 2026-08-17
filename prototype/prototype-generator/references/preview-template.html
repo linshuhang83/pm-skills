@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<!--
+  双栏实时预览模板骨架（prototype-generator 双栏预览模式专用）
+  用途：左栏 PRD、右栏原型，滚动左栏 PRD 右侧原型自动跳转对应页面；
+        点击原型切换页面时，左栏自动滚动并高亮对应功能行（双向联动）。
+  生成步骤（由生成 AI 执行，严格按顺序）：
+  1. 把原型单文件 HTML 的 <style> 全部内容复制到下方"=== 原型 CSS（原样复制） ==="处
+  2. 把原型 <body> 里的 .phone-frame 元素（含状态栏、全部 .page、Tab、浮层组件）整体复制到下方"=== 原型 HTML（原样复制） ==="处
+  3. 把原型 <script> 全部内容复制到下方"=== 原型脚本（原样复制） ==="处
+  4. 把 PRD markdown 转成 HTML 填入"=== PRD 内容 ==="处（转换规则见下方注释）
+  5. 填写 <title> 与 .pv-title 中的产品名；删除本注释块
+  约束：单文件、无外部依赖；预览 CSS 与脚本必须位于原型 CSS 与脚本之后（覆盖原型 body 布局、接管联动）。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>产品名 — PRD 与原型联动预览</title>
+<style>
+/* ===== 原型 CSS（原样复制）===== */
+/* 此处整体粘贴原型单文件的 <style> 内容，一个字符都不要改 */
+</style>
+<style>
+/* ===== 双栏预览布局（必须位于原型 CSS 之后，用于覆盖原型的 body 布局） ===== */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body.preview-body {
+  display: flex; flex-direction: column;
+  height: 100vh; min-height: 0; overflow: hidden;
+  align-items: stretch; justify-content: flex-start;
+  padding: 0; margin: 0; background: #FFFFFF;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  color: #1A1A1A;
+}
+/* 顶部工具条 */
+.preview-bar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 14px;
+  height: 52px; padding: 0 20px; background: #FFFFFF;
+  border-bottom: 1px solid #E5E7EB;
+}
+.preview-bar .pv-title { font-size: 15px; font-weight: 700; white-space: nowrap; }
+.preview-bar .pv-hint { font-size: 12px; color: #8A8F98; }
+.preview-bar .pv-screen {
+  margin-left: auto; font-size: 12px; color: #3478F6; background: #F0F6FF;
+  padding: 4px 12px; border-radius: 12px; white-space: nowrap;
+}
+/* 双栏主体 */
+.pane-row { flex: 1; min-height: 0; display: flex; }
+.prd-pane { width: min(540px, 46%); min-width: 0; overflow-y: auto; background: #FFFFFF; border-right: 1px solid #E5E7EB; padding: 24px 28px 120px; }
+.proto-pane { flex: 1; min-width: 0; overflow: auto; background: #E8EAED; display: flex; justify-content: center; align-items: flex-start; padding: 24px; }
+.proto-pane .phone-frame { margin: 0; }   /* 覆盖原型 body 的居中，由 proto-pane 负责摆放 */
+
+/* ===== 左栏 PRD 排版 ===== */
+.prd-content h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; padding: 0 12px; }
+.prd-content .doc-meta { font-size: 12px; color: #8A8F98; margin-bottom: 20px; padding: 0 12px; }
+.prd-content h2 { font-size: 17px; font-weight: 700; margin: 28px -12px 10px; padding: 10px 12px; border-radius: 10px; }
+.prd-content h3 { font-size: 15px; font-weight: 600; margin: 18px -12px 8px; padding: 6px 12px; border-radius: 8px; }
+.prd-content p { font-size: 14px; line-height: 1.75; color: #3A3F45; margin: 8px 0; }
+.prd-content ul, .prd-content ol { font-size: 14px; line-height: 1.75; color: #3A3F45; margin: 8px 0; padding-left: 22px; }
+.prd-content li { margin: 4px 0; }
+.prd-content table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+.prd-content th { background: #F5F6F7; font-weight: 600; text-align: left; padding: 8px 10px; border: 1px solid #E5E7EB; }
+.prd-content td { padding: 8px 10px; border: 1px solid #E5E7EB; color: #3A3F45; vertical-align: top; }
+.prd-content blockquote { margin: 8px 0; padding: 8px 14px; border-left: 3px solid #D6E4FF; background: #F7FAFF; color: #5A6270; font-size: 13px; border-radius: 0 8px 8px 0; }
+.prd-content strong { font-weight: 600; color: #1A1A1A; }
+/* 锚点样式与联动高亮 */
+.prd-anchor { scroll-margin-top: 16px; transition: background .25s; }
+.prd-anchor.prd-hit { background: #F0F6FF; box-shadow: inset 3px 0 0 #3478F6; }
+tr.prd-anchor.prd-hit td { background: #F0F6FF; }
+/* 对应页面小标签 */
+.screen-pill {
+  display: inline-block; font-size: 11px; color: #3478F6; background: #F0F6FF;
+  border: 1px solid #D6E4FF; border-radius: 10px; padding: 1px 8px;
+  margin-left: 8px; vertical-align: middle; white-space: nowrap;
+}
+/* mermaid/代码块：原样展示源码（预览页无外部依赖，不渲染图） */
+.mermaid-src {
+  background: #F7F8FA; border: 1px solid #E5E7EB; border-radius: 10px;
+  padding: 14px; margin: 10px 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; line-height: 1.6; color: #3A3F45;
+  overflow-x: auto; white-space: pre; word-break: normal;
+}
+/* 窄屏：上下分栏 */
+@media (max-width: 900px) {
+  .pane-row { flex-direction: column; }
+  .prd-pane { width: 100%; height: 50%; border-right: none; border-bottom: 1px solid #E5E7EB; }
+  .proto-pane { flex: 1; }
+}
+@media (max-width: 480px) {
+  .prd-pane { height: 50%; width: 100%; }
+  .proto-pane { padding: 8px; }
+  /* 覆盖原型移动端全屏规则，预览中保持 375×812 手机框与状态栏 */
+  .proto-pane .phone-frame { width: 375px; height: 812px; border: 10px solid #1F2329; border-radius: 44px; }
+  .proto-pane .status-bar { display: flex; }
+  .preview-bar .pv-hint { display: none; }
+}
+</style>
+</head>
+<body class="preview-body">
+
+<div class="preview-bar">
+  <span class="pv-title">产品名 — PRD 与原型联动预览</span>
+  <span class="pv-hint">滚动左栏 PRD，右侧原型自动跳转到对应页面；点击原型切换页面，左栏自动高亮对应功能</span>
+  <span class="pv-screen" id="pv-screen-readout">当前页面：—</span>
+</div>
+
+<div class="pane-row">
+
+  <!-- ===== 左栏：PRD 内容（AI 按规则转换填充）=====
+       PRD → HTML 转换规则：
+       - 产品标题 → <h1>，文档信息表转成 .doc-meta 下的 HTML 表格
+       - 每章标题 → <h2 id="sec-N" class="prd-anchor">（N 为章号，如 sec-1）
+       - 小节标题 → <h3 id="sec-N-m" class="prd-anchor">（m 为小节号，如 sec-3-1）
+       - 功能需求表 → <table class="fn-table">，表头 <thead>，功能行 <tr id="F1" class="prd-anchor">
+       - 有对应原型页面的锚点：加 data-screen="原型data-page id" data-screen-name="原型页面名"，
+         并在该行/标题内加 <span class="screen-pill">→ 页面名</span>
+         （页面名以原型页内 .page-header h1 或 data-page 为准；多个功能可映射同一页面）
+       - 无对应页面的章节（背景、画像、非功能、流程等）：仅 class="prd-anchor"，不加 data-screen
+       - mermaid 或代码块 → <pre class="mermaid-src">原文</pre>
+       - 列表、引用、粗体等按基础 HTML 转换；锚点 id 全局唯一 -->
+  <div class="prd-pane">
+    <div class="prd-content" id="prd-content">
+      <!-- === PRD 内容 === -->
+      <h1>产品名</h1>
+      <div class="doc-meta">版本 v0.1 · 撰写日期 YYYY-MM-DD · 状态 草案</div>
+
+      <h2 id="sec-1" class="prd-anchor">1. 项目背景与目标</h2>
+      <p>（此处由 AI 填入 PRD 第一章内容：背景、问题、机会、目标、成功标准）</p>
+
+      <h2 id="sec-2" class="prd-anchor">2. 用户画像与使用场景</h2>
+      <p>（此处由 AI 填入 PRD 第二章内容）</p>
+
+      <h2 id="sec-3" class="prd-anchor">3. 核心功能需求</h2>
+      <h3 id="sec-3-1" class="prd-anchor">Must（必须有）</h3>
+      <table class="fn-table">
+        <thead><tr><th>编号</th><th>功能</th><th>功能描述</th><th>验收标准</th></tr></thead>
+        <tbody>
+          <tr id="F1" class="prd-anchor" data-screen="home" data-screen-name="首页">
+            <td>F1</td><td>功能名<span class="screen-pill">→ 首页</span></td><td>（功能描述）</td><td>（验收标准）</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2 id="sec-4" class="prd-anchor">4. 非功能需求</h2>
+      <p>（此处由 AI 填入 PRD 第四章内容）</p>
+
+      <h2 id="sec-5" class="prd-anchor">5. 业务流程逻辑</h2>
+      <pre class="mermaid-src">flowchart TD
+  （此处由 AI 填入 PRD 第五章的 mermaid 源码）</pre>
+
+      <h2 id="sec-6" class="prd-anchor">6. 附录</h2>
+      <p>（此处由 AI 填入 PRD 第六章内容，无则删除该章）</p>
+    </div>
+  </div>
+
+  <!-- ===== 右栏：原型（原样复制 phone-frame）===== -->
+  <div class="proto-pane">
+    <!-- === 原型 HTML（原样复制）===
+         把原型 <body> 里的 .phone-frame 整块（状态栏 + 全部 .page + Tab + 浮层组件）粘贴到此注释处 -->
+    <div class="phone-frame">
+      <!-- 示例：实际生成时被原型内容整体替换 -->
+    </div>
+  </div>
+
+</div>
+
+<!-- ===== 原型脚本（原样复制）===== -->
+<script>
+/* 此处整体粘贴原型单文件的 <script> 内容（showPage / toast / modal / loading / 页面逻辑），一个字符都不要改 */
+</script>
+
+<!-- ===== 预览联动脚本（必须位于原型脚本之后）===== -->
+<script>
+(function () {
+  'use strict';
+  var prdPane = document.querySelector('.prd-pane');
+  var readout = document.getElementById('pv-screen-readout');
+  var hitEl = null;
+
+  function updateReadout(screenId, name) {
+    if (readout) readout.textContent = '当前页面：' + (name || screenId);
+  }
+  function findAnchor(screenId) {
+    var anchors = prdPane.querySelectorAll('[data-screen]');
+    for (var i = 0; i < anchors.length; i++) {
+      if (anchors[i].dataset.screen === screenId) return anchors[i];
+    }
+    return null;
+  }
+  function setHit(el) {
+    if (hitEl === el) return;
+    if (hitEl) hitEl.classList.remove('prd-hit');
+    hitEl = el;
+    if (el) el.classList.add('prd-hit');
+  }
+
+  var suppressScrollFor = null;   /* 左栏发起的跳转不回滚左栏自身 */
+  function jumpToScreen(anchor) {
+    var id = anchor.dataset.screen;
+    if (!id) return;
+    if (typeof window.showPage !== 'function') {
+      if (readout) readout.textContent = '原型未提供 showPage，左→右联动不可用';
+      return;
+    }
+    suppressScrollFor = id;
+    window.showPage(id);
+    updateReadout(id, anchor.dataset.screenName);
+  }
+  /* ===== 左 → 右：左栏滚动，原型跳页 =====
+     定位线取视口上 40% 处，最后一个上缘越过定位线的锚点即"当前模块"。
+     几何判定比观察窗带更稳：快速滚动时短行也不会漏跳。 */
+  var prdAnchors = prdPane.querySelectorAll('[data-screen]');
+  var rafId = null;
+  var suppressPan = false;   /* 右→左引发的左栏滚动动画期间，屏蔽滚动联动，避免与原型切页打架 */
+  function onPrdScroll() {
+    if (suppressPan) return;
+    if (rafId) return;
+    rafId = requestAnimationFrame(function () {
+      rafId = null;
+      var bandLine = prdPane.getBoundingClientRect().top + prdPane.clientHeight * 0.4;
+      var cur = null;
+      prdAnchors.forEach(function (a) {
+        if (a.getBoundingClientRect().top <= bandLine) cur = a;
+      });
+      if (cur) jumpToScreen(cur);
+    });
+  }
+  prdPane.addEventListener('scroll', onPrdScroll, { passive: true });
+
+  /* 点击左栏锚点也可直达对应页面（评审演示时不用滚动） */
+  prdPane.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-screen]') : null;
+    if (!t) return;
+    setHit(t);
+    jumpToScreen(t);
+  });
+
+  /* ===== 右 → 左：原型切页，左栏高亮并滚动到对应功能 =====
+     不依赖 showPage 实现细节：MutationObserver 监听 .page 的 class 变化，
+     任何切页方式（showPage、直接 toggle class）都能捕获。
+     左栏滚动时把锚点滑到"定位线"位置：与左→右判定位置一致，
+     滚动动画期间用 suppressPan 屏蔽滚动联动，避免两个方向互相打架。 */
+  function panToAnchor(anchor) {
+    var start = prdPane.scrollTop;
+    var lineY = prdPane.getBoundingClientRect().top + prdPane.clientHeight * 0.4;
+    var diff = prdPane.scrollTop + (anchor.getBoundingClientRect().top - lineY) - start;
+    if (Math.abs(diff) < 2) return;
+    suppressPan = true;
+    var t0 = null;
+    function step(ts) {
+      if (!t0) t0 = ts;
+      var k = Math.min(1, (ts - t0) / 450);
+      var ease = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      prdPane.scrollTop = start + diff * ease;
+      if (k < 1) requestAnimationFrame(step);
+      else suppressPan = false;
+    }
+    requestAnimationFrame(step);
+  }
+  function onScreenChange(id) {
+    var anchor = findAnchor(id);
+    if (anchor) {
+      setHit(anchor);
+      if (id !== suppressScrollFor) panToAnchor(anchor);
+    }
+    suppressScrollFor = null;
+    updateReadout(id, anchor ? anchor.dataset.screenName : null);
+  }
+  var pages = document.querySelectorAll('.phone-frame .page');
+  var activeId = null;
+  pages.forEach(function (p) { if (p.classList.contains('active')) activeId = p.dataset.page; });
+  if (activeId) {
+    var initAnchor = findAnchor(activeId);
+    updateReadout(activeId, initAnchor ? initAnchor.dataset.screenName : null);
+  }
+  var mo = new MutationObserver(function (mutations) {
+    mutations.forEach(function (m) {
+      if (m.type !== 'attributes' || m.attributeName !== 'class') return;
+      var el = m.target;
+      if (el.classList && el.classList.contains('page') && el.classList.contains('active')) {
+        var id = el.dataset.page;
+        if (id && id !== activeId) { activeId = id; onScreenChange(id); }
+      }
+    });
+  });
+  pages.forEach(function (p) { mo.observe(p, { attributes: true, attributeFilter: ['class'] }); });
+})();
+</script>
+</body>
+</html>
