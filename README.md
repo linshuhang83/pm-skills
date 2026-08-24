@@ -1,49 +1,49 @@
-# PM Skills：AI 产品经理端到端工作流
+# PM Skills: An End-to-End AI Product Management Workflow
 
-一套面向产品经理真实工作场景设计的 Agent Skills，覆盖从需求发现、竞品与用户洞察，到 PRD、流程设计、交互原型、验收标准和上线数据复盘的完整产品流程。
+A collection of Agent Skills designed for real-world product management tasks, covering the complete workflow from requirement discovery and competitive research to PRD creation, process design, interactive prototyping, acceptance criteria, and post-launch data review.
 
-项目不仅提供 Skill 本身，还为每个 Skill 保留了评测用例、无 Skill 基线、评分结果和迭代记录，用可复现的对照评测验证实际效果。
+In addition to the Skills themselves, this repository preserves evaluation cases, no-skill baselines, grading results, and iteration histories. This makes each Skill's impact traceable through reproducible, controlled comparisons.
 
-## 项目成果
+## Project Highlights
 
-- 设计并开发 **8 个 Agent Skills**，串联完整 AI 产品工作流
-- 搭建 **24 个真实场景**的 with-skill / without-skill 对照评测体系
-- 8 个 Skill 最新版本的评测通过率均达到 **100%**
-- 相比无 Skill 基线，平均通过率提升约 **24 个百分点**
-- 通过评测驱动迭代，持续优化任务拆解、信息澄清、范围控制和质量自检机制
+- Designed and built **8 Agent Skills** spanning the end-to-end AI product workflow
+- Created a controlled evaluation suite covering **24 realistic scenarios** with with-skill and without-skill runs
+- Achieved a **100% pass rate** for the latest version of all 8 Skills
+- Improved the average pass rate by approximately **24 percentage points** over the no-skill baseline
+- Used evaluation results to refine task decomposition, information clarification, scope control, and quality checks
 
-## 工作流
+## Workflow
 
 ```mermaid
 flowchart LR
-    A[需求发现] --> B[竞品与用户洞察]
+    A[Requirement Discovery] --> B[Competitive and User Insight]
     B --> C[PRD]
-    C --> D[业务流程图 / 交互流程图 / 时序图]
-    D --> E[HTML 交互原型]
-    C --> F[验收标准]
+    C --> D[Business Flow / Interaction Flow / Sequence Diagram]
+    D --> E[Interactive HTML Prototype]
+    C --> F[Acceptance Criteria]
     E --> F
-    F --> G[上线]
-    G --> H[数据复盘]
+    F --> G[Launch]
+    G --> H[Post-Launch Data Review]
 ```
 
-## Skills 一览
+## Skills
 
-| Skill | 解决的问题 | 核心产出 |
+| Skill | Problem Addressed | Primary Outputs |
 |---|---|---|
-| [Requirement Discovery](requirement-discovery/requirement-discovery-generator/SKILL.md) | 将模糊想法、用户痛点或业务机会转化为可验证的问题 | 问题陈述、关键假设、验证实验 |
-| [Competitive & User Insight](competitive-user-insight/competitive-user-insight-generator/SKILL.md) | 在需求定义前完成市场、竞品和目标用户分析 | 竞品分析、用户洞察、产品机会 |
-| [PRD Generator](prd/prd-generator/SKILL.md) | 通过渐进式问答创建或迭代产品需求文档 | 结构化 PRD、优先级、指标与验收要求 |
-| [Flowchart & Sequence Generator](flowchart-sequence/flowchart-sequence-generator/SKILL.md) | 将需求转化为研发和测试可直接使用的流程表达 | 业务流程图、交互流程图、时序图 |
-| [Interaction Flowchart Generator](interaction-flowchart/interaction-flowchart-generator/SKILL.md) | 梳理页面关系、触发动作和跳转逻辑 | Mermaid 页面交互流程图 |
-| [Prototype Generator](prototype/prototype-generator/SKILL.md) | 将 PRD 或需求描述落地为可演示界面 | 无外部依赖的单文件 HTML 交互原型 |
-| [Acceptance Criteria Generator](acceptance-criteria/acceptance-criteria-generator/SKILL.md) | 将需求转化为明确、可执行、可测试的验收条件 | Given-When-Then 验收清单 |
-| [Post-Launch Data Review](post-launch-data-review/post-launch-data-review-generator/SKILL.md) | 验证上线目标并定位实际数据中的问题 | 假设验证、异常诊断、优化建议 |
+| [Requirement Discovery](requirement-discovery/requirement-discovery-generator/SKILL.md) | Turns vague ideas, user pain points, or business opportunities into testable problem definitions | Problem statements, critical assumptions, validation experiments |
+| [Competitive & User Insight](competitive-user-insight/competitive-user-insight-generator/SKILL.md) | Analyzes the market, competitors, and target users before requirements are defined | Competitive analysis, user insights, product opportunities |
+| [PRD Generator](prd/prd-generator/SKILL.md) | Creates or iterates product requirement documents through progressive clarification | Structured PRD, priorities, metrics, and acceptance requirements |
+| [Flowchart & Sequence Generator](flowchart-sequence/flowchart-sequence-generator/SKILL.md) | Converts requirements into process artifacts that engineering and QA can use directly | Business flowcharts, interaction flows, sequence diagrams |
+| [Interaction Flowchart Generator](interaction-flowchart/interaction-flowchart-generator/SKILL.md) | Maps page relationships, trigger actions, and navigation logic | Mermaid page-interaction flowchart |
+| [Prototype Generator](prototype/prototype-generator/SKILL.md) | Turns a PRD or product description into a demonstrable interface | Dependency-free, single-file interactive HTML prototype |
+| [Acceptance Criteria Generator](acceptance-criteria/acceptance-criteria-generator/SKILL.md) | Converts requirements into explicit, executable, and testable conditions | Given-When-Then acceptance checklist |
+| [Post-Launch Data Review](post-launch-data-review/post-launch-data-review-generator/SKILL.md) | Validates launch goals and diagnoses issues in actual performance data | Hypothesis validation, anomaly diagnosis, optimization recommendations |
 
-## 最新评测结果
+## Latest Evaluation Results
 
-每个 Skill 使用 3 个不同信息完整度和任务难度的真实场景进行对照测试，分别记录使用 Skill 与不使用 Skill 时的输出，并依据预先定义的断言进行评分。
+Each Skill is evaluated on three realistic scenarios with different levels of input completeness and task difficulty. Outputs from with-skill and without-skill runs are graded against assertions defined before evaluation.
 
-| Skill | With Skill | Without Skill | 提升 |
+| Skill | With Skill | Without Skill | Improvement |
 |---|---:|---:|---:|
 | [Requirement Discovery](requirement-discovery/requirement-discovery-workspace/iteration-1/benchmark.json) | 100% | 46% | +54 pp |
 | [Competitive & User Insight](competitive-user-insight/competitive-user-insight-workspace/iteration-1/benchmark.json) | 100% | 69% | +31 pp |
@@ -53,83 +53,83 @@ flowchart LR
 | [Prototype Generator](prototype/prototype-generator-workspace/iteration-2/benchmark.json) | 100% | 61% | +39 pp |
 | [Acceptance Criteria Generator](acceptance-criteria/acceptance-criteria-generator-workspace/iteration-1/benchmark.json) | 100% | 61% | +39 pp |
 | [Post-Launch Data Review](post-launch-data-review/post-launch-data-review-workspace/iteration-1/benchmark.json) | 100% | 100% | 0 pp |
-| **平均** | **100%** | **约 76%** | **约 +24 pp** |
+| **Average** | **100%** | **~76%** | **~+24 pp** |
 
-> `pp` 表示百分点。表中数据取各 Skill 最新迭代版本，并四舍五入为整数；完整结果可在各模块的 `*-workspace/iteration-*/benchmark.json` 中查看。
+> `pp` means percentage points. The table uses the latest iteration of each Skill and rounds results to whole percentages. Full results are available in each module's `*-workspace/iteration-*/benchmark.json` file.
 
-其中，需求发现模块相对基线提升 54 个百分点；交互原型与验收标准模块均提升 39 个百分点。对于基线已达到 100% 的模块，仅看通过率无法体现 Skill 的增量，还需结合输出结构、耗时、Token 和跨场景一致性判断。
+Requirement Discovery produced the largest gain at 54 percentage points. Prototype Generator and Acceptance Criteria Generator each improved by 39 percentage points. For modules where the baseline already reached 100%, pass rate alone does not capture incremental value; output structure, execution time, token usage, and cross-scenario consistency should also be considered.
 
-## 评测方法
+## Evaluation Method
 
 ```text
-同一任务输入
-├── With Skill：加载目标 SKILL.md 后执行
-└── Without Skill：不加载 Skill，作为基线执行
+Same task input
+├── With Skill: run with the target SKILL.md loaded
+└── Without Skill: run without the Skill as the baseline
         ↓
-结构化断言评分
+Grade against structured assertions
         ↓
-汇总通过率、耗时、Token 与失败原因
+Aggregate pass rate, execution time, tokens, and failure causes
         ↓
-根据反馈迭代 Skill，再运行下一轮评测
+Refine the Skill from evaluation feedback and run the next iteration
 ```
 
-每个评测目录通常包含：
+An evaluation directory typically contains:
 
-- `eval_metadata.json`：任务和评测配置
-- `with_skill/`：使用 Skill 的输出、评分和耗时
-- `without_skill/`：无 Skill 基线输出、评分和耗时
-- `benchmark.json` / `benchmark.md`：聚合结果与分析
-- `feedback.json`：用于下一轮迭代的改进建议
+- `eval_metadata.json`: task and evaluation configuration
+- `with_skill/`: outputs, grades, and timing from runs using the Skill
+- `without_skill/`: baseline outputs, grades, and timing
+- `benchmark.json` / `benchmark.md`: aggregated results and analysis
+- `feedback.json`: improvement recommendations for the next iteration
 
-## 设计原则
+## Design Principles
 
-- **先澄清再生成**：信息不足时进行渐进式追问，减少无依据补全
-- **阶段职责清晰**：需求发现、PRD、原型和验收标准各自保持明确边界
-- **结构化交付**：每个 Skill 都定义固定产出结构，便于下游继续使用
-- **结果可验证**：将质量要求转化为可判断通过或失败的评测断言
-- **强制质量自检**：交付前检查完整性、异常场景、范围和格式规范
-- **评测驱动迭代**：根据真实失败案例优化指令，而不是依赖主观判断
+- **Clarify before generating:** Ask progressive follow-up questions when the input is incomplete instead of filling gaps without evidence
+- **Keep responsibilities explicit:** Maintain clear boundaries among discovery, PRD creation, prototyping, and acceptance criteria
+- **Deliver structured outputs:** Define a stable output format for each Skill so downstream tasks can reuse the result
+- **Make quality measurable:** Translate quality requirements into assertions with explicit pass-or-fail outcomes
+- **Enforce self-checks:** Validate completeness, edge cases, scope, and formatting before delivery
+- **Iterate through evaluation:** Improve instructions based on observed failures rather than subjective judgment alone
 
-## 项目结构
+## Repository Structure
 
 ```text
 pm-skills/
-├── requirement-discovery/       # 需求发现
-├── competitive-user-insight/    # 竞品与用户洞察
-├── prd/                         # PRD 创建与迭代
-├── flowchart-sequence/          # 业务流程图、交互流程图与时序图
-├── interaction-flowchart/       # 页面交互流程图
-├── prototype/                   # HTML 交互原型
-├── acceptance-criteria/         # 验收标准
-└── post-launch-data-review/     # 上线数据复盘
+├── requirement-discovery/       # Requirement discovery
+├── competitive-user-insight/    # Competitive analysis and user insight
+├── prd/                         # PRD creation and iteration
+├── flowchart-sequence/          # Business, interaction, and sequence diagrams
+├── interaction-flowchart/       # Page-level interaction flowcharts
+├── prototype/                   # Interactive HTML prototypes
+├── acceptance-criteria/         # Acceptance criteria
+└── post-launch-data-review/     # Post-launch data review
 ```
 
-每个业务目录主要由两部分组成：
+Each domain directory primarily contains two parts:
 
-- `*-generator/`：Skill 定义，以及相关的 `evals/`、`references/` 或 `scripts/`
-- `*-workspace/`：历次评测数据、模型输出、评分结果和 benchmark
+- `*-generator/`: the Skill definition and its supporting `evals/`, `references/`, or `scripts/`
+- `*-workspace/`: iteration history, model outputs, grading results, and benchmarks
 
-## 使用方式
+## Usage
 
-1. 选择需要的 Skill，进入对应的 `*-generator/` 目录。
-2. 将包含 `SKILL.md` 的完整目录复制或链接到支持 Agent Skills 的工具所要求的 skills 目录中。
-3. 使用自然语言描述任务；当请求符合 `description` 中的触发条件时，Agent 会加载并执行对应 Skill。
+1. Select a Skill and open its `*-generator/` directory.
+2. Copy or link the complete directory containing `SKILL.md` into the skills directory required by an Agent Skills-compatible tool.
+3. Describe the task in natural language. The agent loads and follows the Skill when the request matches the trigger conditions in its `description`.
 
-示例请求：
-
-```text
-帮我分析一下宠物健康管理 App 这个想法值不值得做。
-```
+Example prompts:
 
 ```text
-根据这份 PRD 生成可点击的单文件 HTML 交互原型。
+Assess whether a pet health management app addresses a problem worth solving.
 ```
 
 ```text
-把这个功能整理成 Given-When-Then 格式的验收标准。
+Turn this PRD into a clickable, single-file HTML prototype.
 ```
 
-## 说明
+```text
+Convert this feature into Given-When-Then acceptance criteria.
+```
 
-- 仓库中的评测结果来自特定模型、任务输入和评分断言，仅用于展示本项目的对照实验结果，不代表所有模型或场景下都能得到相同表现。
-- 部分 workspace 保留多轮迭代记录，表格统一采用当前最新版本的数据。
+## Notes
+
+- Evaluation results in this repository come from specific models, task inputs, and grading assertions. They demonstrate the outcomes of these controlled experiments and do not guarantee identical performance across every model or scenario.
+- Some workspaces preserve multiple evaluation iterations. The summary table consistently uses the latest available version of each Skill.
