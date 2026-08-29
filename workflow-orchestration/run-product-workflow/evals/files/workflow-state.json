@@ -1,0 +1,304 @@
+{
+  "schema_version": "1.0",
+  "workflow_id": "新人券-20260829",
+  "project_name": "新人券",
+  "goal": "验证新人券对新客转化、留存和复购的影响",
+  "status": "waiting_user",
+  "current_stage": "post-launch-data-review",
+  "target_stage": null,
+  "revision": 9,
+  "policy": {
+    "confirmation_mode": "standard",
+    "preserve_versions": true
+  },
+  "stages": {
+    "requirement-discovery": {
+      "skill": "requirement-discovery",
+      "status": "completed",
+      "attempt": 1,
+      "inputs": [],
+      "outputs": [
+        {
+          "type": "requirement-discovery",
+          "path": "01-discovery/需求洞察-新人券.md",
+          "version": 1,
+          "approved": true
+        }
+      ],
+      "quality_gate": {
+        "status": "passed",
+        "failed_checks": []
+      },
+      "confirmation": {
+        "status": "approved",
+        "reason": ""
+      },
+      "notes": [],
+      "error": null,
+      "updated_at": "2026-08-29T17:28:05+08:00"
+    },
+    "competitive-user-insight": {
+      "skill": "competitive-user-insight",
+      "status": "completed",
+      "attempt": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "type": "competitive-user-insight",
+          "path": "02-insight/竞品分析-新人券.md",
+          "version": 1,
+          "approved": true
+        },
+        {
+          "type": "competitive-user-insight",
+          "path": "02-insight/用户洞察-新人券.md",
+          "version": 1,
+          "approved": true
+        }
+      ],
+      "quality_gate": {
+        "status": "passed",
+        "failed_checks": []
+      },
+      "confirmation": {
+        "status": "approved",
+        "reason": ""
+      },
+      "notes": [],
+      "error": null,
+      "updated_at": "2026-08-29T17:28:05+08:00"
+    },
+    "prd": {
+      "skill": "prd-generator",
+      "status": "completed",
+      "attempt": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "type": "prd",
+          "path": "03-prd/PRD-新人券.md",
+          "version": 1,
+          "approved": true
+        }
+      ],
+      "quality_gate": {
+        "status": "passed",
+        "failed_checks": []
+      },
+      "confirmation": {
+        "status": "approved",
+        "reason": ""
+      },
+      "notes": [],
+      "error": null,
+      "updated_at": "2026-08-29T17:28:05+08:00"
+    },
+    "flowchart-sequence": {
+      "skill": "flowchart-sequence-generator",
+      "status": "completed",
+      "attempt": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "type": "flowchart-sequence",
+          "path": "04-flow-design/流程设计-新人券.md",
+          "version": 1,
+          "approved": true
+        }
+      ],
+      "quality_gate": {
+        "status": "passed",
+        "failed_checks": []
+      },
+      "confirmation": {
+        "status": "approved",
+        "reason": ""
+      },
+      "notes": [],
+      "error": null,
+      "updated_at": "2026-08-29T17:28:05+08:00"
+    },
+    "interaction-flowchart": {
+      "skill": "interaction-flowchart-generator",
+      "status": "completed",
+      "attempt": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "type": "interaction-flowchart",
+          "path": "05-interaction-flow/交互流程图-新人券.md",
+          "version": 1,
+          "approved": true
+        },
+        {
+          "type": "interaction-flowchart",
+          "path": "05-interaction-flow/交互流程图-新人券.png",
+          "version": 1,
+          "approved": true
+        }
+      ],
+      "quality_gate": {
+        "status": "passed",
+        "failed_checks": []
+      },
+      "confirmation": {
+        "status": "approved",
+        "reason": ""
+      },
+      "notes": [],
+      "error": null,
+      "updated_at": "2026-08-29T17:28:05+08:00"
+    },
+    "prototype": {
+      "skill": "prototype-generator",
+      "status": "completed",
+      "attempt": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "type": "prototype",
+          "path": "06-prototype/新人券-prototype.html",
+          "version": 1,
+          "approved": true
+        }
+      ],
+      "quality_gate": {
+        "status": "passed",
+        "failed_checks": []
+      },
+      "confirmation": {
+        "status": "approved",
+        "reason": ""
+      },
+      "notes": [],
+      "error": null,
+      "updated_at": "2026-08-29T17:28:05+08:00"
+    },
+    "acceptance-criteria": {
+      "skill": "acceptance-criteria-generator",
+      "status": "completed",
+      "attempt": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "type": "acceptance-criteria",
+          "path": "07-acceptance/AC-新人券.md",
+          "version": 1,
+          "approved": true
+        }
+      ],
+      "quality_gate": {
+        "status": "passed",
+        "failed_checks": []
+      },
+      "confirmation": {
+        "status": "approved",
+        "reason": ""
+      },
+      "notes": [],
+      "error": null,
+      "updated_at": "2026-08-29T17:28:05+08:00"
+    },
+    "post-launch-data-review": {
+      "skill": "post-launch-data-review-generator",
+      "status": "pending",
+      "attempt": 0,
+      "inputs": [],
+      "outputs": [],
+      "quality_gate": {
+        "status": "not_run",
+        "failed_checks": []
+      },
+      "confirmation": {
+        "status": "not_required",
+        "reason": ""
+      },
+      "notes": [],
+      "error": null,
+      "updated_at": "2026-08-29T17:28:05+08:00"
+    }
+  },
+  "decisions": [
+    {
+      "id": "D-001",
+      "stage": "post-launch-data-review",
+      "text": "产品已于 7 月 1 日全量上线",
+      "source": "user",
+      "status": "confirmed",
+      "at": "2026-08-29T17:28:05+08:00"
+    }
+  ],
+  "blockers": [],
+  "next_action": "读取真实上线数据并执行复盘",
+  "checkpoint": {
+    "resume_from": "post-launch-data-review",
+    "reason": "waiting_for_launch_data"
+  },
+  "history": [
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "initialize",
+      "stage": "requirement-discovery",
+      "revision": 1,
+      "details": "创建端到端产品工作流"
+    },
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "update_stage",
+      "stage": "requirement-discovery",
+      "revision": 2,
+      "details": "Set requirement-discovery to completed"
+    },
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "update_stage",
+      "stage": "competitive-user-insight",
+      "revision": 3,
+      "details": "Set competitive-user-insight to completed"
+    },
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "update_stage",
+      "stage": "prd",
+      "revision": 4,
+      "details": "Set prd to completed"
+    },
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "update_stage",
+      "stage": "flowchart-sequence",
+      "revision": 5,
+      "details": "Set flowchart-sequence to completed"
+    },
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "update_stage",
+      "stage": "interaction-flowchart",
+      "revision": 6,
+      "details": "Set interaction-flowchart to completed"
+    },
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "update_stage",
+      "stage": "prototype",
+      "revision": 7,
+      "details": "Set prototype to completed"
+    },
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "update_stage",
+      "stage": "acceptance-criteria",
+      "revision": 8,
+      "details": "Set acceptance-criteria to completed"
+    },
+    {
+      "at": "2026-08-29T17:28:05+08:00",
+      "action": "add_decision",
+      "stage": "post-launch-data-review",
+      "revision": 9,
+      "details": "产品已于 7 月 1 日全量上线"
+    }
+  ],
+  "created_at": "2026-08-29T17:28:05+08:00",
+  "updated_at": "2026-08-29T17:28:05+08:00"
+}

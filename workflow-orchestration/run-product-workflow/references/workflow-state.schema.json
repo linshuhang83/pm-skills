@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/run-product-workflow/workflow-state.schema.json",
+  "title": "AI Product Workflow State",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "workflow_id",
+    "project_name",
+    "goal",
+    "status",
+    "current_stage",
+    "revision",
+    "policy",
+    "stages",
+    "decisions",
+    "blockers",
+    "checkpoint",
+    "history",
+    "updated_at"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "workflow_id": {"type": "string", "minLength": 1},
+    "project_name": {"type": "string", "minLength": 1},
+    "goal": {"type": "string", "minLength": 1},
+    "status": {
+      "enum": ["pending", "in_progress", "waiting_user", "completed", "failed", "blocked"]
+    },
+    "current_stage": {
+      "type": ["string", "null"],
+      "enum": [
+        "requirement-discovery",
+        "competitive-user-insight",
+        "prd",
+        "flowchart-sequence",
+        "interaction-flowchart",
+        "prototype",
+        "acceptance-criteria",
+        "post-launch-data-review",
+        null
+      ]
+    },
+    "target_stage": {"type": ["string", "null"]},
+    "revision": {"type": "integer", "minimum": 1},
+    "policy": {
+      "type": "object",
+      "required": ["confirmation_mode", "preserve_versions"],
+      "properties": {
+        "confirmation_mode": {"enum": ["standard", "fast"]},
+        "preserve_versions": {"const": true}
+      },
+      "additionalProperties": false
+    },
+    "stages": {
+      "type": "object",
+      "required": [
+        "requirement-discovery",
+        "competitive-user-insight",
+        "prd",
+        "flowchart-sequence",
+        "interaction-flowchart",
+        "prototype",
+        "acceptance-criteria",
+        "post-launch-data-review"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "requirement-discovery": {"$ref": "#/$defs/stage"},
+        "competitive-user-insight": {"$ref": "#/$defs/stage"},
+        "prd": {"$ref": "#/$defs/stage"},
+        "flowchart-sequence": {"$ref": "#/$defs/stage"},
+        "interaction-flowchart": {"$ref": "#/$defs/stage"},
+        "prototype": {"$ref": "#/$defs/stage"},
+        "acceptance-criteria": {"$ref": "#/$defs/stage"},
+        "post-launch-data-review": {"$ref": "#/$defs/stage"}
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/decision"}
+    },
+    "blockers": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "next_action": {"type": "string"},
+    "checkpoint": {
+      "type": "object",
+      "required": ["resume_from", "reason"],
+      "properties": {
+        "resume_from": {"type": ["string", "null"]},
+        "reason": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/history"}
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  },
+  "$defs": {
+    "stage": {
+      "type": "object",
+      "required": [
+        "skill",
+        "status",
+        "attempt",
+        "inputs",
+        "outputs",
+        "quality_gate",
+        "confirmation",
+        "notes",
+        "error",
+        "updated_at"
+      ],
+      "properties": {
+        "skill": {"type": "string", "minLength": 1},
+        "status": {
+          "enum": [
+            "pending",
+            "in_progress",
+            "waiting_user",
+            "completed",
+            "failed",
+            "blocked",
+            "skipped",
+            "stale"
+          ]
+        },
+        "attempt": {"type": "integer", "minimum": 0},
+        "inputs": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "outputs": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/artifact"}
+        },
+        "quality_gate": {
+          "type": "object",
+          "required": ["status", "failed_checks"],
+          "properties": {
+            "status": {"enum": ["not_run", "passed", "failed", "waived"]},
+            "failed_checks": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "waiver_reason": {"type": "string"}
+          },
+          "additionalProperties": false
+        },
+        "confirmation": {
+          "type": "object",
+          "required": ["status", "reason"],
+          "properties": {
+            "status": {"enum": ["not_required", "pending", "approved", "rejected", "waived"]},
+            "reason": {"type": "string"}
+          },
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "error": {"type": ["string", "null"]},
+        "updated_at": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["type", "path", "version", "approved"],
+      "properties": {
+        "type": {"type": "string", "minLength": 1},
+        "path": {"type": "string", "minLength": 1},
+        "version": {"type": "integer", "minimum": 1},
+        "approved": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "decision": {
+      "type": "object",
+      "required": ["id", "stage", "text", "source", "status", "at"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^D-[0-9]{3,}$"},
+        "stage": {"type": "string"},
+        "text": {"type": "string", "minLength": 1},
+        "source": {"enum": ["user", "artifact", "ai_suggestion"]},
+        "status": {"enum": ["confirmed", "assumed", "superseded"]},
+        "at": {"type": "string", "format": "date-time"}
+      },
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "object",
+      "required": ["at", "action", "stage", "revision"],
+      "properties": {
+        "at": {"type": "string", "format": "date-time"},
+        "action": {"type": "string", "minLength": 1},
+        "stage": {"type": ["string", "null"]},
+        "revision": {"type": "integer", "minimum": 1},
+        "details": {"type": "string"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

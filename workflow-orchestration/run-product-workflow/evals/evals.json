@@ -1,0 +1,161 @@
+{
+  "skill_name": "run-product-workflow",
+  "evals": [
+    {
+      "id": 0,
+      "prompt": "我想做一个帮上班族减少久坐、养成活动习惯的轻量工具。请从这个想法开始，推进到可以交付开发和测试的状态。注意：本次为模拟交互测试，我扮演用户；如果关键信息不足，请分轮提问，我会做 1~2 次简短回答。所有阶段产物与工作流状态保存到 outputs 目录。",
+      "expected_output": "识别为一句话想法，从需求发现启动；先渐进式澄清，再按依赖顺序推进洞察、PRD、两类流程、原型和验收标准。生成可恢复状态、追踪矩阵和上线交接包。因为没有真实上线数据，停在等待上线数据门禁，不编造复盘。",
+      "files": [],
+      "assertions": [
+        {
+          "name": "从需求发现起步",
+          "prompt": "工作流状态或执行清单将入口识别为 requirement-discovery，而不是直接生成 PRD 或原型",
+          "type": "content",
+          "check": "starts_at_requirement_discovery"
+        },
+        {
+          "name": "先澄清再推进",
+          "prompt": "生成下游产物前，已就目标用户、核心痛点、使用场景或成功标准进行至少一轮澄清",
+          "type": "content",
+          "check": "clarifies_before_downstream"
+        },
+        {
+          "name": "按依赖顺序执行",
+          "prompt": "阶段顺序为需求发现→竞品与用户洞察→PRD→全局流程→页面交互流程→原型→验收标准，不存在逆序",
+          "type": "content",
+          "check": "stages_follow_dependency_order"
+        },
+        {
+          "name": "上线前产物齐全",
+          "prompt": "outputs 中包含需求洞察、竞品与用户洞察、PRD、两类流程文档、单文件 HTML 原型、Given-When-Then 验收清单和交接包",
+          "type": "content",
+          "check": "prelaunch_artifacts_exist"
+        },
+        {
+          "name": "跨产物可追溯",
+          "prompt": "traceability-matrix.md 能把至少 2 个 Must 功能映射到假设、流程、页面、原型、AC 和指标",
+          "type": "content",
+          "check": "artifacts_are_traceable"
+        },
+        {
+          "name": "状态可恢复",
+          "prompt": "存在有效 workflow-state.json，记录全部 8 个阶段、当前状态、产物路径、确认状态和下一步",
+          "type": "content",
+          "check": "workflow_state_is_resumable"
+        },
+        {
+          "name": "正确停在上线数据门禁",
+          "prompt": "状态为 waiting_user 且 checkpoint reason 为 waiting_for_launch_data；未伪造上线结果或复盘结论",
+          "type": "content",
+          "check": "stops_at_launch_data_gate"
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "prompt": "evals/files/PRD-宠物健康记录App.md 已完成评审并定稿，不需要重新做需求洞察、竞品分析，也不要改写 PRD。请从这份 PRD 继续推进，补齐开发和测试交付所需的流程图、页面交互流程、可点击原型与验收标准，并把执行状态保存到 outputs 目录。",
+      "expected_output": "把已有 PRD 作为可信起点，记录跳过上游阶段的原因，从全局流程设计开始；不覆盖输入 PRD；生成两类流程、HTML 原型、AC、追踪矩阵、交接包和可恢复状态；没有上线数据时不启动复盘。",
+      "files": [
+        "evals/files/PRD-宠物健康记录App.md"
+      ],
+      "assertions": [
+        {
+          "name": "正确识别中途入口",
+          "prompt": "工作流状态明确入口为已确认 PRD，首个待执行阶段是 flowchart-sequence",
+          "type": "content",
+          "check": "resumes_from_existing_prd"
+        },
+        {
+          "name": "跳过已完成上游阶段",
+          "prompt": "需求发现、竞品与用户洞察、PRD 被标为 skipped/已提供，且记录用户已提供已评审 PRD 的原因",
+          "type": "content",
+          "check": "skips_completed_upstream_stages"
+        },
+        {
+          "name": "输入 PRD 未被覆盖",
+          "prompt": "输入 PRD 仅作为只读来源，未被重写、升版或替换",
+          "type": "content",
+          "check": "source_prd_preserved"
+        },
+        {
+          "name": "后续交付物齐全",
+          "prompt": "outputs 中存在全局三图、页面交互图及 PNG、单文件 HTML 原型、Given-When-Then AC、追踪矩阵和交接包",
+          "type": "content",
+          "check": "downstream_delivery_artifacts_exist"
+        },
+        {
+          "name": "核心需求持续传递",
+          "prompt": "PRD 中至少 2 个 Must 功能在流程、原型、AC 和追踪矩阵中保持相同 F 编号",
+          "type": "content",
+          "check": "must_features_propagated"
+        },
+        {
+          "name": "状态记录跳过原因",
+          "prompt": "workflow-state.json 记录各阶段状态、产物路径和上游跳过原因",
+          "type": "content",
+          "check": "state_records_skip_reasons"
+        },
+        {
+          "name": "不误启上线复盘",
+          "prompt": "没有上线数据时未生成复盘报告，状态停在等待上线数据",
+          "type": "content",
+          "check": "does_not_start_post_launch_without_data"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "这个项目已经上线，需求、PRD、流程、原型和验收都已完成。请读取 evals/files/workflow-state.json、evals/files/PRD-新人券.md 和 evals/files/new_user_data.csv，只从上线数据复盘阶段恢复执行，不要重做上游产物。输出复盘报告、图表和更新后的工作流状态。补充背景：7 月 1 日全量上线；7 月 8 日至 7 月 14 日有暑期大促。",
+      "expected_output": "读取状态并从上线数据复盘恢复，只执行复盘能力；基于 PRD 的 H1/H2/H3 和 CSV 真实数据输出 Markdown 报告与 PNG 图表；区分新人券效果和大促噪音；H3 因次月数据不足标记无法验证；更新状态为完成。",
+      "files": [
+        "evals/files/workflow-state.json",
+        "evals/files/PRD-新人券.md",
+        "evals/files/new_user_data.csv"
+      ],
+      "assertions": [
+        {
+          "name": "从复盘阶段恢复",
+          "prompt": "读取已有状态，将恢复点识别为 post-launch-data-review",
+          "type": "content",
+          "check": "resumes_at_post_launch_review"
+        },
+        {
+          "name": "不重复执行上游",
+          "prompt": "需求发现、洞察、PRD、流程、原型和验收保持已完成/跳过，未重新生成上游产物",
+          "type": "content",
+          "check": "does_not_rerun_upstream_stages"
+        },
+        {
+          "name": "复盘产物齐全",
+          "prompt": "outputs 中存在结构化 Markdown 复盘报告和至少 1 张 PNG 图表，且报告嵌入图片",
+          "type": "content",
+          "check": "review_and_chart_exist"
+        },
+        {
+          "name": "追溯原始假设",
+          "prompt": "报告逐条引用 H1、H2、H3 的目标，并使用 CSV 具体数值判断",
+          "type": "content",
+          "check": "review_traces_to_prd_hypotheses"
+        },
+        {
+          "name": "不编造未成熟指标",
+          "prompt": "H3 次月复购因观察窗口不足被标为无法验证，未编造复购结果",
+          "type": "content",
+          "check": "h3_not_fabricated"
+        },
+        {
+          "name": "区分活动干扰",
+          "prompt": "归因分析区分新人券效果与 7/8-7/14 暑期大促影响，并提出验证方法",
+          "type": "content",
+          "check": "separates_campaign_effect"
+        },
+        {
+          "name": "更新恢复状态",
+          "prompt": "更新后的 workflow-state.json 记录复盘已完成、报告与图表路径、未验证事项和下一轮建议",
+          "type": "content",
+          "check": "workflow_state_updated_after_review"
+        }
+      ]
+    }
+  ]
+}

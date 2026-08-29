@@ -1,12 +1,13 @@
-# PM Skills: An End-to-End AI Product Management Workflow
+# AI Product Manager Full-Process Agent Skills
 
-A collection of Agent Skills designed for real-world product management tasks, covering the complete workflow from requirement discovery and competitive research to PRD creation, process design, interactive prototyping, acceptance criteria, and post-launch data review.
+A collection of Agent Skills designed for real-world product management tasks, covering the complete workflow from requirement discovery and competitive research to PRD creation, process design, interactive prototyping, acceptance criteria, and post-launch data review. A dedicated orchestration Skill connects the eight execution Skills, manages stage state and quality gates, and supports pausing and resuming the workflow.
 
 In addition to the Skills themselves, this repository preserves evaluation cases, no-skill baselines, grading results, and iteration histories. This makes each Skill's impact traceable through reproducible, controlled comparisons.
 
 ## Project Highlights
 
 - Designed and built **8 Agent Skills** spanning the end-to-end AI product workflow
+- Added **1 workflow orchestration Skill** to route tasks, validate dependencies, track artifacts, and resume interrupted workflows
 - Created a controlled evaluation suite covering **24 realistic scenarios** with with-skill and without-skill runs
 - Achieved a **100% pass rate** for the latest version of all 8 Skills
 - Improved the average pass rate by approximately **24 percentage points** over the no-skill baseline
@@ -16,6 +17,7 @@ In addition to the Skills themselves, this repository preserves evaluation cases
 
 ```mermaid
 flowchart LR
+    O[Workflow Orchestrator] -. routes and validates .-> A
     A[Requirement Discovery] --> B[Competitive and User Insight]
     B --> C[PRD]
     C --> D[Business Flow / Interaction Flow / Sequence Diagram]
@@ -25,6 +27,18 @@ flowchart LR
     F --> G[Launch]
     G --> H[Post-Launch Data Review]
 ```
+
+## Orchestration Layer
+
+[Run Product Workflow](workflow-orchestration/run-product-workflow/SKILL.md) is the control layer for the eight execution Skills. It can start from a vague product idea, continue from an existing PRD, or resume a saved project after launch data becomes available.
+
+It provides:
+
+- Stage routing and dependency checks across the complete product workflow
+- Persistent workflow state, checkpoints, decisions, and artifact versions
+- Quality gates and explicit user confirmation at key decision points
+- Traceability from hypothesis to PRD feature, flow node, prototype page, acceptance criterion, and post-launch metric
+- A safe pre-launch stopping point when real launch data is not yet available
 
 ## Skills
 
@@ -93,7 +107,8 @@ An evaluation directory typically contains:
 ## Repository Structure
 
 ```text
-pm-skills/
+AI-Product-Manager-Full-Process-Agent-Skills/
+├── workflow-orchestration/      # End-to-end routing, state, gates, and traceability
 ├── requirement-discovery/       # Requirement discovery
 ├── competitive-user-insight/    # Competitive analysis and user insight
 ├── prd/                         # PRD creation and iteration
@@ -111,11 +126,19 @@ Each domain directory primarily contains two parts:
 
 ## Usage
 
-1. Select a Skill and open its `*-generator/` directory.
+1. For a complete workflow, open `workflow-orchestration/run-product-workflow/`. For a single task, select the relevant `*-generator/` directory.
 2. Copy or link the complete directory containing `SKILL.md` into the skills directory required by an Agent Skills-compatible tool.
 3. Describe the task in natural language. The agent loads and follows the Skill when the request matches the trigger conditions in its `description`.
 
 Example prompts:
+
+```text
+Take this product idea through the complete product management workflow. Pause before post-launch review and save the state so I can resume after launch.
+```
+
+```text
+Continue this project from the reviewed PRD, reuse approved artifacts, and generate the remaining workflow deliverables.
+```
 
 ```text
 Assess whether a pet health management app addresses a problem worth solving.
@@ -133,3 +156,4 @@ Convert this feature into Given-When-Then acceptance criteria.
 
 - Evaluation results in this repository come from specific models, task inputs, and grading assertions. They demonstrate the outcomes of these controlled experiments and do not guarantee identical performance across every model or scenario.
 - Some workspaces preserve multiple evaluation iterations. The summary table consistently uses the latest available version of each Skill.
+- The 8-Skill benchmark table covers the execution Skills. The orchestration Skill has a separate three-scenario evaluation set for full-flow, midstream-entry, and post-launch-resume behavior.
